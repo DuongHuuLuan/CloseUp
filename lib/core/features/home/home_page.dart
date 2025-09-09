@@ -7,22 +7,24 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Locket Clone"),
-      ),
+      appBar: AppBar(title: const Text("Locket Clone")),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
-              onPressed: () => context.push('/login'),
-              child: const Text("Đi tới LoginPage"),
+              onPressed: () => context.push('/opening'),
+              child: const Text("Đi tới LoginPage và Registerpage"),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.push('/register'),
-              child: const Text("Đi tới RegisterPage"),
-            ),
+            // ElevatedButton(
+            //   onPressed: () => context.push('/login'),
+            //   child: const Text("Đi tới LoginPage"),
+            // ),
+            // const SizedBox(height: 16),
+            // ElevatedButton(
+            //   onPressed: () => context.push('/register'),
+            //   child: const Text("Đi tới RegisterPage"),
+            // ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => context.push('/setting'),
