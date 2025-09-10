@@ -8,7 +8,48 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Locket Clone")),
+      
+      appBar: AppBar(
+  automaticallyImplyLeading: false, // bỏ nút back mặc định
+  title: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween, 
+    children: [
+      CustomButton(
+        btnHeight: 40,
+        btnWidth: 40,
+        radius: 20,
+        icon: Icons.person,
+        iconSize: 24,
+        onPressed: () {
+          context.push('/setting');
+        },
+      ),
+      CustomButton(
+        btnHeight: 40,
+        btnWidth: 120,
+        radius: 20,
+        label: "x Friends",
+        icon: Icons.child_friendly,
+        iconSize: 24,
+        onPressed: () {
+          context.push('/friend');
+        },
+      ),
+      CustomButton(
+        btnHeight: 40,
+        btnWidth: 40,
+        radius: 20,
+        icon: Icons.message,
+        iconSize: 24,
+        onPressed: () {
+          context.push('/chat');
+        },
+      ),
+    ],
+  ),
+  centerTitle: true,
+),
+
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -18,15 +59,7 @@ class HomePage extends StatelessWidget {
               child: const Text("Đi tới LoginPage và Registerpage"),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.push('/setting'),
-              child: const Text("Đi tới SettingsPage"),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.push('/chat'),
-              child: const Text("Đi tới SettingsPage"),
-            ),
+           
             const SizedBox(height: 16),
             CustomButton(
               onPressed: () {},

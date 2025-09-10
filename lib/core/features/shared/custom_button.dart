@@ -14,6 +14,7 @@ class CustomButton extends StatelessWidget {
   final double? iconSize;
   final Color? iconColor;
   final double? radius;
+
   const CustomButton({
     super.key,
     this.label,
@@ -28,12 +29,13 @@ class CustomButton extends StatelessWidget {
     this.radius = 12,
     this.iconSize,
     this.iconColor,
-    this.labelColor
+    this.labelColor,
   });
 
   @override
   Widget build(BuildContext context) {
     Widget? leading;
+
     if (imagePath != null) {
       leading = ClipRRect(
         borderRadius: BorderRadius.circular(8),
@@ -47,8 +49,9 @@ class CustomButton extends StatelessWidget {
     } else if (icon != null) {
       leading = Icon(icon, size: iconSize, color: iconColor);
     }
+
     return SizedBox(
-      width: btnWidth,
+      width: btnWidth ?? double.infinity,
       height: btnHeight,
       child: ElevatedButton(
         onPressed: onPressed,
@@ -57,10 +60,31 @@ class CustomButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius!),
           ),
-          padding: EdgeInsets.zero,
+          minimumSize: Size.zero, 
+          padding: EdgeInsets.zero, 
           alignment: Alignment.center,
         ),
-        child: (label == null) ? Center(child: leading) : Text(label!, style: TextStyle(color: labelColor),),
+        child: Center(
+          child: (leading != null && label != null)
+              ? Row(
+                  mainAxisSize: MainAxisSize.min, 
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    leading,
+                    const SizedBox(width: 6),
+                    Text(
+                      label!,
+                      style: TextStyle(color: labelColor),
+                    ),
+                  ],
+                )
+              : (label != null)
+                  ? Text(
+                      label!,
+                      style: TextStyle(color: labelColor),
+                    )
+                  : (leading ?? const SizedBox()),
+        ),
       ),
     );
   }

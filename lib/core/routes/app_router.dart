@@ -3,6 +3,7 @@ import '../features/authentication/login_page.dart';
 import '../features/authentication/register_page.dart';
 import '../features/home/home_page.dart';
 import '../features/friends/chat_page.dart';
+import '../features/friends/friend_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/authentication/opening_page.dart';
 
@@ -38,6 +39,11 @@ final GoRouter appRouter = GoRouter(
       path: '/setting',
       name: 'setting',
       builder: (context, state) => const SettingPage(),
+    ),
+    GoRoute(
+      path: '/friend',
+      name: 'friend',
+      builder: (context, state) => const FriendPage(),
     ),
   ],
 );
