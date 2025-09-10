@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../shared/custom_button.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -16,15 +17,6 @@ class HomePage extends StatelessWidget {
               onPressed: () => context.push('/opening'),
               child: const Text("Đi tới LoginPage và Registerpage"),
             ),
-            // ElevatedButton(
-            //   onPressed: () => context.push('/login'),
-            //   child: const Text("Đi tới LoginPage"),
-            // ),
-            // const SizedBox(height: 16),
-            // ElevatedButton(
-            //   onPressed: () => context.push('/register'),
-            //   child: const Text("Đi tới RegisterPage"),
-            // ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => context.push('/setting'),
@@ -34,6 +26,35 @@ class HomePage extends StatelessWidget {
             ElevatedButton(
               onPressed: () => context.push('/chat'),
               child: const Text("Đi tới SettingsPage"),
+            ),
+            const SizedBox(height: 16),
+            CustomButton(
+              onPressed: () {},
+              btnHeight: 50,
+              btnWidth: 50, 
+              iconSize: 30,
+              icon: Icons.heart_broken,
+              iconColor: Colors.black,
+              BtnColor: Colors.amber,
+            ),
+            const SizedBox(height: 16),
+            CustomButton(
+              onPressed: () {},
+              btnHeight: 50,
+              btnWidth: 50, 
+              radius: 20,
+              imageWidth: 35,
+              imageHeight: 35,
+              imagePath: "assets/images/test.png",
+            ),
+            const SizedBox(height: 16),
+            CustomButton(
+              onPressed: () {},
+              btnHeight: 50,
+              btnWidth: 100, 
+              radius: 20,
+              label: "Lick Me",
+              labelColor: Colors.purple
             ),
           ],
         ),
