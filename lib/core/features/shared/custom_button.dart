@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class CustomButton extends StatelessWidget {
   final String? label;
   final VoidCallback? onPressed;
-  final Color? BtnColor;
+  final Color? btnColor;
   final Color? labelColor;
   final IconData? icon;
   final String? imagePath;
@@ -24,7 +24,7 @@ class CustomButton extends StatelessWidget {
     this.imageWidth,
     this.imagePath,
     this.icon,
-    this.BtnColor,
+    this.btnColor,
     this.radius = 12,
     this.iconSize,
     this.iconColor,
@@ -53,7 +53,7 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: BtnColor,
+          backgroundColor: btnColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius!),
           ),

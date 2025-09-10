@@ -35,7 +35,7 @@ class HomePage extends StatelessWidget {
               iconSize: 30,
               icon: Icons.heart_broken,
               iconColor: Colors.black,
-              BtnColor: Colors.amber,
+              btnColor: Colors.amber,
             ),
             const SizedBox(height: 16),
             CustomButton(
