@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:locket_clone/core/constants/colors.dart';
 import '../shared/custom_button.dart';
 import '../shared/custom_photo_card.dart';
-import 'package:locket_clone/core/constants/app_theme.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -12,7 +11,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false, // bỏ nút back mặc định
+        automaticallyImplyLeading: false, 
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
