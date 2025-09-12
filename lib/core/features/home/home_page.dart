@@ -114,7 +114,13 @@ class HomePage extends StatelessWidget {
                 Text('History'),
               ],
             ),
-            Icon(Icons.expand_more, size: 25,),
+            ElevatedButton(
+              onPressed: () {
+                context.push('/editphoto');
+              },
+              child: Text('Edit'),
+            ),
+            Icon(Icons.expand_more, size: 25),
             // ElevatedButton(
             //   onPressed: () => context.push('/opening'),
             //   child: const Text("Đi tới LoginPage và Registerpage"),
