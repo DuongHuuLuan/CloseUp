@@ -13,9 +13,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Locket Clone',
-      routerConfig: appRouter, 
+      routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
-       theme: AppTheme.lightTheme,
+      theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
     );
