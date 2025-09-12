@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/core/features/shared/custom_button.dart';
+import 'package:locket_clone/shared/widgets/custom_button.dart';
 
 class FriendPage extends StatelessWidget {
   const FriendPage({super.key});
