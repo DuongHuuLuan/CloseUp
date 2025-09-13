@@ -7,12 +7,14 @@ class FriendPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       body: Column(
         // crossAxisAlignment: CrossAxisAlignment.center, // giữa theo chiều ngang
         children: [
           Center(
             child: Column(
               children: [
+                const SizedBox(height: 15,),
                 Text(
                   'Your Friends',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
@@ -92,6 +94,24 @@ class FriendPage extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 15),
+           Align(
+            alignment: AlignmentGeometry.centerLeft,
+            child: Padding(
+              padding: EdgeInsetsGeometry.only(left: 15),
+              child: Text(
+                'Your Friends',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+              ),
+            ),
+          ),
+
+          //list tile
+
+
+          //
+
+    
         ],
       ),
     );
