@@ -7,6 +7,9 @@ import '../features/friends/friend_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/authentication/opening_page.dart';
 import '../features/home/edit_photo_page.dart';
+import '../features/others/about_us_page.dart';
+import '../features/others/faq_page.dart';
+
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -47,9 +50,19 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const FriendPage(),
     ),
     GoRoute(
-      path: '/editphoto',
-      name: 'editphoto',
+      path: '/edit_photo',
+      name: 'edit_photo',
       builder: (context, state) => const EditPhotoPage(),
+    ),
+    GoRoute(
+      path: '/about_us',
+      name: 'about_us',
+      builder: (context, state) => const AboutUsPage(),
+    ),
+    GoRoute(
+      path: '/faq',
+      name: 'faq',
+      builder: (context, state) => const FaqPage(),
     ),
   ],
 );

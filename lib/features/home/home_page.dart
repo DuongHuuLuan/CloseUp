@@ -79,21 +79,21 @@ class HomePage extends StatelessWidget {
                   CustomButton(
                     icon: Icons.flash_on,
                     iconSize: 30,
-                    iconColor: AppColors.primary,
+                    onPressed: () {},
                     btnWidth: 70,
                     btnHeight: 70,
                   ),
                   CustomButton(
                     icon: Icons.camera_alt,
                     iconSize: 30,
-                    iconColor: AppColors.primary,
+                    onPressed: () {},
                     btnWidth: 70,
                     btnHeight: 70,
                   ),
                   CustomButton(
                     icon: Icons.flip_camera_android,
                     iconSize: 30,
-                    iconColor: AppColors.primary,
+                    onPressed: () {},
                     btnWidth: 70,
                     btnHeight: 70,
                   ),
@@ -108,7 +108,7 @@ class HomePage extends StatelessWidget {
                   label: 'x',
                   btnWidth: 30,
                   btnHeight: 30,
-                  labelColor: AppColors.primary,
+                  onPressed: () {},
                 ),
                 const SizedBox(width: 7),
                 Text('History'),
@@ -116,11 +116,22 @@ class HomePage extends StatelessWidget {
             ),
             ElevatedButton(
               onPressed: () {
-                context.push('/editphoto');
+                context.push('/edit_photo');
               },
-              child: Text('Edit'),
+              child: Text('Edit photo test'),
             ),
-            Icon(Icons.expand_more, size: 25),
+             ElevatedButton(
+              onPressed: () {
+                context.push('/about_us');
+              },
+              child: Text('About us test'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                context.push('/faq');
+              },
+              child: Text('FAQ test'),
+            ),
             // ElevatedButton(
             //   onPressed: () => context.push('/opening'),
             //   child: const Text("Đi tới LoginPage và Registerpage"),

@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/shared/widgets/custom_button.dart';
 
+final List<String> users = ['An', 'Bình', 'Chi', 'Dũng', 'Hà'];
+
 class FriendPage extends StatelessWidget {
   const FriendPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       body: Column(
-        // crossAxisAlignment: CrossAxisAlignment.center, // giữa theo chiều ngang
+       
         children: [
           Center(
             child: Column(
               children: [
-                const SizedBox(height: 15,),
+                const SizedBox(height: 15),
                 Text(
                   'Your Friends',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
@@ -95,7 +96,7 @@ class FriendPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-           Align(
+          Align(
             alignment: AlignmentGeometry.centerLeft,
             child: Padding(
               padding: EdgeInsetsGeometry.only(left: 15),
@@ -107,11 +108,25 @@ class FriendPage extends StatelessWidget {
           ),
 
           //list tile
-
+          Expanded(
+            child: ListView.builder(
+              itemCount: users.length,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  leading: CircleAvatar(
+                    child: Text(users[index][0]), // ký tự đầu
+                  ),
+                  title: Text(users[index]),
+                  subtitle: Text('Người bạn số ${index + 1}'),
+                  onTap: () {
+                    print('Bạn chọn ${users[index]}');
+                  },
+                );
+              },
+            ),
+          ),
 
           //
-
-    
         ],
       ),
     );
