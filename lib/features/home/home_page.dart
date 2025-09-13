@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/core/constants/colors.dart';
-import '../shared/custom_button.dart';
-import '../shared/custom_photo_card.dart';
+import 'package:locket_clone/shared/styles/colors.dart';
+import '../../shared/widgets/custom_button.dart';
+import '../../shared/widgets/custom_photo_card.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

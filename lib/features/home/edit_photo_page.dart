@@ -1,66 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/core/constants/colors.dart';
-import 'package:locket_clone/core/features/shared/custom_button.dart';
-import 'package:locket_clone/core/features/shared/custom_photo_card.dart';
+import 'package:locket_clone/shared/styles/colors.dart';
+import 'package:locket_clone/shared/widgets/custom_button.dart';
+import 'package:locket_clone/shared/widgets/custom_photo_card.dart';
 
-class EditPhotoPage extends StatefulWidget {
+class EditPhotoPage extends StatelessWidget {
   const EditPhotoPage({super.key});
 
   @override
-  State<EditPhotoPage> createState() => _EditPhotoPageState();
-}
-
-class _EditPhotoPageState extends State<EditPhotoPage> {
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                CustomButton(
+                  btnHeight: 40,
+                  btnWidth: 40,
+                  onPressed: () {},
+                  icon: Icons.rotate_left,
+                  radius: 20,
+                  iconSize: 25,
+                ),
+                const SizedBox(width: 10),
+                CustomButton(
+                  btnHeight: 40,
+                  btnWidth: 40,
+                  radius: 20,
+                  onPressed: () {},
+                  icon: Icons.rotate_right,
+                  iconSize: 25,
+                ),
+              ],
+            ),
+
+            Row(
+              children: [
+                CustomButton(
+                  btnHeight: 40,
+                  btnWidth: 40,
+                  radius: 20,
+                  onPressed: () {
+                    context.push('/');
+                  },
+                  icon: Icons.arrow_back,
+                  iconSize: 25,
+                ),
+                const SizedBox(width: 10),
+                CustomButton(
+                  btnHeight: 40,
+                  btnWidth: 40,
+                  radius: 20,
+                  onPressed: () {},
+                  icon: Icons.save,
+                  iconSize: 25,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      CustomButton(
-                        btnHeight: 40,
-                        btnWidth: 40,
-                        onPressed: () {},
-                        icon: Icons.arrow_back,
-                        radius: 20,
-                        iconSize: 25,
-                      ),
-                      const SizedBox(height: 10),
-                      CustomButton(
-                        btnHeight: 40,
-                        btnWidth: 40,
-                        radius: 20,
-                        onPressed: () {},
-                        icon: Icons.arrow_forward,
-                        iconSize: 25,
-                      ),
-                      const SizedBox(height: 10),
-                      CustomButton(
-                        btnHeight: 40,
-                        btnWidth: 40,
-                        radius: 20,
-                        onPressed: () {},
-                        icon: Icons.save,
-                        iconSize: 25,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Center(
