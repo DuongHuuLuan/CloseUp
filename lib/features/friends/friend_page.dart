@@ -10,7 +10,6 @@ class FriendPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
-       
         children: [
           Center(
             child: Column(
@@ -52,6 +51,7 @@ class FriendPage extends StatelessWidget {
                       btnHeight: 60,
                       radius: 30,
                       iconSize: 30,
+                      onPressed: () {},
                     ),
                     Text('Messenger'),
                   ],
@@ -64,6 +64,7 @@ class FriendPage extends StatelessWidget {
                       btnHeight: 60,
                       radius: 30,
                       iconSize: 30,
+                      onPressed: () {},
                     ),
                     Text('Zalo'),
                   ],
@@ -76,6 +77,7 @@ class FriendPage extends StatelessWidget {
                       btnHeight: 60,
                       radius: 30,
                       iconSize: 30,
+                      onPressed: () {},
                     ),
                     Text('Instagram'),
                   ],
@@ -88,6 +90,7 @@ class FriendPage extends StatelessWidget {
                       btnHeight: 60,
                       radius: 30,
                       iconSize: 30,
+                      onPressed: () {},
                     ),
                     Text('Others'),
                   ],
