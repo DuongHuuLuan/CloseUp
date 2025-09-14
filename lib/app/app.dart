@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/routes.dart';
-import 'package:locket_clone/shared/styles/app_theme.dart';
+import 'package:locket_clone/shared/styles/themes.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -11,8 +11,8 @@ class MyApp extends StatelessWidget {
       title: 'Locket Clone',
       routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      theme: AppThemes.lightTheme,
+      darkTheme: AppThemes.darkTheme,
       themeMode: ThemeMode.system,
     );
   }

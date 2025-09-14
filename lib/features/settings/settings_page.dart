@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/shared/styles/app_theme.dart';
+import 'package:locket_clone/shared/styles/themes.dart';
 import 'package:locket_clone/shared/styles/colors.dart';
 
 class SettingPage extends StatefulWidget {
@@ -73,7 +73,7 @@ class _SettingPageState extends State<SettingPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Icon(Icons.favorite, color: AppColors.amber, size: 34),
+                      Icon(Icons.favorite, color: AppColors.gold, size: 34),
                       const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
