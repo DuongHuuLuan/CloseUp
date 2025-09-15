@@ -12,7 +12,7 @@ class AppThemes {
       error: AppColors.error,
       onError: AppColors.onError,
       surface: AppColors.surfaceLight,
-      onSurface: AppColors.onSurfaceLight,
+      onSurface: Colors.black, // chữ trên surface sáng
       onSurfaceVariant: AppColors.onSurfaceVariantLight,
     );
 
@@ -48,8 +48,8 @@ class AppThemes {
       secondary: AppColors.secondary,
       onSecondary: AppColors.onSecondary,
       error: AppColors.error,
-      surface: AppColors.surfaceDark,
-      onSurface: AppColors.onSurfaceDark,
+      surface: Color(0xFF1E1E1E), // surface tối nhưng nhìn thấy
+      onSurface: Colors.white, // chữ trên surface tối
       onSurfaceVariant: AppColors.onSurfaceVariantDark,
     );
 
