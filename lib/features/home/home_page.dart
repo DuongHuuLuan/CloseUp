@@ -6,8 +6,8 @@ import '../../shared/widgets/custom_photo_card.dart';
 import '../../shared/widgets/custom_search.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
+  HomePage({super.key});
+  final PageController _pageController = PageController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,8 +53,12 @@ class HomePage extends StatelessWidget {
       ),
 
       body: PageView(
+        controller: _pageController,
         scrollDirection: Axis.vertical,
-        children: [Home(), Post()],
+        children: [
+          Home(),
+          Post(parentController: _pageController),
+        ],
       ),
     );
   }
@@ -157,55 +161,68 @@ class Home extends StatelessWidget {
 }
 
 class Post extends StatelessWidget {
-  const Post({super.key});
+  final PageController parentController;
+  const Post({super.key, required this.parentController});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Expanded(
-          child: PageView.builder(
-            scrollDirection: Axis.vertical,
-            itemCount: 5,
-            itemBuilder: (context, index) {
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CustomPhotoCard(
-                    imagePath: 'assets/images/test.png',
-                    height: 300,
-                    width: 300,
-                    borderRadius: 30,
-                    overlay: CustomButton(
-                      label: 'Bài số $index',
-                      icon: Icons.favorite,
-                      btnWidth: 200,
-                      btnHeight: 30,
-                      btnColor: AppColors.secondary,
-                      onPressed: () {},
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CustomButton(
-                        imagePath: 'assets/images/test.png',
-                        btnHeight: 30,
-                        btnWidth: 30,
-                        radius: 30,
-                      ),
-                      const SizedBox(width: 5),
-                      Text('Người đăng $index'),
-                    ],
-                  ),
-                ],
-              );
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is OverscrollNotification &&
+                  notification.overscroll < 0) {
+                parentController.previousPage(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.ease,
+                );
+                return true;
+              }
+              return false;
             },
+            child: PageView.builder(
+              scrollDirection: Axis.vertical,
+              itemCount: 5,
+              itemBuilder: (context, index) {
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomPhotoCard(
+                      imagePath: 'assets/images/test.png',
+                      height: 300,
+                      width: 300,
+                      borderRadius: 30,
+                      overlay: CustomButton(
+                        label: 'Bài số $index',
+                        icon: Icons.favorite,
+                        btnWidth: 200,
+                        btnHeight: 30,
+                        btnColor: AppColors.secondary,
+                        onPressed: () {},
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CustomButton(
+                          imagePath: 'assets/images/test.png',
+                          btnHeight: 30,
+                          btnWidth: 30,
+                          radius: 30,
+                        ),
+                        const SizedBox(width: 5),
+                        Text('Người đăng $index'),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
 
-        // phần cố định bên dưới
         Column(
           children: [
             const Padding(
@@ -218,9 +235,11 @@ class Post extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   CustomButton(
-                    icon: Icons.flash_on,
+                    icon: Icons.menu,
                     iconSize: 30,
-                    onPressed: () {},
+                    onPressed: () {
+                      context.push('/history');
+                    },
                     btnWidth: 70,
                     btnHeight: 70,
                   ),

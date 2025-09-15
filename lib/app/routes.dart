@@ -7,9 +7,9 @@ import '../features/friends/friend_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/authentication/opening_page.dart';
 import '../features/home/edit_photo_page.dart';
+import '../features/home/history_page.dart';
 import '../features/others/about_us_page.dart';
 import '../features/others/faq_page.dart';
-
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -19,11 +19,7 @@ final GoRouter appRouter = GoRouter(
       name: 'opening',
       builder: (context, state) => const OpeningPage(),
     ),
-    GoRoute(
-      path: '/',
-      name: 'home',
-      builder: (context, state) => const HomePage(),
-    ),
+    GoRoute(path: '/', name: 'home', builder: (context, state) => HomePage()),
     GoRoute(
       path: '/login',
       name: 'login',
@@ -63,6 +59,11 @@ final GoRouter appRouter = GoRouter(
       path: '/faq',
       name: 'faq',
       builder: (context, state) => const FaqPage(),
+    ),
+    GoRoute(
+      path: '/history',
+      name: 'history',
+      builder: (context, state) => const HistoryPage(),
     ),
   ],
 );
