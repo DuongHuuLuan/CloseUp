@@ -80,7 +80,6 @@ class AppThemes {
     );
   }
 
-  static ThemeData theme(BuildContext ctx) => Theme.of(ctx);
-  static ColorScheme color(BuildContext ctx) => theme(ctx).colorScheme;
-  static TextTheme text(BuildContext ctx) => theme(ctx).textTheme;
+  static ThemeData theme(BuildContext context) => Theme.of(context);
+  static ColorScheme colors(BuildContext context) => theme(context).colorScheme;
 }
