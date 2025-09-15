@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
               btnWidth: 120,
               radius: 20,
               label: "x Friends",
-              icon: Icons.child_friendly,
+              icon: Icons.people,
               iconSize: 24,
               onPressed: () {
                 context.push('/friend');
@@ -96,24 +96,27 @@ class Home extends StatelessWidget {
               children: [
                 CustomButton(
                   icon: Icons.flash_on,
-                  iconSize: 30,
+                  iconSize: 28,
                   onPressed: () {},
                   btnWidth: 70,
                   btnHeight: 70,
+                  radius: 35,
                 ),
                 CustomButton(
                   icon: Icons.camera_alt,
-                  iconSize: 30,
+                  iconSize: 28,
                   onPressed: () {},
                   btnWidth: 70,
                   btnHeight: 70,
+                  radius: 35,
                 ),
                 CustomButton(
                   icon: Icons.flip_camera_android,
-                  iconSize: 30,
+                  iconSize: 28,
                   onPressed: () {},
                   btnWidth: 70,
                   btnHeight: 70,
+                  radius: 35,
                 ),
               ],
             ),
@@ -187,6 +190,7 @@ class Post extends StatelessWidget {
               itemBuilder: (context, index) {
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  // crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     CustomPhotoCard(
                       imagePath: 'assets/images/test.png',
@@ -235,27 +239,72 @@ class Post extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   CustomButton(
-                    icon: Icons.menu,
-                    iconSize: 30,
+                    icon: Icons.grid_view,
+                    iconSize: 28,
                     onPressed: () {
                       context.push('/history');
                     },
                     btnWidth: 70,
                     btnHeight: 70,
+                    radius: 35,
                   ),
+
                   CustomButton(
                     icon: Icons.camera_alt,
-                    iconSize: 30,
+                    iconSize: 28,
                     onPressed: () {},
                     btnWidth: 70,
                     btnHeight: 70,
+                    radius: 35,
                   ),
+
                   CustomButton(
-                    icon: Icons.flip_camera_android,
-                    iconSize: 30,
-                    onPressed: () {},
+                    icon: Icons.more_horiz,
+                    iconSize: 28,
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(16),
+                          ),
+                        ),
+                        builder: (ctx) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ListTile(
+                                  leading: const Icon(Icons.share),
+                                  title: const Text('Chia sẻ'),
+                                  onTap: () {
+                                    Navigator.of(ctx).pop();
+                                    // TODO: thêm xử lý chia sẻ
+                                  },
+                                ),
+                                ListTile(
+                                  leading: const Icon(Icons.save_alt),
+                                  title: const Text('Lưu ảnh'),
+                                  onTap: () {
+                                    Navigator.of(ctx).pop();
+                                    // TODO: thêm xử lý lưu
+                                  },
+                                ),
+                                ListTile(
+                                  leading: const Icon(Icons.close),
+                                  title: const Text('Hủy'),
+                                  onTap: () => Navigator.of(ctx).pop(),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
                     btnWidth: 70,
                     btnHeight: 70,
+                    radius: 35,
                   ),
                 ],
               ),
