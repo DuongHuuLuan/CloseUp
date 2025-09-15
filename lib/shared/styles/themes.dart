@@ -12,8 +12,10 @@ class AppThemes {
       error: AppColors.error,
       onError: AppColors.onError,
       surface: AppColors.surfaceLight,
-      onSurface: Colors.black, // chữ trên surface sáng
+      onSurface: AppColors.onSurfaceLight,
       onSurfaceVariant: AppColors.onSurfaceVariantLight,
+      inverseSurface: AppColors.inverseSurfaceLight,
+      onInverseSurface: AppColors.onInverseSurfaceLight,
     );
 
     return ThemeData(
@@ -22,16 +24,16 @@ class AppThemes {
       scaffoldBackgroundColor: AppColors.backgroundLight,
 
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
         elevation: 0,
         centerTitle: true,
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
+          backgroundColor: colorScheme.surface,
+          foregroundColor: colorScheme.onSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -48,9 +50,11 @@ class AppThemes {
       secondary: AppColors.secondary,
       onSecondary: AppColors.onSecondary,
       error: AppColors.error,
-      surface: Color(0xFF1E1E1E), // surface tối nhưng nhìn thấy
-      onSurface: Colors.white, // chữ trên surface tối
+      surface: AppColors.surfaceDark,
+      onSurface: AppColors.onSurfaceDark,
       onSurfaceVariant: AppColors.onSurfaceVariantDark,
+      inverseSurface: AppColors.inverseSurfaceDark,
+      onInverseSurface: AppColors.onInverseSurfaceDark,
     );
 
     return ThemeData(
@@ -75,4 +79,8 @@ class AppThemes {
       ),
     );
   }
+
+  static ThemeData theme(BuildContext ctx) => Theme.of(ctx);
+  static ColorScheme color(BuildContext ctx) => theme(ctx).colorScheme;
+  static TextTheme text(BuildContext ctx) => theme(ctx).textTheme;
 }

@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Các màu nền
-  static const Color backgroundLight = Color(0xFFF4F6F6); // nền sáng
-  static const Color backgroundDark = Color(0xFF121212); // nền tối
+  static const Color backgroundLight = Colors.white; // nền sáng
+  static const Color backgroundDark = Colors.black; // nền tối
 
   // Các màu bề mặt
-  static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color onSurfaceLight = Color(0x00000000);
+  static const Color surfaceLight = Colors.white;
+  static const Color onSurfaceLight = Colors.black;
   static const Color onSurfaceVariantLight = Color(0xFF616161);
-  static const Color surfaceDark = Color(0x00000000);
-  static const Color onSurfaceDark = Color(0xFFFFFFFF);
+  static const Color inverseSurfaceLight = Color(0x66666666);
+  static const Color onInverseSurfaceLight = Colors.black;
+  static const Color surfaceDark = Colors.black;
+  static const Color onSurfaceDark = Colors.white;
   static const Color onSurfaceVariantDark = Color(0x8AFFFFFF);
+  static const Color inverseSurfaceDark = Color(0x55555555);
+  static const Color onInverseSurfaceDark = Colors.white;
 
   // Các màu chính
   static const Color primary = Color(0xFF2E7D32); // xanh lá đậm
