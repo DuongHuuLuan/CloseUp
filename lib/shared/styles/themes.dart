@@ -1,38 +1,37 @@
 import 'package:flutter/material.dart';
 import 'colors.dart';
 
-class AppTheme {
+class AppThemes {
   /// Light Theme
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.light(
       primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
       secondary: AppColors.secondary,
+      onSecondary: AppColors.onSecondary,
       error: AppColors.error,
-      surface: AppColors.surface,
-      onSurface: AppColors.textPrimary,
+      onError: AppColors.onError,
+      surface: AppColors.surfaceLight,
+      onSurface: AppColors.onSurfaceLight,
+      onSurfaceVariant: AppColors.onSurfaceVariantLight,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.backgroundLight,
 
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: colorScheme.onPrimary,
         elevation: 0,
         centerTitle: true,
-      ),
-
-      textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: AppColors.textPrimary, fontSize: 16),
-        bodyMedium: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: colorScheme.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: colorScheme.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -45,16 +44,19 @@ class AppTheme {
   static ThemeData get darkTheme {
     final colorScheme = ColorScheme.dark(
       primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
       secondary: AppColors.secondary,
+      onSecondary: AppColors.onSecondary,
       error: AppColors.error,
-      surface: const Color(0xFF1E1E1E),
-      onSurface: Colors.white,
+      surface: AppColors.surfaceDark,
+      onSurface: AppColors.onSurfaceDark,
+      onSurfaceVariant: AppColors.onSurfaceVariantDark,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFF121212),
+      scaffoldBackgroundColor: AppColors.backgroundDark,
 
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
@@ -62,15 +64,10 @@ class AppTheme {
         elevation: 0,
       ),
 
-      textTheme: TextTheme(
-        bodyLarge: TextStyle(color: colorScheme.onSurface, fontSize: 16),
-        bodyMedium: TextStyle(color: Colors.grey[400], fontSize: 14),
-      ),
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: colorScheme.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: colorScheme.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
