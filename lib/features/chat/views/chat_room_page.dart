@@ -25,7 +25,7 @@ class ChatRoomPage extends StatelessWidget {
       text: 'Dart',
       timestamp: DateTime(2025, 9, 16, 19, 1),
       isMine: true,
-      emoji: '\u2764\uFE0F',
+      emoji: '\u{1F602}',
     ),
     MessageItem(
       messageId: '3',
@@ -94,6 +94,7 @@ class ChatRoomPage extends StatelessWidget {
   Widget build(BuildContext context) {
     ColorScheme colors = AppThemes.colors(context);
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Row(
           spacing: 8,
@@ -101,9 +102,8 @@ class ChatRoomPage extends StatelessWidget {
             CustomAvatar(
               context: context,
               name: name,
-              activated: true,
               diameter: 40,
-              statusThick: 2,
+              statusThick: 0,
             ),
             Text(name, style: AppFonts.style.headlineSmall.normal(context)),
           ],
@@ -115,20 +115,66 @@ class ChatRoomPage extends StatelessWidget {
         activated: true,
         messages: messages,
       ),
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.all(10),
-        height: 80,
-        width: double.infinity,
-        child: TextField(
-          decoration: InputDecoration(
-            hintText: AppStrings.chatInputPlaceHolder,
-            filled: true,
-            fillColor: colors.onInverseSurface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(50),
-              borderSide: BorderSide.none,
+      bottomNavigationBar: AnimatedPadding(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 160),
+                    child: Scrollbar(
+                      thickness: 0,
+                      child: Stack(
+                        children: [
+                          TextField(
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: colors.onInverseSurface,
+                              hintText: AppStrings.chatInputPlaceHolder,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.newline,
+                            minLines: 1,
+                            maxLines: null,
+                            onSubmitted: (_) {},
+                          ),
+                          Positioned(
+                            bottom: 12.5,
+                            right: 15,
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: colors.onSurfaceVariant,
+                              ),
+                              child: Icon(
+                                Icons.arrow_upward,
+                                color: colors.onInverseSurface,
+                                fontWeight: AppFonts.weight.black,
+                                size: AppFonts.size.sm,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
         ),
       ),

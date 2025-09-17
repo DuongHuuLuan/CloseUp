@@ -95,6 +95,10 @@ class MessageList extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.rectangle,
                             borderRadius: BorderRadius.circular(50),
+                            border: BoxBorder.all(
+                              color: colors.onSurface.withAlpha(50),
+                              width: 1,
+                            ),
                             image: DecorationImage(
                               image: NetworkImage(
                                 message.locketReply!.imageUrl,
@@ -105,6 +109,7 @@ class MessageList extends StatelessWidget {
                           child: null,
                         ),
                       ),
+                    SizedBox(height: message.emoji != null ? 15 : 0),
                     Align(
                       alignment: message.locketReply != null
                           ? Alignment.center
@@ -120,32 +125,62 @@ class MessageList extends StatelessWidget {
                               context: context,
                               name: name,
                               imageUrl: avatarUrl,
-                              activated: activated,
-                              diameter: 35,
+                              diameter: 40,
                               statusThick: 0,
                             ),
-                          Container(
-                            padding: EdgeInsets.only(
-                              left: 16,
-                              right: 16,
-                              top: 10,
-                              bottom: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(50),
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.only(
+                                  left: 16,
+                                  right: 16,
+                                  top: 10,
+                                  bottom: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(50),
+                                  ),
+                                  shape: BoxShape.rectangle,
+                                  color: message.isMine
+                                      ? colors.onSurface
+                                      : colors.onInverseSurface,
+                                ),
+                                child: Text(
+                                  message.text,
+                                  style: message.isMine
+                                      ? AppFonts.style.titleLarge.inverse(
+                                          context,
+                                        )
+                                      : AppFonts.style.titleLarge.normal(
+                                          context,
+                                        ),
+                                ),
                               ),
-                              shape: BoxShape.rectangle,
-                              color: message.isMine
-                                  ? colors.onSurface
-                                  : colors.onInverseSurface,
-                            ),
-                            child: Text(
-                              message.text,
-                              style: message.isMine
-                                  ? AppFonts.style.titleLarge.inverse(context)
-                                  : AppFonts.style.titleLarge.normal(context),
-                            ),
+                              if (message.emoji != null)
+                                Positioned(
+                                  top: -15,
+                                  right: message.isMine ? null : -18,
+                                  left: message.isMine ? -18 : null,
+                                  child: Container(
+                                    alignment: Alignment.center,
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: message.isMine
+                                          ? colors.onInverseSurface
+                                          : colors.onSurface,
+                                      border: BoxBorder.all(
+                                        color: colors.surface,
+                                        width: 3,
+                                      ),
+                                    ),
+                                    child: Text(message.emoji!),
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
                       ),

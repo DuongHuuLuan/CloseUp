@@ -6,7 +6,7 @@ class CustomAvatar extends StatelessWidget {
     super.key,
     required this.context,
     required this.name,
-    required this.activated,
+    this.activated = false,
     this.imageUrl,
     this.diameter = 55,
     this.statusThick = 3,

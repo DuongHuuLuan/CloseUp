@@ -7,20 +7,9 @@ import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
 
 class ChatList extends StatelessWidget {
-  final List<ChatItem> chats = [
-    ChatItem(userId: '1', name: "Đào Lửa"),
-    ChatItem(
-      userId: '2',
-      name: "Đạo Đức",
-      status: ChatStatus(
-        lastMessage: 'What???',
-        lastTime: DateTime(2025, 9, 16),
-        unread: true,
-      ),
-    ),
-  ];
+  const ChatList({super.key, required this.chats});
 
-  ChatList({super.key});
+  final List<ChatItem> chats;
 
   @override
   Widget build(BuildContext context) {

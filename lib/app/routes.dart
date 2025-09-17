@@ -35,7 +35,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/chat',
       name: 'chat',
-      builder: (context, state) => const ChatPage(),
+      builder: (context, state) => ChatPage(),
     ),
     GoRoute(
       path: '/chat/:userId',

@@ -23,7 +23,7 @@ class AppColors {
     onSurface: Colors.black,
     onSurfaceVariant: Color(0xFF616161),
     inverseSurface: Colors.black,
-    onInverseSurface: Color(0x66666666),
+    onInverseSurface: Color(0xFFDDDDDD),
   );
 
   static const colorSchemeDark = ColorScheme.dark(
@@ -37,6 +37,6 @@ class AppColors {
     onSurface: Colors.white,
     onSurfaceVariant: Color(0x8AFFFFFF),
     inverseSurface: Colors.white,
-    onInverseSurface: Color(0x55555555),
+    onInverseSurface: Color(0xFF333333),
   );
 }
