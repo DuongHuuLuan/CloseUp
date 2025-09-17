@@ -1,47 +1,67 @@
-// ignore_for_file: curly_braces_in_flow_control_structures
-
 class TimeAgoHelper {
-  /// Dạng ngắn gọn: "now", "2m", "3h", "1d"
+  // Dạng ngắn gọn: "now", "2m", "3h", "1d"
   static String formatShort(DateTime dateTime) {
     final now = DateTime.now();
     final diff = now.difference(dateTime);
 
-    if (diff.inSeconds < 60)
+    if (diff.inSeconds < 60) {
       return "now";
-    else if (diff.inMinutes < 60)
+    } else if (diff.inMinutes < 60) {
       return "${diff.inMinutes}m";
-    else if (diff.inHours < 24)
+    } else if (diff.inHours < 24) {
       return "${diff.inHours}h";
-    else if (diff.inDays < 7)
-      return "${diff.inDays}d";
-    else if (diff.inDays < 30)
-      return "${(diff.inDays / 7).floor()}w";
-    else if (diff.inDays < 365)
-      return "${(diff.inDays / 30).floor()}M";
-    else
-      return "${(diff.inDays / 365).floor()}y";
-  }
-
-  /// Dạng đầy đủ: "10:24 AM", "Yesterday", "Mon", "12/09/2025"
-  static String formatFull(DateTime dateTime) {
-    final now = DateTime.now();
-    final diff = now.difference(dateTime);
-
-    if (diff.inDays == 0) {
-      // Hôm nay → chỉ hiển thị giờ:phút
-      return "${_twoDigits(dateTime.hour)}:${_twoDigits(dateTime.minute)}";
-    } else if (diff.inDays == 1) {
-      return "Yesterday";
     } else if (diff.inDays < 7) {
-      // Hiển thị thứ (Mon, Tue...)
-      return _weekdayName(dateTime.weekday);
+      return "${diff.inDays}d";
+    } else if (diff.inDays < 30) {
+      return "${(diff.inDays / 7).floor()}w";
+    } else if (diff.inDays < 365) {
+      return "${(diff.inDays / 30).floor()}M";
     } else {
-      // Ngày/tháng/năm
-      return "${_twoDigits(dateTime.day)}/${_twoDigits(dateTime.month)}/${dateTime.year}";
+      return "${(diff.inDays / 365).floor()}y";
     }
   }
 
-  /// Kiểm tra có phải hôm nay không
+  // Dạng đầy đủ:"Hôm nay, 20:20", "Thứ hai, 20:20", "16 Thg 9, 20:20", "16 Thg 9, 2024"
+  static String formatFull(DateTime dateTime) {
+    final now = DateTime.now();
+
+    // Nếu hôm nay: "Hôm nay, 20:20"
+    if (isToday(dateTime)) {
+      return "Hôm nay, ${_twoDigits(dateTime.hour)}:${_twoDigits(dateTime.minute)}";
+    }
+
+    // Nếu hôm qua: "Hôm qua, 20:20"
+    if (isYesterday(dateTime)) {
+      return "Hôm qua, ${_twoDigits(dateTime.hour)}:${_twoDigits(dateTime.minute)}";
+    }
+
+    // Nếu trong tuần này: "Thứ hai, 20:20"
+    if (isThisWeek(dateTime)) {
+      // Đổi sang tiếng Việt
+      const weekdays = [
+        '',
+        'Thứ hai',
+        'Thứ ba',
+        'Thứ tư',
+        'Thứ năm',
+        'Thứ sáu',
+        'Thứ bảy',
+        'Chủ nhật',
+      ];
+      final weekdayName = weekdays[dateTime.weekday];
+      return "$weekdayName, ${_twoDigits(dateTime.hour)}:${_twoDigits(dateTime.minute)}";
+    }
+
+    // Nếu trong năm nay: "16 Thg 9, 20:20"
+    if (dateTime.year == now.year) {
+      return "${dateTime.day} Thg ${dateTime.month}, ${_twoDigits(dateTime.hour)}:${_twoDigits(dateTime.minute)}";
+    }
+
+    // Các năm khác: "16 Thg 9, 2024"
+    return "${dateTime.day} Thg ${dateTime.month}, ${dateTime.year}";
+  }
+
+  // Kiểm tra có phải hôm nay không
   static bool isToday(DateTime dateTime) {
     final now = DateTime.now();
     return dateTime.year == now.year &&
@@ -49,7 +69,7 @@ class TimeAgoHelper {
         dateTime.day == now.day;
   }
 
-  /// Kiểm tra có phải hôm qua không
+  // Kiểm tra có phải hôm qua không
   static bool isYesterday(DateTime dateTime) {
     final now = DateTime.now();
     final yesterday = now.subtract(const Duration(days: 1));
@@ -58,7 +78,7 @@ class TimeAgoHelper {
         dateTime.day == yesterday.day;
   }
 
-  /// Kiểm tra có phải trong tuần này không
+  // Kiểm tra có phải trong tuần này không
   static bool isThisWeek(DateTime dateTime) {
     final now = DateTime.now();
     final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
@@ -66,7 +86,7 @@ class TimeAgoHelper {
     return dateTime.isAfter(startOfWeek) && dateTime.isBefore(endOfWeek);
   }
 
-  /// Hỗ trợ hiển thị tên thứ ngắn (Mon, Tue, …)
+  // Hỗ trợ hiển thị tên thứ ngắn (Mon, Tue, …)
   static String _weekdayName(int weekday) {
     switch (weekday) {
       case DateTime.monday:
@@ -88,6 +108,6 @@ class TimeAgoHelper {
     }
   }
 
-  /// Hàm phụ: pad số 0
+  // Hàm phụ: pad số 0
   static String _twoDigits(int n) => n.toString().padLeft(2, '0');
 }

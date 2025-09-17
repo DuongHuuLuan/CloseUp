@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/shared/styles/themes.dart';
-import 'package:locket_clone/shared/styles/colors.dart';
+import 'package:locket_clone/core/styles/themes.dart';
+import 'package:locket_clone/core/styles/colors.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});

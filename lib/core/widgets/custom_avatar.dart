@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/shared/styles/colors.dart';
-import 'package:locket_clone/shared/styles/themes.dart';
+import 'package:locket_clone/core/styles/themes.dart';
 
 class CustomAvatar extends StatelessWidget {
   const CustomAvatar({
@@ -9,6 +8,8 @@ class CustomAvatar extends StatelessWidget {
     required this.name,
     required this.activated,
     this.imageUrl,
+    this.diameter = 55,
+    this.statusThick = 3,
     this.onTap,
   });
 
@@ -20,9 +21,9 @@ class CustomAvatar extends StatelessWidget {
 
   final bool activated;
 
-  final double diameter = 55;
+  final double diameter;
 
-  final double statusThick = 3;
+  final double statusThick;
 
   final VoidCallback? onTap;
 
@@ -35,13 +36,16 @@ class CustomAvatar extends StatelessWidget {
       padding: EdgeInsets.all(statusThick),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: activated ? colors.primary : colors.inverseSurface,
+        color: activated ? colors.primary : colors.onInverseSurface,
       ),
       child: Container(
         padding: EdgeInsets.all(statusThick),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: colors.surface),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors.surface,
+        ),
         child: CircleAvatar(
-          backgroundColor: colors.inverseSurface,
+          backgroundColor: colors.onInverseSurface,
           backgroundImage: imageUrl != null ? NetworkImage(imageUrl!) : null,
           child: imageUrl == null
               ? Text(

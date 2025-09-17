@@ -1,14 +1,14 @@
 class ChatItem {
   final String userId;
   final String name;
-  final String? avatar;
+  final String? avatarUrl;
   final ChatStatus? status;
 
   ChatItem({
     required this.userId,
     required this.name,
-    this.avatar,
-    this.status
+    this.avatarUrl,
+    this.status,
   });
 }
 

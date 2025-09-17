@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/shared/styles/colors.dart';
-import 'package:locket_clone/shared/styles/fonts.dart';
-import '../../shared/widgets/custom_button.dart';
-import '../../shared/widgets/custom_photo_card.dart';
-import '../../shared/widgets/custom_search.dart';
+import 'package:locket_clone/core/styles/colors.dart';
+import 'package:locket_clone/core/styles/fonts.dart';
+import '../../core/widgets/custom_button.dart';
+import '../../core/widgets/custom_photo_card.dart';
+import '../../core/widgets/custom_search.dart';
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});

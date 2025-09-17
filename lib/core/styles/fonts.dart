@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/shared/styles/themes.dart';
+import 'package:locket_clone/core/styles/themes.dart';
 
 class AppFonts {
   static final size = (
@@ -28,7 +28,7 @@ class AppFonts {
     primary: (BuildContext context) => colors(context).primary,
     secondary: (BuildContext context) => colors(context).secondary,
     normal: (BuildContext context) => colors(context).onSurface,
-    inverse: (BuildContext context) => colors(context).onInverseSurface,
+    inverse: (BuildContext context) => colors(context).surface,
     variant: (BuildContext context) => colors(context).onSurfaceVariant,
   );
 

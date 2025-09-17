@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/features/chat/presentation/models/chat_item.dart';
-import 'package:locket_clone/shared/helpers/time_ago_helper.dart';
-import 'package:locket_clone/shared/styles/fonts.dart';
-import 'package:locket_clone/shared/styles/themes.dart';
-import 'package:locket_clone/shared/widgets/custom_avatar.dart';
+import 'package:locket_clone/features/chat/models/chat_item.dart';
+import 'package:locket_clone/core/helpers/time_ago_helper.dart';
+import 'package:locket_clone/core/styles/fonts.dart';
+import 'package:locket_clone/core/styles/themes.dart';
+import 'package:locket_clone/core/widgets/custom_avatar.dart';
 
 class ChatList extends StatelessWidget {
   final List<ChatItem> chats = [

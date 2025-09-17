@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/shared/widgets/custom_button.dart';
+import 'package:locket_clone/core/widgets/custom_button.dart';
 
 final List<String> users = ['An', 'Bình', 'Chi', 'Dũng', 'Hà'];
 

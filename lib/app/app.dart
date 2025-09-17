@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/routes.dart';
-import 'package:locket_clone/shared/styles/themes.dart';
+import 'package:locket_clone/core/styles/themes.dart';
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
