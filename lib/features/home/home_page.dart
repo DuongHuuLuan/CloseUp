@@ -145,6 +145,12 @@ class Home extends StatelessWidget {
             onPressed: () => context.push('/faq'),
             child: const Text('FAQ test'),
           ),
+          ElevatedButton(
+            onPressed: () {
+              context.push('/explore');
+            },
+            child: const Text('Khám phá'),
+          ),
         ],
       ),
     );

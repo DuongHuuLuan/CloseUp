@@ -11,6 +11,7 @@ import '../features/home/edit_photo_page.dart';
 import '../features/home/history_page.dart';
 import '../features/others/about_us_page.dart';
 import '../features/others/faq_page.dart';
+import '../features/others/explore_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -73,6 +74,11 @@ final GoRouter appRouter = GoRouter(
       path: '/history',
       name: 'history',
       builder: (context, state) => const HistoryPage(),
+    ),
+    GoRoute(
+      path: '/explore',
+      name: 'explore',
+      builder: (context, state) => const ExplorePage(),
     ),
   ],
 );
