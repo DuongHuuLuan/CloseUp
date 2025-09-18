@@ -1,23 +1,23 @@
-class ChatItem {
+class ChatModel {
   final String userId;
   final String name;
   final String? avatarUrl;
-  final ChatStatus? status;
+  final ChatInfo? info;
 
-  ChatItem({
+  ChatModel({
     required this.userId,
     required this.name,
     this.avatarUrl,
-    this.status,
+    this.info,
   });
 }
 
-class ChatStatus {
+class ChatInfo {
   final String lastMessage;
   final DateTime lastTime;
   final bool unread;
 
-  ChatStatus({
+  ChatInfo({
     required this.lastMessage,
     required this.lastTime,
     required this.unread,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/features/chat/models/chat_item.dart';
+import 'package:locket_clone/features/chat/models/chat_model.dart';
 import 'package:locket_clone/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
 import 'package:locket_clone/core/styles/themes.dart';
@@ -9,7 +9,7 @@ import 'package:locket_clone/core/widgets/custom_avatar.dart';
 class ChatList extends StatelessWidget {
   const ChatList({super.key, required this.chats});
 
-  final List<ChatItem> chats;
+  final List<ChatModel> chats;
 
   @override
   Widget build(BuildContext context) {
@@ -18,13 +18,13 @@ class ChatList extends StatelessWidget {
       itemCount: chats.length,
       itemBuilder: (context, index) {
         final chat = chats[index];
-        final String lastMessage = chat.status != null
-            ? chat.status!.lastMessage
+        final String lastMessage = chat.info != null
+            ? chat.info!.lastMessage
             : "Chưa có câu trả lời nào!";
-        final String lastTime = chat.status != null
-            ? TimeAgoHelper.formatShort(chat.status!.lastTime)
+        final String lastTime = chat.info != null
+            ? TimeAgoHelper.formatShort(chat.info!.lastTime)
             : "";
-        final bool unread = chat.status != null ? chat.status!.unread : false;
+        final bool unread = chat.info != null ? chat.info!.unread : false;
         return ListTile(
           leading: CustomAvatar(
             context: context,

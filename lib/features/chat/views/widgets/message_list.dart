@@ -4,7 +4,7 @@ import 'package:locket_clone/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
-import 'package:locket_clone/features/chat/models/message_item.dart';
+import 'package:locket_clone/features/chat/models/message_model.dart';
 
 class MessageList extends StatelessWidget {
   const MessageList({
@@ -18,7 +18,7 @@ class MessageList extends StatelessWidget {
   final String name;
   final String? avatarUrl;
   final bool activated;
-  final List<MessageItem> messages;
+  final List<MessageModel> messages;
 
   @override
   Widget build(BuildContext context) {
@@ -113,14 +113,14 @@ class MessageList extends StatelessWidget {
                     Align(
                       alignment: message.locketReply != null
                           ? Alignment.center
-                          : message.isMine
+                          : message.role == MessageRole.me
                           ? Alignment.centerRight
                           : Alignment.centerLeft,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: 7.5,
                         children: [
-                          if (!message.isMine)
+                          if (message.role == MessageRole.friend)
                             CustomAvatar(
                               context: context,
                               name: name,
@@ -143,13 +143,13 @@ class MessageList extends StatelessWidget {
                                     Radius.circular(50),
                                   ),
                                   shape: BoxShape.rectangle,
-                                  color: message.isMine
+                                  color: message.role == MessageRole.me
                                       ? colors.onSurface
                                       : colors.onInverseSurface,
                                 ),
                                 child: Text(
                                   message.text,
-                                  style: message.isMine
+                                  style: message.role == MessageRole.me
                                       ? AppFonts.style.titleLarge.inverse(
                                           context,
                                         )
@@ -161,15 +161,19 @@ class MessageList extends StatelessWidget {
                               if (message.emoji != null)
                                 Positioned(
                                   top: -15,
-                                  right: message.isMine ? null : -18,
-                                  left: message.isMine ? -18 : null,
+                                  right: message.role == MessageRole.me
+                                      ? null
+                                      : -18,
+                                  left: message.role == MessageRole.me
+                                      ? -18
+                                      : null,
                                   child: Container(
                                     alignment: Alignment.center,
                                     width: 36,
                                     height: 36,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: message.isMine
+                                      color: message.role == MessageRole.me
                                           ? colors.onInverseSurface
                                           : colors.onSurface,
                                       border: BoxBorder.all(

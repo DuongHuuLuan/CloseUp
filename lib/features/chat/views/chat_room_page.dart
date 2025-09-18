@@ -2,45 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/core/constants/strings.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
-import 'package:locket_clone/features/chat/models/message_item.dart';
+import 'package:locket_clone/features/chat/models/message_model.dart';
 import 'package:locket_clone/features/chat/views/widgets/message_list.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
 
 class ChatRoomPage extends StatelessWidget {
-  final String userId;
+  final String friendId;
   final String name = "Huth";
   final String? avatarUrl = null;
 
-  ChatRoomPage({super.key, required this.userId});
+  ChatRoomPage({super.key, required this.friendId});
 
-  final List<MessageItem> messages = [
-    MessageItem(
+  final List<MessageModel> messages = [
+    MessageModel(
       messageId: '1',
       text: 'Hello',
       timestamp: DateTime(2025, 9, 16, 19),
-      isMine: true,
+      role: MessageRole.me,
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '2',
       text: 'Dart',
       timestamp: DateTime(2025, 9, 16, 19, 1),
-      isMine: true,
+      role: MessageRole.me,
       emoji: '\u{1F602}',
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '3',
       text: 'Hi',
       timestamp: DateTime(2025, 9, 16, 19, 2),
-      isMine: false,
+      role: MessageRole.friend,
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '4',
       text: 'Flutter',
       timestamp: DateTime(2025, 9, 16, 19, 3),
-      isMine: false,
+      role: MessageRole.friend,
       emoji: '\u2764\uFE0F',
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '5',
       text: 'Wow',
       timestamp: DateTime(2025, 9, 16, 19, 10),
@@ -50,9 +54,10 @@ class ChatRoomPage extends StatelessWidget {
             "https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg",
         timestamp: DateTime(2025, 9, 16, 18),
       ),
-      isMine: false,
+      role: MessageRole.friend,
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '6',
       text: 'Nice',
       timestamp: DateTime(2025, 9, 16, 19, 11),
@@ -62,9 +67,10 @@ class ChatRoomPage extends StatelessWidget {
             "https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg",
         timestamp: DateTime(2025, 9, 16, 18),
       ),
-      isMine: false,
+      role: MessageRole.friend,
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '7',
       text: 'Amazing',
       timestamp: DateTime(2025, 9, 16, 20),
@@ -74,9 +80,10 @@ class ChatRoomPage extends StatelessWidget {
             "https://tse1.mm.bing.net/th/id/OIP.Gl3QN94yfP5c7JLyI_-tQgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",
         timestamp: DateTime(2025, 9, 16, 19),
       ),
-      isMine: true,
+      role: MessageRole.me,
+      status: MessageStatus.success,
     ),
-    MessageItem(
+    MessageModel(
       messageId: '8',
       text: 'Good',
       timestamp: DateTime(2025, 9, 16, 20, 01),
@@ -86,7 +93,8 @@ class ChatRoomPage extends StatelessWidget {
             "https://tse1.mm.bing.net/th/id/OIP.Gl3QN94yfP5c7JLyI_-tQgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",
         timestamp: DateTime(2025, 9, 16, 19),
       ),
-      isMine: true,
+      role: MessageRole.me,
+      status: MessageStatus.success,
     ),
   ];
 

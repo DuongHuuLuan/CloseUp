@@ -42,7 +42,7 @@ final GoRouter appRouter = GoRouter(
       name: 'chatRoom',
       builder: (context, state) {
         final userId = state.pathParameters['userId']!;
-        return ChatRoomPage(userId: userId);
+        return ChatRoomPage(friendId: userId);
       },
     ),
     GoRoute(
