@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/shared/widgets/custom_photo_card.dart';
-import 'package:locket_clone/shared/widgets/custom_search.dart';
+import 'package:locket_clone/core/widgets/custom_photo_card.dart';
+import 'package:locket_clone/core/widgets/custom_search.dart';
 
 class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});

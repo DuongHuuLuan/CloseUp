@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/shared/styles/fonts.dart';
+import 'package:locket_clone/core/styles/fonts.dart';
 
 class CustomSearch extends StatelessWidget {
   final String hintText;

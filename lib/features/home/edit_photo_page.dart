@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/shared/styles/colors.dart';
-import 'package:locket_clone/shared/widgets/custom_button.dart';
-import 'package:locket_clone/shared/widgets/custom_photo_card.dart';
+import 'package:locket_clone/core/styles/colors.dart';
+import 'package:locket_clone/core/widgets/custom_button.dart';
+import 'package:locket_clone/core/widgets/custom_photo_card.dart';
 
 class EditPhotoPage extends StatelessWidget {
   const EditPhotoPage({super.key});

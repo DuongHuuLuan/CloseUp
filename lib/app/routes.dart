@@ -1,8 +1,9 @@
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/features/chat/views/chat_room_page.dart';
 import '../features/authentication/login_page.dart';
 import '../features/authentication/register_page.dart';
 import '../features/home/home_page.dart';
-import '../features/friends/chat_page.dart';
+import '../features/chat/views/chat_page.dart';
 import '../features/friends/friend_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/authentication/opening_page.dart';
@@ -10,6 +11,7 @@ import '../features/home/edit_photo_page.dart';
 import '../features/home/history_page.dart';
 import '../features/others/about_us_page.dart';
 import '../features/others/faq_page.dart';
+import '../features/others/explore_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -33,7 +35,15 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/chat',
       name: 'chat',
-      builder: (context, state) => const ChatPage(),
+      builder: (context, state) => ChatPage(),
+    ),
+    GoRoute(
+      path: '/chat/:userId',
+      name: 'chatRoom',
+      builder: (context, state) {
+        final userId = state.pathParameters['userId']!;
+        return ChatRoomPage(friendId: userId);
+      },
     ),
     GoRoute(
       path: '/setting',
@@ -64,6 +74,11 @@ final GoRouter appRouter = GoRouter(
       path: '/history',
       name: 'history',
       builder: (context, state) => const HistoryPage(),
+    ),
+    GoRoute(
+      path: '/explore',
+      name: 'explore',
+      builder: (context, state) => const ExplorePage(),
     ),
   ],
 );
