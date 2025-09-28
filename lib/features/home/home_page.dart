@@ -248,8 +248,6 @@ class _PostState extends State<Post> {
                     ],
                   ),
                   SizedBox(),
-                  //sửa tại đây
-                  // const Expanded(child: SizedBox(), flex: 1),
                 ],
               );
             },
