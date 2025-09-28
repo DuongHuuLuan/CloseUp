@@ -86,28 +86,6 @@ class TimeAgoHelper {
     return dateTime.isAfter(startOfWeek) && dateTime.isBefore(endOfWeek);
   }
 
-  // Hỗ trợ hiển thị tên thứ ngắn (Mon, Tue, …)
-  static String _weekdayName(int weekday) {
-    switch (weekday) {
-      case DateTime.monday:
-        return "Mon";
-      case DateTime.tuesday:
-        return "Tue";
-      case DateTime.wednesday:
-        return "Wed";
-      case DateTime.thursday:
-        return "Thu";
-      case DateTime.friday:
-        return "Fri";
-      case DateTime.saturday:
-        return "Sat";
-      case DateTime.sunday:
-        return "Sun";
-      default:
-        return "";
-    }
-  }
-
   // Hàm phụ: pad số 0
   static String _twoDigits(int n) => n.toString().padLeft(2, '0');
 }

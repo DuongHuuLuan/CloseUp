@@ -2,101 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/core/constants/strings.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
-import 'package:locket_clone/features/chat/models/message_model.dart';
+import 'package:locket_clone/features/chat/entities/conversation.dart';
+import 'package:locket_clone/features/chat/entities/message.dart';
+import 'package:locket_clone/features/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/features/chat/views/widgets/message_list.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
+import 'package:provider/provider.dart';
 
-class ChatRoomPage extends StatelessWidget {
-  final String friendId;
-  final String name = "Huth";
-  final String? avatarUrl = null;
+class ChatRoomPage extends StatefulWidget {
+  const ChatRoomPage({super.key});
+  @override
+  State<ChatRoomPage> createState() => _ChatRoomPageState();
+}
 
-  ChatRoomPage({super.key, required this.friendId});
+class _ChatRoomPageState extends State<ChatRoomPage> {
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
+  bool _sending = false;
 
-  final List<MessageModel> messages = [
-    MessageModel(
-      messageId: '1',
-      text: 'Hello',
-      timestamp: DateTime(2025, 9, 16, 19),
-      role: MessageRole.me,
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '2',
-      text: 'Dart',
-      timestamp: DateTime(2025, 9, 16, 19, 1),
-      role: MessageRole.me,
-      emoji: '\u{1F602}',
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '3',
-      text: 'Hi',
-      timestamp: DateTime(2025, 9, 16, 19, 2),
-      role: MessageRole.friend,
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '4',
-      text: 'Flutter',
-      timestamp: DateTime(2025, 9, 16, 19, 3),
-      role: MessageRole.friend,
-      emoji: '\u2764\uFE0F',
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '5',
-      text: 'Wow',
-      timestamp: DateTime(2025, 9, 16, 19, 10),
-      locketReply: LocketReply(
-        locketId: '1',
-        imageUrl:
-            "https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg",
-        timestamp: DateTime(2025, 9, 16, 18),
-      ),
-      role: MessageRole.friend,
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '6',
-      text: 'Nice',
-      timestamp: DateTime(2025, 9, 16, 19, 11),
-      locketReply: LocketReply(
-        locketId: '1',
-        imageUrl:
-            "https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg",
-        timestamp: DateTime(2025, 9, 16, 18),
-      ),
-      role: MessageRole.friend,
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '7',
-      text: 'Amazing',
-      timestamp: DateTime(2025, 9, 16, 20),
-      locketReply: LocketReply(
-        locketId: '2',
-        imageUrl:
-            "https://tse1.mm.bing.net/th/id/OIP.Gl3QN94yfP5c7JLyI_-tQgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",
-        timestamp: DateTime(2025, 9, 16, 19),
-      ),
-      role: MessageRole.me,
-      status: MessageStatus.success,
-    ),
-    MessageModel(
-      messageId: '8',
-      text: 'Good',
-      timestamp: DateTime(2025, 9, 16, 20, 01),
-      locketReply: LocketReply(
-        locketId: '2',
-        imageUrl:
-            "https://tse1.mm.bing.net/th/id/OIP.Gl3QN94yfP5c7JLyI_-tQgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",
-        timestamp: DateTime(2025, 9, 16, 19),
-      ),
-      role: MessageRole.me,
-      status: MessageStatus.success,
-    ),
-  ];
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty || _sending) return;
+
+    setState(() => _sending = true);
+    _controller.clear();
+    try {
+      await Provider.of<MessageViewModel>(
+        context,
+        listen: false,
+      ).sendMessage(text);
+    } finally {
+      setState(() => _sending = false);
+      _focus.requestFocus();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,24 +50,42 @@ class ChatRoomPage extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: Row(
-          spacing: 8,
-          children: [
-            CustomAvatar(
-              context: context,
-              name: name,
-              diameter: 40,
-              statusThick: 0,
-            ),
-            Text(name, style: AppFonts.style.headlineSmall.normal(context)),
-          ],
+        title: Selector<MessageViewModel, Conversation>(
+          selector: (context, vm) => vm.conversation,
+          builder: (context, conversation, child) {
+            return Row(
+              spacing: 8,
+              children: [
+                CustomAvatar(
+                  context: context,
+                  name:
+                      '${conversation.partner.firstName} ${conversation.partner.lastName}',
+                  imageUrl: conversation.partner.avatarUrl,
+                  diameter: 40,
+                  statusThick: 0,
+                ),
+                Text(
+                  '${conversation.partner.firstName} ${conversation.partner.lastName}',
+                  style: AppFonts.style.headlineSmall.normal(context),
+                ),
+              ],
+            );
+          },
         ),
       ),
-      body: MessageList(
-        name: name,
-        avatarUrl: avatarUrl,
-        activated: true,
-        messages: messages,
+      body: Selector<MessageViewModel, (Conversation, List<Message>)>(
+        selector: (context, vm) => (vm.conversation, vm.messages),
+        builder: (context, data, child) {
+          final conversation = data.$1;
+          final messages = data.$2;
+          return MessageList(
+            name:
+                '${conversation.partner.firstName} ${conversation.partner.lastName}',
+            avatarUrl: conversation.partner.avatarUrl,
+            activated: true,
+            messages: messages,
+          );
+        },
       ),
       bottomNavigationBar: AnimatedPadding(
         duration: const Duration(milliseconds: 200),
@@ -143,6 +107,8 @@ class ChatRoomPage extends StatelessWidget {
                       child: Stack(
                         children: [
                           TextField(
+                            controller: _controller,
+                            focusNode: _focus,
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: colors.onInverseSurface,
@@ -161,19 +127,36 @@ class ChatRoomPage extends StatelessWidget {
                           Positioned(
                             bottom: 12.5,
                             right: 15,
-                            child: Container(
-                              width: 30,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: colors.onSurfaceVariant,
-                              ),
-                              child: Icon(
-                                Icons.arrow_upward,
-                                color: colors.onInverseSurface,
-                                fontWeight: AppFonts.weight.black,
-                                size: AppFonts.size.sm,
-                              ),
+                            child: ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: _controller,
+                              builder: (_, value, __) {
+                                final canSend =
+                                    value.text.trim().isNotEmpty && !_sending;
+                                return Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: canSend
+                                        ? colors.onSurface
+                                        : colors.onSurfaceVariant,
+                                  ),
+                                  child: IconButton(
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 36,
+                                      height: 36,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    icon: Icon(
+                                      Icons.arrow_upward,
+                                      color: colors.onInverseSurface,
+                                      size: AppFonts.size.sm,
+                                    ),
+                                    onPressed: canSend ? _send : null,
+                                    tooltip: 'Gửi',
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],

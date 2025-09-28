@@ -1,8 +1,10 @@
-import 'package:locket_clone/features/chat/models/message_model.dart';
+import 'package:locket_clone/features/chat/entities/message.dart';
 
-abstract class MessageRepo {
-  Future<List<MessageModel>> getMessages(String friendId);
-  Future<bool> sendMessage(String friendId, MessageModel message);
-  Future<bool> sendEmoji(String friendId, String messageId, String emoji);
-  Future<bool> revokeMessage(String friendId, String messageId);
+abstract class MessageRepository {
+  Stream<List<Message>> watchMessages(String conversationId);
+  Future<List<Message>> getMessages(String conversationId);
+  Future<bool> sendMessage(String conversationId, String text);
+  Future<bool> sendEmoji(String conversationId, String messageId, String emoji);
+  Future<bool> revokeMessage(String conversationId, String messageId);
+  void dispose();
 }

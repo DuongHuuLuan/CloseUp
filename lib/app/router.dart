@@ -1,12 +1,20 @@
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/core/data/repositories/conversation_repo_impl.dart';
+import 'package:locket_clone/core/data/repositories/message_repo_impl.dart';
+import 'package:locket_clone/core/data/services/database_service.dart';
+import 'package:locket_clone/features/chat/entities/conversation.dart';
+import 'package:locket_clone/features/chat/repositories/conversation_repo.dart';
+import 'package:locket_clone/features/chat/viewmodels/conversation_vm.dart';
+import 'package:locket_clone/features/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/features/chat/views/chat_room_page.dart';
-import '../features/authentication/login_page.dart';
-import '../features/authentication/register_page.dart';
+import 'package:provider/provider.dart';
+import '../features/auth/login_page.dart';
+import '../features/auth/register_page.dart';
 import '../features/home/home_page.dart';
 import '../features/chat/views/chat_page.dart';
 import '../features/friends/friend_page.dart';
 import '../features/settings/settings_page.dart';
-import '../features/authentication/opening_page.dart';
+import '../features/auth/opening_page.dart';
 import '../features/home/edit_photo_page.dart';
 import '../features/home/history_page.dart';
 import '../features/others/about_us_page.dart';
@@ -35,14 +43,31 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/chat',
       name: 'chat',
-      builder: (context, state) => ChatPage(),
+      builder: (context, state) {
+        final db = Provider.of<SQLiteService>(context, listen: false);
+        final events = Provider.of<DbEvents>(context, listen: false);
+        final conversationRepo = ConversationRepoImpl(db, events);
+        return ChangeNotifierProvider(
+          create: (_) => ConversationViewModel(conversationRepo)..load(),
+          child: const ChatPage(),
+        );
+      },
     ),
     GoRoute(
       path: '/chat/:userId',
       name: 'chatRoom',
       builder: (context, state) {
-        final userId = state.pathParameters['userId']!;
-        return ChatRoomPage(friendId: userId);
+        final db = Provider.of<SQLiteService>(context, listen: false);
+        final events = Provider.of<DbEvents>(context, listen: false);
+        final conversationRepo = ConversationRepoImpl(db, events);
+        final messageRepo = MessageRepoImpl(db, events);
+        final conversationId = state.pathParameters['userId'] ?? '';
+        return ChangeNotifierProvider(
+          create: (_) =>
+              MessageViewModel(conversationRepo, messageRepo, conversationId)
+                ..load(),
+          child: const ChatRoomPage(),
+        );
       },
     ),
     GoRoute(

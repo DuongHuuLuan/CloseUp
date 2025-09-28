@@ -4,7 +4,7 @@ import 'package:locket_clone/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
-import 'package:locket_clone/features/chat/models/message_model.dart';
+import 'package:locket_clone/features/chat/entities/message.dart';
 
 class MessageList extends StatelessWidget {
   const MessageList({
@@ -18,7 +18,7 @@ class MessageList extends StatelessWidget {
   final String name;
   final String? avatarUrl;
   final bool activated;
-  final List<MessageModel> messages;
+  final List<Message> messages;
 
   @override
   Widget build(BuildContext context) {
@@ -60,16 +60,19 @@ class MessageList extends StatelessWidget {
           )
         : ListView.builder(
             itemCount: messages.length,
+            reverse: true,
             itemBuilder: (context, index) {
               final message = messages[index];
-              final lastMessage = (index == 0) ? null : messages[index - 1];
+              final lastMessage = (index == messages.length - 1)
+                  ? null
+                  : messages[index + 1];
               final time = message.timestamp;
               final lastTime = lastMessage?.timestamp;
               final difference = lastTime?.difference(time).inMinutes;
               final isRecent = difference != null && difference > -5;
-              final reply = message.locketReply;
-              final lastReply = lastMessage?.locketReply;
-              final isSome = reply?.locketId == lastReply?.locketId;
+              final reply = message.closeUpReply;
+              final lastReply = lastMessage?.closeUpReply;
+              final isSome = reply?.shareId == lastReply?.shareId;
               return Padding(
                 padding: EdgeInsets.only(
                   left: 10,
@@ -101,7 +104,7 @@ class MessageList extends StatelessWidget {
                             ),
                             image: DecorationImage(
                               image: NetworkImage(
-                                message.locketReply!.imageUrl,
+                                message.closeUpReply!.imageUrl,
                               ),
                               fit: BoxFit.cover,
                             ),
@@ -111,7 +114,7 @@ class MessageList extends StatelessWidget {
                       ),
                     SizedBox(height: message.emoji != null ? 15 : 0),
                     Align(
-                      alignment: message.locketReply != null
+                      alignment: message.closeUpReply != null
                           ? Alignment.center
                           : message.role == MessageRole.me
                           ? Alignment.centerRight
