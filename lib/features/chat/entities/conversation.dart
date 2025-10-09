@@ -1,25 +1,9 @@
-import 'package:locket_clone/features/friends/models/friend.dart';
+import 'package:locket_clone/features/auth/entities/user.dart';
+import 'package:locket_clone/features/chat/entities/message.dart';
 
 class Conversation {
-  final String conversationId;
-  final Friend partner;
-  final ConversationInfo? info;
+  final User partner;
+  final Message? latestMessage;
 
-  Conversation({
-    required this.conversationId,
-    required this.partner,
-    this.info,
-  });
-}
-
-class ConversationInfo {
-  final String lastMessage;
-  final DateTime lastUpdate;
-  final bool unread;
-
-  ConversationInfo({
-    required this.lastMessage,
-    required this.lastUpdate,
-    required this.unread,
-  });
+  Conversation({required this.partner, this.latestMessage});
 }
