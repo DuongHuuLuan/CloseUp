@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/core/styles/fonts.dart';
 
 class CustomSearch extends StatelessWidget {
   final String hintText;
@@ -47,8 +46,8 @@ class CustomSearch extends StatelessWidget {
                 hintText: hintText,
                 hintStyle: TextStyle(
                   color: theme.brightness == Brightness.dark
-                      ? Colors.white.withOpacity(0.6)
-                      : Colors.black.withOpacity(0.6),
+                      ? Colors.white.withAlpha(150)
+                      : Colors.black.withAlpha(150),
                 ),
                 border: InputBorder.none,
                 isCollapsed: true,

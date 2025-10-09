@@ -167,7 +167,6 @@ class Post extends StatefulWidget {
 
 class _PostState extends State<Post> {
   late final FocusNode _searchFocusNode;
-  double _keyboardHeight = 0;
 
   @override
   void initState() {

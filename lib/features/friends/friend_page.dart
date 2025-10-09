@@ -126,6 +126,7 @@ class FriendPage extends StatelessWidget {
                       title: Text(users[index]),
                       subtitle: Text('Người bạn số ${index + 1}'),
                       onTap: () {
+                        //ignore: avoid_print
                         print('Bạn chọn ${users[index]}');
                       },
                     );
