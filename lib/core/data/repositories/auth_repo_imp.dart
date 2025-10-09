@@ -25,7 +25,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<User> me() async {
-    final m = pb.authStore.model;
+    final m = pb.authStore.record;
     if (m == null) throw StateError('Not authenticated');
     return User(
       userId: m.id,

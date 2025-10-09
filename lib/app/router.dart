@@ -1,9 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/core/data/repositories/conversation_repo_impl.dart';
+import 'package:locket_clone/core/data/repositories/friend_repo_impl.dart';
 import 'package:locket_clone/core/data/repositories/message_repo_impl.dart';
-import 'package:locket_clone/core/data/services/database_service.dart';
-import 'package:locket_clone/features/chat/entities/conversation.dart';
-import 'package:locket_clone/features/chat/repositories/conversation_repo.dart';
+import 'package:locket_clone/core/database/daos.dart';
 import 'package:locket_clone/features/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/features/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/features/chat/views/chat_room_page.dart';
@@ -44,9 +43,15 @@ final GoRouter appRouter = GoRouter(
       path: '/chat',
       name: 'chat',
       builder: (context, state) {
-        final db = Provider.of<SQLiteService>(context, listen: false);
-        final events = Provider.of<DbEvents>(context, listen: false);
-        final conversationRepo = ConversationRepoImpl(db, events);
+        final currentUserId = Provider.of<String>(context, listen: false);
+        final conversationsDao = Provider.of<ConversationsDao>(
+          context,
+          listen: false,
+        );
+        final conversationRepo = ConversationRepoImpl(
+          dao: conversationsDao,
+          currentUserId: currentUserId,
+        );
         return ChangeNotifierProvider(
           create: (_) => ConversationViewModel(conversationRepo)..load(),
           child: const ChatPage(),
@@ -54,18 +59,25 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     GoRoute(
-      path: '/chat/:userId',
+      path: '/chat/:partnerId',
       name: 'chatRoom',
       builder: (context, state) {
-        final db = Provider.of<SQLiteService>(context, listen: false);
-        final events = Provider.of<DbEvents>(context, listen: false);
-        final conversationRepo = ConversationRepoImpl(db, events);
-        final messageRepo = MessageRepoImpl(db, events);
-        final conversationId = state.pathParameters['userId'] ?? '';
+        final currentUserId = Provider.of<String>(context, listen: false);
+        final messagesDao = Provider.of<MessagesDao>(context, listen: false);
+        final messageRepo = MessageRepoImpl(
+          messagesDao: messagesDao,
+          currentUserId: currentUserId,
+        );
+        final friendsDao = Provider.of<FriendsDao>(context, listen: false);
+        final friendRepo = FriendRepoImpl(
+          dao: friendsDao,
+          currentUserId: currentUserId,
+        );
+        final partnerId = state.pathParameters['partnerId'];
+        if (partnerId == null) return HomePage();
         return ChangeNotifierProvider(
           create: (_) =>
-              MessageViewModel(conversationRepo, messageRepo, conversationId)
-                ..load(),
+              MessageViewModel(friendRepo, messageRepo, partnerId)..load(),
           child: const ChatRoomPage(),
         );
       },

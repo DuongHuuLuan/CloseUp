@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/core/constants/strings.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
-import 'package:locket_clone/features/chat/entities/conversation.dart';
 import 'package:locket_clone/features/chat/entities/message.dart';
 import 'package:locket_clone/features/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/features/chat/views/widgets/message_list.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
+import 'package:locket_clone/features/friends/models/friend.dart';
 import 'package:provider/provider.dart';
 
 class ChatRoomPage extends StatefulWidget {
@@ -50,22 +50,22 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: Selector<MessageViewModel, Conversation>(
-          selector: (context, vm) => vm.conversation,
-          builder: (context, conversation, child) {
+        title: Selector<MessageViewModel, Friend?>(
+          selector: (context, vm) => vm.friend,
+          builder: (context, friend, child) {
+            if (friend == null) return const SizedBox.shrink();
             return Row(
               spacing: 8,
               children: [
                 CustomAvatar(
                   context: context,
-                  name:
-                      '${conversation.partner.firstName} ${conversation.partner.lastName}',
-                  imageUrl: conversation.partner.avatarUrl,
+                  name: '${friend.user.firstName} ${friend.user.lastName}',
+                  imageUrl: friend.user.avatarUrl,
                   diameter: 40,
                   statusThick: 0,
                 ),
                 Text(
-                  '${conversation.partner.firstName} ${conversation.partner.lastName}',
+                  '${friend.user.firstName} ${friend.user.lastName}',
                   style: AppFonts.style.headlineSmall.normal(context),
                 ),
               ],
@@ -73,101 +73,108 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           },
         ),
       ),
-      body: Selector<MessageViewModel, (Conversation, List<Message>)>(
-        selector: (context, vm) => (vm.conversation, vm.messages),
+      body: Selector<MessageViewModel, (Friend?, List<Message>)>(
+        selector: (context, vm) => (vm.friend, vm.messages),
         builder: (context, data, child) {
-          final conversation = data.$1;
+          final friend = data.$1;
           final messages = data.$2;
           return MessageList(
-            name:
-                '${conversation.partner.firstName} ${conversation.partner.lastName}',
-            avatarUrl: conversation.partner.avatarUrl,
+            name: '${friend?.user.firstName} ${friend?.user.lastName}',
+            avatarUrl: friend?.user.avatarUrl,
             activated: true,
             messages: messages,
           );
         },
       ),
-      bottomNavigationBar: AnimatedPadding(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 160),
-                    child: Scrollbar(
-                      thickness: 0,
-                      child: Stack(
-                        children: [
-                          TextField(
-                            controller: _controller,
-                            focusNode: _focus,
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: colors.onInverseSurface,
-                              hintText: AppStrings.chatInputPlaceHolder,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide: BorderSide.none,
+      bottomNavigationBar: Selector<MessageViewModel, List<Message>>(
+        selector: (context, vm) => vm.messages,
+        builder: (context, messages, child) {
+          if (messages.isEmpty) return const SizedBox.shrink();
+          return AnimatedPadding(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 160),
+                        child: Scrollbar(
+                          thickness: 0,
+                          child: Stack(
+                            children: [
+                              TextField(
+                                controller: _controller,
+                                focusNode: _focus,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: colors.onInverseSurface,
+                                  hintText: AppStrings.chatInputPlaceHolder,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(30),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                                keyboardType: TextInputType.multiline,
+                                textInputAction: TextInputAction.newline,
+                                minLines: 1,
+                                maxLines: null,
+                                onSubmitted: (_) {},
                               ),
-                            ),
-                            keyboardType: TextInputType.multiline,
-                            textInputAction: TextInputAction.newline,
-                            minLines: 1,
-                            maxLines: null,
-                            onSubmitted: (_) {},
+                              Positioned(
+                                bottom: 12.5,
+                                right: 15,
+                                child: ValueListenableBuilder<TextEditingValue>(
+                                  valueListenable: _controller,
+                                  builder: (_, value, _) {
+                                    final canSend =
+                                        value.text.trim().isNotEmpty &&
+                                        !_sending;
+                                    return Container(
+                                      width: 30,
+                                      height: 30,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: canSend
+                                            ? colors.onSurface
+                                            : colors.onSurfaceVariant,
+                                      ),
+                                      child: IconButton(
+                                        constraints:
+                                            const BoxConstraints.tightFor(
+                                              width: 36,
+                                              height: 36,
+                                            ),
+                                        padding: EdgeInsets.zero,
+                                        icon: Icon(
+                                          Icons.arrow_upward,
+                                          color: colors.onInverseSurface,
+                                          size: AppFonts.size.sm,
+                                        ),
+                                        onPressed: canSend ? _send : null,
+                                        tooltip: 'Gửi',
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
-                          Positioned(
-                            bottom: 12.5,
-                            right: 15,
-                            child: ValueListenableBuilder<TextEditingValue>(
-                              valueListenable: _controller,
-                              builder: (_, value, __) {
-                                final canSend =
-                                    value.text.trim().isNotEmpty && !_sending;
-                                return Container(
-                                  width: 30,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: canSend
-                                        ? colors.onSurface
-                                        : colors.onSurfaceVariant,
-                                  ),
-                                  child: IconButton(
-                                    constraints: const BoxConstraints.tightFor(
-                                      width: 36,
-                                      height: 36,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    icon: Icon(
-                                      Icons.arrow_upward,
-                                      color: colors.onInverseSurface,
-                                      size: AppFonts.size.sm,
-                                    ),
-                                    onPressed: canSend ? _send : null,
-                                    tooltip: 'Gửi',
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

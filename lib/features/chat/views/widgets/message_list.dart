@@ -70,8 +70,8 @@ class MessageList extends StatelessWidget {
               final lastTime = lastMessage?.timestamp;
               final difference = lastTime?.difference(time).inMinutes;
               final isRecent = difference != null && difference > -5;
-              final reply = message.closeUpReply;
-              final lastReply = lastMessage?.closeUpReply;
+              final reply = message.messageReplyCloseup;
+              final lastReply = lastMessage?.messageReplyCloseup;
               final isSome = reply?.shareId == lastReply?.shareId;
               return Padding(
                 padding: EdgeInsets.only(
@@ -104,7 +104,7 @@ class MessageList extends StatelessWidget {
                             ),
                             image: DecorationImage(
                               image: NetworkImage(
-                                message.closeUpReply!.imageUrl,
+                                message.messageReplyCloseup!.imageUrl,
                               ),
                               fit: BoxFit.cover,
                             ),
@@ -114,7 +114,7 @@ class MessageList extends StatelessWidget {
                       ),
                     SizedBox(height: message.emoji != null ? 15 : 0),
                     Align(
-                      alignment: message.closeUpReply != null
+                      alignment: message.messageReplyCloseup != null
                           ? Alignment.center
                           : message.role == MessageRole.me
                           ? Alignment.centerRight
@@ -123,7 +123,7 @@ class MessageList extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         spacing: 7.5,
                         children: [
-                          if (message.role == MessageRole.friend)
+                          if (message.role == MessageRole.partner)
                             CustomAvatar(
                               context: context,
                               name: name,
@@ -151,7 +151,7 @@ class MessageList extends StatelessWidget {
                                       : colors.onInverseSurface,
                                 ),
                                 child: Text(
-                                  message.text,
+                                  message.content,
                                   style: message.role == MessageRole.me
                                       ? AppFonts.style.titleLarge.inverse(
                                           context,

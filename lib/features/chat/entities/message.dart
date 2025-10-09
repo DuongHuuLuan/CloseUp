@@ -1,33 +1,33 @@
-enum MessageStatus { pending, success, failed }
+enum MessageStatus { pending, unread, read, failed }
 
-enum MessageRole { me, friend }
+enum MessageRole { me, partner }
 
 class Message {
   final String messageId;
-  final String text;
+  final String content;
   final MessageRole role;
   final DateTime timestamp;
   final MessageStatus status;
-  final LocketReply? closeUpReply;
+  final MessageReplyCloseup? messageReplyCloseup;
   final String? emoji;
 
   Message({
     required this.messageId,
-    required this.text,
+    required this.content,
     required this.role,
     required this.timestamp,
     required this.status,
-    this.closeUpReply,
+    this.messageReplyCloseup,
     this.emoji,
   });
 }
 
-class LocketReply {
+class MessageReplyCloseup {
   final String shareId;
   final String imageUrl;
   final DateTime timestamp;
 
-  LocketReply({
+  MessageReplyCloseup({
     required this.shareId,
     required this.imageUrl,
     required this.timestamp,

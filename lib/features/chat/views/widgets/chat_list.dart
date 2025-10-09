@@ -5,6 +5,7 @@ import 'package:locket_clone/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/core/widgets/custom_avatar.dart';
+import 'package:locket_clone/features/chat/entities/message.dart';
 
 class ChatList extends StatelessWidget {
   const ChatList({super.key, required this.chats});
@@ -18,18 +19,21 @@ class ChatList extends StatelessWidget {
       itemCount: chats.length,
       itemBuilder: (context, index) {
         final chat = chats[index];
-        final String lastMessage = chat.info != null
-            ? chat.info!.lastMessage
+        final String lastMessage = chat.latestMessage != null
+            ? chat.latestMessage!.content
             : "Chưa có câu trả lời nào!";
-        final String lastUpdate = chat.info != null
-            ? TimeAgoHelper.formatShort(chat.info!.lastUpdate)
+        final String lastUpdate = chat.latestMessage != null
+            ? TimeAgoHelper.formatShort(chat.latestMessage!.timestamp)
             : "";
-        final bool unread = chat.info != null ? chat.info!.unread : false;
+        final bool status = (chat.latestMessage != null)
+            ? (chat.latestMessage!.role == MessageRole.partner &&
+                  chat.latestMessage!.status == MessageStatus.unread)
+            : false;
         return ListTile(
           leading: CustomAvatar(
             context: context,
             name: "${chat.partner.firstName} ${chat.partner.lastName}",
-            activated: unread,
+            activated: status,
           ),
           title: Text(
             "${chat.partner.firstName} ${chat.partner.lastName}",
@@ -37,7 +41,7 @@ class ChatList extends StatelessWidget {
           ),
           subtitle: Text(
             lastMessage,
-            style: unread
+            style: status
                 ? AppFonts.style.titleSmall.normal(context)
                 : AppFonts.style.titleSmall.variant(context),
           ),
@@ -48,20 +52,20 @@ class ChatList extends StatelessWidget {
             children: [
               Text(
                 lastUpdate,
-                style: unread
+                style: status
                     ? AppFonts.style.titleSmall.normal(context)
                     : AppFonts.style.titleSmall.variant(context),
               ),
               Icon(
                 Icons.circle,
                 size: AppFonts.size.md,
-                color: unread ? colors.primary : Colors.transparent,
+                color: status ? colors.primary : Colors.transparent,
               ),
             ],
           ),
           onTap: () => context.pushNamed(
             'chatRoom',
-            pathParameters: {'userId': chat.conversationId.toString()},
+            pathParameters: {'partnerId': chat.partner.userId},
           ),
         );
       },

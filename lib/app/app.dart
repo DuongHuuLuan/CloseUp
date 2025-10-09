@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/router.dart';
-import 'package:locket_clone/core/data/repositories/conversation_repo_impl.dart';
 import 'package:locket_clone/core/data/services/database_service.dart';
+import 'package:locket_clone/core/database/daos.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:provider/provider.dart';
 
@@ -10,10 +10,15 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dbs = DatabaseService.I;
     return MultiProvider(
       providers: [
-        Provider<SQLiteService>(create: (_) => SQLiteService()),
-        Provider<DbEvents>(create: (_) => DbEvents()),
+        Provider<FriendsDao>(create: (context) => FriendsDao(dbs.db)),
+        Provider<ConversationsDao>(
+          create: (context) => ConversationsDao(dbs.db),
+        ),
+        Provider<MessagesDao>(create: (context) => MessagesDao(dbs.db)),
+        Provider<String>(create: (context) => 'u0'),
       ],
       child: MaterialApp.router(
         title: 'Locket Clone',

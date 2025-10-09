@@ -4,7 +4,7 @@ import 'package:locket_clone/features/chat/repositories/conversation_repo.dart';
 
 class ConversationViewModel extends ChangeNotifier {
   ConversationViewModel(this.repo) {
-    repo.watchChats().listen((event) {
+    repo.watchConversations().listen((event) {
       _chats = event;
       notifyListeners();
     });
@@ -21,7 +21,7 @@ class ConversationViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _chats = await repo.getChats();
+    _chats = await repo.getConversations();
 
     _isLoading = false;
     notifyListeners();

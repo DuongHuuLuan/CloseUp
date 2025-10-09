@@ -1,9 +1,10 @@
-class Friend {
-  final String friendId;
-  final String username;
-  final String firstName;
-  final String lastName;
-  final String? avatarUrl;
+import 'package:locket_clone/features/auth/entities/user.dart';
 
-  Friend({required this.friendId, required this.username, required this.firstName, required this.lastName, this.avatarUrl});
+enum FriendStatus { pending, accepted, blocked }
+
+class Friend {
+  final User user;
+   final FriendStatus status;
+
+  Friend({required this.status, required this.user});
 }
