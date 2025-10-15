@@ -175,7 +175,7 @@ Future<void> seedDatabase(AppDatabase db) async {
           replyId: const Value(sTho),
           emoji: const Value('😂'),
           status: MessageStatus.read,
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().add(Duration(minutes: -15)),
         ),
         MessagesCompanion.insert(
           id: m2,
@@ -185,7 +185,7 @@ Future<void> seedDatabase(AppDatabase db) async {
           replyId: const Value(null),
           emoji: const Value(null),
           status: MessageStatus.unread,
-          createdAt: DateTime.now().add(Duration(minutes: 15)),
+          createdAt: DateTime.now(),
         ),
         MessagesCompanion.insert(
           id: m3,
@@ -195,7 +195,7 @@ Future<void> seedDatabase(AppDatabase db) async {
           replyId: const Value(sTest),
           emoji: const Value('😍'),
           status: MessageStatus.read,
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().add(Duration(minutes: -20)),
         ),
         MessagesCompanion.insert(
           id: m4,
@@ -205,7 +205,7 @@ Future<void> seedDatabase(AppDatabase db) async {
           replyId: const Value(null),
           emoji: const Value(null),
           status: MessageStatus.unread,
-          createdAt: DateTime.now().add(Duration(minutes: 5)),
+          createdAt: DateTime.now().add(Duration(minutes: -5)),
         ),
       ]);
     });
