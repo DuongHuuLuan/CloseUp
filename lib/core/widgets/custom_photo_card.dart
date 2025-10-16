@@ -32,7 +32,7 @@ class CustomPhotoCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(imagePath, fit: BoxFit.cover),
+            Image.network(imagePath, fit: BoxFit.cover),
             if (overlay != null)
               Positioned(
                 bottom: 10,

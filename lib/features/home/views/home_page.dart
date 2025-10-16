@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 import 'package:locket_clone/core/styles/colors.dart';
-import 'package:locket_clone/features/home/repositories/closeup_repo.dart';
+import 'package:locket_clone/core/widgets/camera_card.dart';
 import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
 import 'package:locket_clone/features/home/views/widgets/closeup_card.dart';
+import 'package:provider/provider.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_photo_card.dart';
 
@@ -14,68 +14,60 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) {
-        final vm = PostViewModel(MockCloseUpRepository());
-        vm.load();
-        return vm;
-      },
-      builder: (context, _) {
-        final vm = context.watch<PostViewModel>();
+    final vm = context
+        .watch<CloseUpViewModel>(); // 🔹 lấy VM từ provider có sẵn
 
-        return Scaffold(
-          resizeToAvoidBottomInset: false,
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                CustomButton(
-                  btnHeight: 40,
-                  btnWidth: 40,
-                  radius: 20,
-                  icon: Icons.person,
-                  iconSize: 24,
-                  onPressed: () => context.push('/setting'),
-                ),
-                CustomButton(
-                  btnHeight: 40,
-                  btnWidth: 120,
-                  radius: 20,
-                  label: "x Friends",
-                  icon: Icons.people,
-                  iconSize: 24,
-                  onPressed: () => context.push('/friend'),
-                ),
-                CustomButton(
-                  btnHeight: 40,
-                  btnWidth: 40,
-                  radius: 20,
-                  icon: Icons.message,
-                  iconSize: 24,
-                  onPressed: () => context.push('/chat'),
-                ),
-              ],
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            CustomButton(
+              btnHeight: 40,
+              btnWidth: 40,
+              radius: 20,
+              icon: Icons.person,
+              iconSize: 24,
+              onPressed: () => context.push('/setting'),
             ),
-            centerTitle: true,
-          ),
-          body: vm.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : PageView.builder(
-                  controller: _pageController,
-                  scrollDirection: Axis.vertical,
-                  itemCount: vm.posts.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == 0) return const Home();
-                    final post = vm.posts[index - 1];
-                    return CloseUpCard(
-                      parentController: _pageController,
-                      post: post,
-                    );
-                  },
-                ),
-        );
-      },
+            CustomButton(
+              btnHeight: 40,
+              btnWidth: 120,
+              radius: 20,
+              label: "x Friends",
+              icon: Icons.people,
+              iconSize: 24,
+              onPressed: () => context.push('/friend'),
+            ),
+            CustomButton(
+              btnHeight: 40,
+              btnWidth: 40,
+              radius: 20,
+              icon: Icons.message,
+              iconSize: 24,
+              onPressed: () => context.push('/chat'),
+            ),
+          ],
+        ),
+        centerTitle: true,
+      ),
+      body: vm.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : PageView.builder(
+              controller: _pageController,
+              scrollDirection: Axis.vertical,
+              itemCount: vm.posts.length + 1,
+              itemBuilder: (context, index) {
+                if (index == 0) return const Home();
+                final post = vm.posts[index - 1];
+                return CloseUpCard(
+                  parentController: _pageController,
+                  post: post,
+                );
+              },
+            ),
     );
   }
 }
@@ -90,8 +82,7 @@ class Home extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CustomPhotoCard(
-            imagePath: 'assets/images/test.png',
+          CameraCard(
             height: 300,
             width: 300,
             borderRadius: 30,
@@ -104,6 +95,7 @@ class Home extends StatelessWidget {
               onPressed: () {},
             ),
           ),
+
           const SizedBox(height: 30),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

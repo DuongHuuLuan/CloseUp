@@ -62,7 +62,7 @@ class _PostCardState extends State<CloseUpCard> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CustomPhotoCard(
-                    imagePath: widget.post.imagePath,
+                    imagePath: widget.post.imageUrl,
                     height: 300,
                     width: 300,
                     borderRadius: 30,
@@ -80,14 +80,14 @@ class _PostCardState extends State<CloseUpCard> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       CustomButton(
-                        imagePath: widget.post.imagePath,
+                        imagePath: widget.post.imageUrl,
                         btnHeight: 30,
                         btnWidth: 30,
                         radius: 30,
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        widget.post.authorName,
+                        widget.post.poster.firstName,
                         style: TextStyle(
                           color: AppFonts.color.variant(context),
                         ),

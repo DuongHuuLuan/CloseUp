@@ -21,6 +21,7 @@ dependencies:
   http: ^1.2.3
   pocketbase: ^0.23.0
   dio: ^5.3.2
+  camera: ^0.11.2
 
 dev_dependencies:
   flutter_test:

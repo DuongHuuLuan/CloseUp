@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/core/data/repositories/closeup_repo_imp.dart';
 import 'package:locket_clone/core/data/repositories/conversation_repo_impl.dart';
 import 'package:locket_clone/core/data/repositories/friend_repo_impl.dart';
 import 'package:locket_clone/core/data/repositories/message_repo_impl.dart';
@@ -6,6 +8,7 @@ import 'package:locket_clone/core/database/daos.dart';
 import 'package:locket_clone/features/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/features/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/features/chat/views/chat_room_page.dart';
+import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
 import 'package:locket_clone/features/home/views/edit_photo_page.dart';
 import 'package:locket_clone/features/home/views/history_page.dart';
 import 'package:locket_clone/features/home/views/home_page.dart';
@@ -24,11 +27,28 @@ final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   routes: [
     GoRoute(
+      path: '/',
+      name: 'home',
+      pageBuilder: (context, state) {
+        final currentUserId = context.read<String>();
+        final closeupsDao = context.read<CloseupsDao>();
+
+        final repo = CloseupRepoImp(closeupsDao);
+
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) => CloseUpViewModel(repo, userId: currentUserId),
+            child: HomePage(),
+          ),
+        );
+      },
+    ),
+
+    GoRoute(
       path: '/opening',
       name: 'opening',
       builder: (context, state) => const OpeningPage(),
     ),
-    GoRoute(path: '/', name: 'home', builder: (context, state) => HomePage()),
     GoRoute(
       path: '/login',
       name: 'login',
