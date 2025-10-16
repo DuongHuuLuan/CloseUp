@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/features/home/entities/post.dart';
-import 'package:locket_clone/features/home/repositories/post_repo.dart';
+import 'package:locket_clone/features/home/entities/closeup.dart';
+import 'package:locket_clone/features/home/repositories/closeup_repo.dart';
 
 class PostViewModel extends ChangeNotifier {
   PostViewModel(this.repo) {
-    repo.watchPosts().listen((event) {
+    repo.watchCloseUps().listen((event) {
       _posts = event;
       notifyListeners();
     });
   }
 
-  final PostRepository repo;
+  final CloseUpRepository repo;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  List<Post> _posts = [];
-  List<Post> get posts => _posts;
+  List<CloseUp> _posts = [];
+  List<CloseUp> get posts => _posts;
 
   /// Lấy dữ liệu ban đầu (lúc mở app)
   Future<void> load() async {
     _isLoading = true;
     notifyListeners();
 
-    _posts = await repo.getPosts();
+    _posts = await repo.getCloseUps();
 
     _isLoading = false;
     notifyListeners();

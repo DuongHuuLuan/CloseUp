@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/core/styles/colors.dart';
-import 'package:locket_clone/features/home/repositories/post_repo.dart';
-import 'package:locket_clone/features/home/viewmodels/post_vm.dart';
-import 'package:locket_clone/features/home/views/widgets/post_card.dart';
+import 'package:locket_clone/features/home/repositories/closeup_repo.dart';
+import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
+import 'package:locket_clone/features/home/views/widgets/closeup_card.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_photo_card.dart';
 
@@ -16,7 +16,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) {
-        final vm = PostViewModel(MockPostRepository());
+        final vm = PostViewModel(MockCloseUpRepository());
         vm.load();
         return vm;
       },
@@ -68,7 +68,7 @@ class HomePage extends StatelessWidget {
                   itemBuilder: (context, index) {
                     if (index == 0) return const Home();
                     final post = vm.posts[index - 1];
-                    return PostCard(
+                    return CloseUpCard(
                       parentController: _pageController,
                       post: post,
                     );

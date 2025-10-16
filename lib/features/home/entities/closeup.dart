@@ -1,10 +1,10 @@
-class Post {
+class CloseUp {
   final String id;
   final String imagePath;
   final String authorName;
   final String caption;
 
-  Post({
+  CloseUp({
     required this.id,
     required this.imagePath,
     required this.authorName,
