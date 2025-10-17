@@ -17,7 +17,7 @@ class CloseUpViewModel extends ChangeNotifier {
 
   StreamSubscription<List<CloseUp>>? _subscription;
 
-  bool _isLoading = false;
+  final bool _isLoading = false;
   bool get isLoading => _isLoading;
 
   List<CloseUp> _posts = [];

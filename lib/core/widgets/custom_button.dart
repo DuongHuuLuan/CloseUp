@@ -39,7 +39,7 @@ class CustomButton extends StatelessWidget {
     if (imagePath != null) {
       leading = ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.asset(
+        child: Image.network(
           imagePath!,
           width: imageWidth,
           height: imageHeight,
@@ -60,30 +60,24 @@ class CustomButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius!),
           ),
-          minimumSize: Size.zero, 
-          padding: EdgeInsets.zero, 
+          minimumSize: Size.zero,
+          padding: EdgeInsets.zero,
           alignment: Alignment.center,
         ),
         child: Center(
           child: (leading != null && label != null)
               ? Row(
-                  mainAxisSize: MainAxisSize.min, 
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     leading,
                     const SizedBox(width: 6),
-                    Text(
-                      label!,
-                      style: TextStyle(color: labelColor),
-                    ),
+                    Text(label!, style: TextStyle(color: labelColor)),
                   ],
                 )
               : (label != null)
-                  ? Text(
-                      label!,
-                      style: TextStyle(color: labelColor),
-                    )
-                  : (leading ?? const SizedBox()),
+              ? Text(label!, style: TextStyle(color: labelColor))
+              : (leading ?? const SizedBox()),
         ),
       ),
     );

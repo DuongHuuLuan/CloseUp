@@ -8,7 +8,11 @@ class HistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final images = List.generate(30, (i) => "assets/images/test.png");
+    final images = List.generate(
+      30,
+      (i) =>
+          "https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg",
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -46,7 +50,6 @@ class HistoryPage extends StatelessWidget {
               ),
             ),
 
-            // Thanh search
             const Padding(
               padding: EdgeInsets.all(12),
               child: CustomSearch(hintText: "Tìm kiếm ảnh..."),

@@ -1,4 +1,3 @@
-import 'package:locket_clone/core/database/app_database.dart';
 import 'package:locket_clone/core/database/daos.dart';
 import 'package:locket_clone/features/home/entities/closeup.dart';
 import 'package:locket_clone/features/home/repositories/closeup_repo.dart';

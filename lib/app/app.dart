@@ -13,9 +13,7 @@ class MyApp extends StatelessWidget {
     final dbs = DatabaseService.I;
     return MultiProvider(
       providers: [
-        Provider<CloseupsDao>(
-          create: (_) => CloseupsDao(dbs.db), // hoặc inject từ service locator
-        ),
+        Provider<CloseupsDao>(create: (_) => CloseupsDao(dbs.db)),
         Provider<FriendsDao>(create: (context) => FriendsDao(dbs.db)),
         Provider<ConversationsDao>(
           create: (context) => ConversationsDao(dbs.db),

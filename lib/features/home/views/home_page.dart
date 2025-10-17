@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/core/styles/colors.dart';
 import 'package:locket_clone/core/widgets/camera_card.dart';
 import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
 import 'package:locket_clone/features/home/views/widgets/closeup_card.dart';
 import 'package:provider/provider.dart';
 import '../../../core/widgets/custom_button.dart';
-import '../../../core/widgets/custom_photo_card.dart';
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});
@@ -14,8 +12,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context
-        .watch<CloseUpViewModel>(); // 🔹 lấy VM từ provider có sẵn
+    final vm = context.watch<CloseUpViewModel>();
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -82,19 +79,7 @@ class Home extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CameraCard(
-            height: 300,
-            width: 300,
-            borderRadius: 30,
-            overlay: CustomButton(
-              label: 'Tung tung tung sahurrrr',
-              icon: Icons.agriculture,
-              btnWidth: 200,
-              btnHeight: 30,
-              btnColor: AppColors.secondary,
-              onPressed: () {},
-            ),
-          ),
+          CameraCard(height: 300, width: 300, borderRadius: 30),
 
           const SizedBox(height: 30),
           Padding(
