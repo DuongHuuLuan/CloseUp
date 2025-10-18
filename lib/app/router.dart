@@ -12,12 +12,14 @@ import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
 import 'package:locket_clone/features/home/views/edit_photo_page.dart';
 import 'package:locket_clone/features/home/views/history_page.dart';
 import 'package:locket_clone/features/home/views/home_page.dart';
+import 'package:locket_clone/features/settings/repositories/profile_repo.dart';
+import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
 import 'package:provider/provider.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
 import '../features/chat/views/chat_page.dart';
 import '../features/friends/friend_page.dart';
-import '../features/settings/settings_page.dart';
+import '../features/settings/views/settings_page.dart';
 import '../features/auth/opening_page.dart';
 import '../features/others/about_us_page.dart';
 import '../features/others/faq_page.dart';
@@ -105,7 +107,16 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/setting',
       name: 'setting',
-      builder: (context, state) => const SettingPage(),
+      pageBuilder: (context, state) {
+        final profileRepo = context.read<ProfileRepository>();
+
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) => ProfileViewModel(profileRepo),
+            child: const SettingPage(),
+          ),
+        );
+      },
     ),
     GoRoute(
       path: '/friend',

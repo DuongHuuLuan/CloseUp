@@ -322,3 +322,65 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 }
+
+// import 'package:flutter/material.dart';
+// import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
+// import 'package:locket_clone/features/settings/views/widgets/utility_setting.dart';
+// import 'package:provider/provider.dart';
+// import 'package:locket_clone/features/settings/views/widgets/danger_zone.dart';
+// import 'package:locket_clone/features/settings/views/widgets/general_setting.dart';
+// import 'package:locket_clone/features/settings/views/widgets/profile_header.dart';
+// import 'package:locket_clone/features/settings/views/widgets/static.dart';
+
+// class SettingPage extends StatelessWidget {
+//   const SettingPage({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Selector<ProfileViewModel, bool>(
+//       selector: (context, vm) => vm.isLoading,
+//       builder: (context, isLoading, child) {
+//         if (isLoading) {
+//           return Scaffold(
+//             appBar: AppBar(),
+//             body: Center(child: CircularProgressIndicator()),
+//           );
+//         }
+//         final vm = context.read<ProfileViewModel>();
+//         return Scaffold(
+//           appBar: AppBar(),
+//           body: ListView(
+//             children: [
+//               if (vm.isUpdating) const LinearProgressIndicator(),
+//               const Padding(
+//                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+//                 child: ProfileHeader(),
+//               ),
+
+//               Padding(
+//                 padding: const EdgeInsets.symmetric(
+//                   horizontal: 16,
+//                   vertical: 5,
+//                 ),
+//                 child: Column(
+//                   crossAxisAlignment: CrossAxisAlignment.stretch,
+//                   children: [
+//                     const GoldSubscriptionButton(),
+//                     const SizedBox(height: 10),
+//                     const InviteFriendsSection(),
+//                     const UtilitySetting(),
+//                     const GeneralSetting(),
+//                     const SupportSettingsSection(),
+//                     const AboutSettingsSection(),
+//                     const DangerZoneSection(),
+//                     const SizedBox(height: 40),
+//                   ],
+//                 ),
+//               ),
+//             ],
+//           ),
+//         );
+//       },
+//     );
+//   }
+// }

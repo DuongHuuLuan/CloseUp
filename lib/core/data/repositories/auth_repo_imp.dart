@@ -8,8 +8,14 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.pb);
 
   @override
-  Future<Session> login(String email, String password, {required String deviceId}) async {
-    final authData = await pb.collection('accounts').authWithPassword(email, password);
+  Future<Session> login(
+    String email,
+    String password, {
+    required String deviceId,
+  }) async {
+    final authData = await pb
+        .collection('accounts')
+        .authWithPassword(email, password);
     final record = authData.record;
 
     final user = User(
@@ -38,7 +44,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout({bool allDevices = false}) async {
-    pb.authStore.clear(); // xoá token + record trong store (và AsyncAuthStore sẽ clear persisted)
+    pb.authStore.clear();
   }
 
   @override
