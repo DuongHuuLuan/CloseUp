@@ -40,6 +40,11 @@ class UtilitySetting extends StatelessWidget {
 
           SwitchListTile(
             value: profile?.enableChain ?? false,
+            secondary: const Icon(Icons.local_fire_department),
+            title: const Text(
+              'Chuổi trên tiện ích',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             onChanged:
                 (value) {}, // cần cso hàm cập nhật được thiết lập từ viewModel
           ),
