@@ -1,31 +1,24 @@
 import 'package:drift/drift.dart';
-import 'package:locket_clone/core/data/services/pocketbase_service.dart';
 import 'package:locket_clone/core/database/app_database.dart';
 import 'package:locket_clone/features/auth/entities/user.dart';
 import 'package:locket_clone/features/settings/entities/profile.dart';
 import 'package:locket_clone/features/settings/repositories/profile_repo.dart';
 import 'package:locket_clone/core/database/daos.dart';
-import 'package:pocketbase/pocketbase.dart';
-import 'package:rxdart/rxdart.dart';
 
 class ProfileRepoImpl implements ProfileRepository {
   final String currentUserId;
   final UsersDao dao;
-  final PocketBaseService pd;
-  ProfileRepoImpl({
-    required this.currentUserId,
-    required this.dao,
-    required this.pd,
-  });
+  ProfileRepoImpl({required this.currentUserId, required this.dao});
 
   Stream<UserData?> _watchCurrentUserLocal() {
     return dao
         .watchAll()
         .map((user) {
-          return user.firstWhere(
-            (user) => user.id == currentUserId,
-            orElse: () => null as UserData,
-          );
+          try {
+            return user.firstWhere((user) => user.id == currentUserId);
+          } on StateError {
+            return null;
+          }
         })
         .where((user) => user != null);
   }
@@ -33,18 +26,10 @@ class ProfileRepoImpl implements ProfileRepository {
   @override
   Stream<Profile> watchUserProfile() {
     final localUserStream = _watchCurrentUserLocal();
-    final authRefreshTrigger = pd.authChanges.startWith(pd.isAuthenticated);
-
-    return Rx.combineLatest2(localUserStream, authRefreshTrigger, (
-      UserData? userData,
-      bool isAuthenticated,
-    ) {
-      if (userData == null || !isAuthenticated) {
-        throw StateError('Trạng thái xác hoặc dữ liệu cục bộ không hợp lệ.');
+    return localUserStream.map((userData) {
+      if (userData == null) {
+        throw StateError('Không tìm thấy dữ liệu người dùng cục bộ.');
       }
-
-      final RecordModel? authRecord = pd.pb.authStore.model;
-      final isRecord = authRecord != null && authRecord.data.isNotEmpty;
 
       final userEntity = User(
         userId: userData.id,
@@ -56,13 +41,9 @@ class ProfileRepoImpl implements ProfileRepository {
 
       return Profile(
         user: userEntity,
-        email: isRecord ? authRecord.data['email'] as String? : null,
-        isLocketGold: isRecord
-            ? authRecord.data['isLocketGold'] as bool? ?? false
-            : false,
-        enableChain: isRecord
-            ? authRecord!.data['enableChain'] as bool? ?? false
-            : false,
+        email: 'u0@gmail.com',
+        isLocketGold: true,
+        enableChain: false,
       );
     });
   }
@@ -72,46 +53,28 @@ class ProfileRepoImpl implements ProfileRepository {
     required String newFirstName,
     required String newLastName,
   }) async {
-    final Map<String, dynamic> updateBody = {
-      'firstName': newFirstName,
-      'lastName': newLastName,
-    };
-
-    final RecordModel updatedRecord = await pd.update(
-      'users',
-      currentUserId,
-      body: updateBody,
-    );
-
     final updatedCompanion = UsersCompanion(
       id: Value(currentUserId),
-      firstName: Value(updatedRecord.data['firstName'] as String),
-      lastName: Value(updatedRecord.data['lastName'] as String),
+      firstName: Value(newFirstName),
+      lastName: Value(newLastName),
       updatedAt: Value(DateTime.now()),
     );
     await dao.upsertUser(updatedCompanion);
   }
 
   @override
-  Future<void> updateEmail({required String newEmail}) async {
-    // cần có phương thức updateUserEmail trong PocketBaseService
-  }
+  Future<void> updateEmail({required String newEmail}) async {}
 
   @override
-  Future<void> updateChainSetting({required bool enable}) async {
-    await pd.update('users', currentUserId, body: {'enableChain': enable});
-  }
+  Future<void> updateChainSetting({required bool enable}) async {}
 
   @override
   Future<void> logout() async {
-    await pd.logout();
     await dao.deleteById(currentUserId);
   }
 
   @override
   Future<void> deleteAccount() async {
-    await pd.delete('users', currentUserId);
     await dao.deleteById(currentUserId);
-    await pd.logout();
   }
 }

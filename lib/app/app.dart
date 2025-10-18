@@ -26,12 +26,10 @@ class MyApp extends StatelessWidget {
         Provider<String>(create: (context) => 'u0'),
         //
         Provider<UsersDao>(create: (context) => UsersDao(dbs.db)),
-        Provider<PocketBaseService>(create: (context) => PocketBaseService.I),
         Provider<ProfileRepository>(
           create: (context) => ProfileRepoImpl(
             currentUserId: context.read<String>(),
             dao: context.read<UsersDao>(),
-            pd: context.read<PocketBaseService>(),
           ),
         ),
       ],

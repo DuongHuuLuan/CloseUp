@@ -8,9 +8,9 @@ class Profile {
 
   Profile({
     required this.user,
-    this.email,
-    required this.isLocketGold,
-    required this.enableChain,
+    this.email = 'u0@gmail.com',
+    this.isLocketGold = true,
+    this.enableChain = false,
   });
 
   Profile copyWith({
