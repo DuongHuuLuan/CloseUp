@@ -57,7 +57,7 @@ class ProfileRepoImpl implements ProfileRepository {
       id: Value(currentUserId),
       firstName: Value(newFirstName),
       lastName: Value(newLastName),
-      updatedAt: Value(DateTime.now()),
+      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
     );
     await dao.upsertUser(updatedCompanion);
   }

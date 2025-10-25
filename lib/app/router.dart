@@ -33,7 +33,7 @@ final GoRouter appRouter = GoRouter(
       name: 'home',
       pageBuilder: (context, state) {
         final currentUserId = context.read<String>();
-        final closeupsDao = context.read<CloseupsDao>();
+        final closeupsDao = context.read<PostsDao>();
 
         final repo = PostRepoImpl(closeupsDao);
 

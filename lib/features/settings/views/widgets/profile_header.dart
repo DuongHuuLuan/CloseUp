@@ -13,8 +13,8 @@ class ProfileHeader extends StatelessWidget {
 
     final fullName =
         '${profile?.user.firstName ?? ''} ${profile?.user.lastName ?? ''}';
-    final initial = profile?.user.firstName?.isNotEmpty == true
-        ? profile!.user.firstName![0].toUpperCase()
+    final initial = profile?.user.firstName.isNotEmpty == true
+        ? profile!.user.firstName[0].toUpperCase()
         : 'N';
     return Center(
       child: Column(

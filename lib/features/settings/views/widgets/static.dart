@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/core/styles/colors.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 class GoldSubscriptionButton extends StatelessWidget {
   const GoldSubscriptionButton({super.key});

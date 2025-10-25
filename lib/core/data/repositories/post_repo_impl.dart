@@ -3,7 +3,7 @@ import 'package:locket_clone/features/home/entities/post.dart';
 import 'package:locket_clone/features/home/repositories/post_repo.dart';
 
 class PostRepoImpl implements PostRepository {
-  final CloseupsDao _dao;
+  final PostsDao _dao;
 
   PostRepoImpl(this._dao);
 

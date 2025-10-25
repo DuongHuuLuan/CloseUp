@@ -10,25 +10,25 @@ mixin _$FriendsDaoMixin on DatabaseAccessor<AppDatabase> {
   $UsersTable get users => attachedDatabase.users;
   $FriendsTable get friends => attachedDatabase.friends;
 }
-mixin _$CloseupsDaoMixin on DatabaseAccessor<AppDatabase> {
+mixin _$PostsDaoMixin on DatabaseAccessor<AppDatabase> {
   $UsersTable get users => attachedDatabase.users;
-  $CloseupsTable get closeups => attachedDatabase.closeups;
+  $PostsTable get posts => attachedDatabase.posts;
 }
 mixin _$SharesDaoMixin on DatabaseAccessor<AppDatabase> {
   $UsersTable get users => attachedDatabase.users;
-  $CloseupsTable get closeups => attachedDatabase.closeups;
+  $PostsTable get posts => attachedDatabase.posts;
   $SharesTable get shares => attachedDatabase.shares;
 }
 mixin _$ConversationsDaoMixin on DatabaseAccessor<AppDatabase> {
   $UsersTable get users => attachedDatabase.users;
   $FriendsTable get friends => attachedDatabase.friends;
-  $CloseupsTable get closeups => attachedDatabase.closeups;
+  $PostsTable get posts => attachedDatabase.posts;
   $SharesTable get shares => attachedDatabase.shares;
   $MessagesTable get messages => attachedDatabase.messages;
 }
 mixin _$MessagesDaoMixin on DatabaseAccessor<AppDatabase> {
   $UsersTable get users => attachedDatabase.users;
-  $CloseupsTable get closeups => attachedDatabase.closeups;
+  $PostsTable get posts => attachedDatabase.posts;
   $SharesTable get shares => attachedDatabase.shares;
   $MessagesTable get messages => attachedDatabase.messages;
 }

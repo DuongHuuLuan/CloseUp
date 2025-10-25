@@ -62,24 +62,28 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
-      GeneratedColumn<int>(
-        'created_at',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<DateTime>($UsersTable.$convertercreatedAt);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime?, int> updatedAt =
-      GeneratedColumn<int>(
-        'updated_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-      ).withConverter<DateTime?>($UsersTable.$converterupdatedAtn);
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -137,6 +141,22 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
         avatarUrl.isAcceptableOrUnknown(data['avatar_url']!, _avatarUrlMeta),
       );
     }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
     return context;
   }
 
@@ -166,18 +186,14 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
         DriftSqlType.string,
         data['${effectivePrefix}avatar_url'],
       ),
-      createdAt: $UsersTable.$convertercreatedAt.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}created_at'],
-        )!,
-      ),
-      updatedAt: $UsersTable.$converterupdatedAtn.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}updated_at'],
-        ),
-      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -185,13 +201,6 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
   $UsersTable createAlias(String alias) {
     return $UsersTable(attachedDatabase, alias);
   }
-
-  static TypeConverter<DateTime, int> $convertercreatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime, int> $converterupdatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime?, int?> $converterupdatedAtn =
-      NullAwareTypeConverter.wrap($converterupdatedAt);
 }
 
 class UserData extends DataClass implements Insertable<UserData> {
@@ -200,8 +209,8 @@ class UserData extends DataClass implements Insertable<UserData> {
   final String firstName;
   final String lastName;
   final String? avatarUrl;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
+  final int createdAt;
+  final int updatedAt;
   const UserData({
     required this.id,
     required this.username,
@@ -209,7 +218,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     required this.lastName,
     this.avatarUrl,
     required this.createdAt,
-    this.updatedAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -221,16 +230,8 @@ class UserData extends DataClass implements Insertable<UserData> {
     if (!nullToAbsent || avatarUrl != null) {
       map['avatar_url'] = Variable<String>(avatarUrl);
     }
-    {
-      map['created_at'] = Variable<int>(
-        $UsersTable.$convertercreatedAt.toSql(createdAt),
-      );
-    }
-    if (!nullToAbsent || updatedAt != null) {
-      map['updated_at'] = Variable<int>(
-        $UsersTable.$converterupdatedAtn.toSql(updatedAt),
-      );
-    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
@@ -244,9 +245,7 @@ class UserData extends DataClass implements Insertable<UserData> {
           ? const Value.absent()
           : Value(avatarUrl),
       createdAt: Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -261,8 +260,8 @@ class UserData extends DataClass implements Insertable<UserData> {
       firstName: serializer.fromJson<String>(json['firstName']),
       lastName: serializer.fromJson<String>(json['lastName']),
       avatarUrl: serializer.fromJson<String?>(json['avatarUrl']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -274,8 +273,8 @@ class UserData extends DataClass implements Insertable<UserData> {
       'firstName': serializer.toJson<String>(firstName),
       'lastName': serializer.toJson<String>(lastName),
       'avatarUrl': serializer.toJson<String?>(avatarUrl),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -285,8 +284,8 @@ class UserData extends DataClass implements Insertable<UserData> {
     String? firstName,
     String? lastName,
     Value<String?> avatarUrl = const Value.absent(),
-    DateTime? createdAt,
-    Value<DateTime?> updatedAt = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
   }) => UserData(
     id: id ?? this.id,
     username: username ?? this.username,
@@ -294,7 +293,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     lastName: lastName ?? this.lastName,
     avatarUrl: avatarUrl.present ? avatarUrl.value : this.avatarUrl,
     createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   UserData copyWithCompanion(UsersCompanion data) {
     return UserData(
@@ -351,8 +350,8 @@ class UsersCompanion extends UpdateCompanion<UserData> {
   final Value<String> firstName;
   final Value<String> lastName;
   final Value<String?> avatarUrl;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> updatedAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
   final Value<int> rowid;
   const UsersCompanion({
     this.id = const Value.absent(),
@@ -370,14 +369,15 @@ class UsersCompanion extends UpdateCompanion<UserData> {
     required String firstName,
     required String lastName,
     this.avatarUrl = const Value.absent(),
-    required DateTime createdAt,
-    this.updatedAt = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        username = Value(username),
        firstName = Value(firstName),
        lastName = Value(lastName),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<UserData> custom({
     Expression<String>? id,
     Expression<String>? username,
@@ -406,8 +406,8 @@ class UsersCompanion extends UpdateCompanion<UserData> {
     Value<String>? firstName,
     Value<String>? lastName,
     Value<String?>? avatarUrl,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? updatedAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
     return UsersCompanion(
@@ -441,14 +441,10 @@ class UsersCompanion extends UpdateCompanion<UserData> {
       map['avatar_url'] = Variable<String>(avatarUrl.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<int>(
-        $UsersTable.$convertercreatedAt.toSql(createdAt.value),
-      );
+      map['created_at'] = Variable<int>(createdAt.value);
     }
     if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(
-        $UsersTable.$converterupdatedAtn.toSql(updatedAt.value),
-      );
+      map['updated_at'] = Variable<int>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -497,7 +493,7 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
+      'REFERENCES users (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _bUserIdMeta = const VerificationMeta(
@@ -511,36 +507,40 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
+      'REFERENCES users (id) ON DELETE CASCADE',
     ),
   );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumnWithTypeConverter<FriendStatus, int> status =
-      GeneratedColumn<int>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<FriendStatus>($FriendsTable.$converterstatus);
+  late final GeneratedColumn<int> status = GeneratedColumn<int>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
-      GeneratedColumn<int>(
-        'created_at',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<DateTime>($FriendsTable.$convertercreatedAt);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime?, int> updatedAt =
-      GeneratedColumn<int>(
-        'updated_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-      ).withConverter<DateTime?>($FriendsTable.$converterupdatedAtn);
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -583,6 +583,30 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
     } else if (isInserting) {
       context.missing(_bUserIdMeta);
     }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
     return context;
   }
 
@@ -604,24 +628,18 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
         DriftSqlType.string,
         data['${effectivePrefix}b_user_id'],
       )!,
-      status: $FriendsTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}status'],
-        )!,
-      ),
-      createdAt: $FriendsTable.$convertercreatedAt.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}created_at'],
-        )!,
-      ),
-      updatedAt: $FriendsTable.$converterupdatedAtn.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}updated_at'],
-        ),
-      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -629,31 +647,22 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
   $FriendsTable createAlias(String alias) {
     return $FriendsTable(attachedDatabase, alias);
   }
-
-  static TypeConverter<FriendStatus, int> $converterstatus =
-      FriendStatusConverter();
-  static TypeConverter<DateTime, int> $convertercreatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime, int> $converterupdatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime?, int?> $converterupdatedAtn =
-      NullAwareTypeConverter.wrap($converterupdatedAt);
 }
 
 class FriendData extends DataClass implements Insertable<FriendData> {
   final String id;
   final String aUserId;
   final String bUserId;
-  final FriendStatus status;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
+  final int status;
+  final int createdAt;
+  final int updatedAt;
   const FriendData({
     required this.id,
     required this.aUserId,
     required this.bUserId,
     required this.status,
     required this.createdAt,
-    this.updatedAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -661,21 +670,9 @@ class FriendData extends DataClass implements Insertable<FriendData> {
     map['id'] = Variable<String>(id);
     map['a_user_id'] = Variable<String>(aUserId);
     map['b_user_id'] = Variable<String>(bUserId);
-    {
-      map['status'] = Variable<int>(
-        $FriendsTable.$converterstatus.toSql(status),
-      );
-    }
-    {
-      map['created_at'] = Variable<int>(
-        $FriendsTable.$convertercreatedAt.toSql(createdAt),
-      );
-    }
-    if (!nullToAbsent || updatedAt != null) {
-      map['updated_at'] = Variable<int>(
-        $FriendsTable.$converterupdatedAtn.toSql(updatedAt),
-      );
-    }
+    map['status'] = Variable<int>(status);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
@@ -686,9 +683,7 @@ class FriendData extends DataClass implements Insertable<FriendData> {
       bUserId: Value(bUserId),
       status: Value(status),
       createdAt: Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -701,9 +696,9 @@ class FriendData extends DataClass implements Insertable<FriendData> {
       id: serializer.fromJson<String>(json['id']),
       aUserId: serializer.fromJson<String>(json['aUserId']),
       bUserId: serializer.fromJson<String>(json['bUserId']),
-      status: serializer.fromJson<FriendStatus>(json['status']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      status: serializer.fromJson<int>(json['status']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -713,9 +708,9 @@ class FriendData extends DataClass implements Insertable<FriendData> {
       'id': serializer.toJson<String>(id),
       'aUserId': serializer.toJson<String>(aUserId),
       'bUserId': serializer.toJson<String>(bUserId),
-      'status': serializer.toJson<FriendStatus>(status),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'status': serializer.toJson<int>(status),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -723,16 +718,16 @@ class FriendData extends DataClass implements Insertable<FriendData> {
     String? id,
     String? aUserId,
     String? bUserId,
-    FriendStatus? status,
-    DateTime? createdAt,
-    Value<DateTime?> updatedAt = const Value.absent(),
+    int? status,
+    int? createdAt,
+    int? updatedAt,
   }) => FriendData(
     id: id ?? this.id,
     aUserId: aUserId ?? this.aUserId,
     bUserId: bUserId ?? this.bUserId,
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   FriendData copyWithCompanion(FriendsCompanion data) {
     return FriendData(
@@ -777,9 +772,9 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
   final Value<String> id;
   final Value<String> aUserId;
   final Value<String> bUserId;
-  final Value<FriendStatus> status;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> updatedAt;
+  final Value<int> status;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
   final Value<int> rowid;
   const FriendsCompanion({
     this.id = const Value.absent(),
@@ -794,15 +789,16 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
     required String id,
     required String aUserId,
     required String bUserId,
-    required FriendStatus status,
-    required DateTime createdAt,
-    this.updatedAt = const Value.absent(),
+    required int status,
+    required int createdAt,
+    required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        aUserId = Value(aUserId),
        bUserId = Value(bUserId),
        status = Value(status),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<FriendData> custom({
     Expression<String>? id,
     Expression<String>? aUserId,
@@ -827,9 +823,9 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
     Value<String>? id,
     Value<String>? aUserId,
     Value<String>? bUserId,
-    Value<FriendStatus>? status,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? updatedAt,
+    Value<int>? status,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
     return FriendsCompanion(
@@ -856,19 +852,13 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
       map['b_user_id'] = Variable<String>(bUserId.value);
     }
     if (status.present) {
-      map['status'] = Variable<int>(
-        $FriendsTable.$converterstatus.toSql(status.value),
-      );
+      map['status'] = Variable<int>(status.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<int>(
-        $FriendsTable.$convertercreatedAt.toSql(createdAt.value),
-      );
+      map['created_at'] = Variable<int>(createdAt.value);
     }
     if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(
-        $FriendsTable.$converterupdatedAtn.toSql(updatedAt.value),
-      );
+      map['updated_at'] = Variable<int>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -891,12 +881,11 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
   }
 }
 
-class $CloseupsTable extends Closeups
-    with TableInfo<$CloseupsTable, CloseupData> {
+class $PostsTable extends Posts with TableInfo<$PostsTable, PostData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $CloseupsTable(this.attachedDatabase, [this._alias]);
+  $PostsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -917,7 +906,7 @@ class $CloseupsTable extends Closeups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
+      'REFERENCES users (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _imageUrlMeta = const VerificationMeta(
@@ -942,24 +931,28 @@ class $CloseupsTable extends Closeups
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
-      GeneratedColumn<int>(
-        'created_at',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<DateTime>($CloseupsTable.$convertercreatedAt);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime?, int> updatedAt =
-      GeneratedColumn<int>(
-        'updated_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-      ).withConverter<DateTime?>($CloseupsTable.$converterupdatedAtn);
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -973,10 +966,10 @@ class $CloseupsTable extends Closeups
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'closeups';
+  static const String $name = 'posts';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CloseupData> instance, {
+    Insertable<PostData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1008,15 +1001,31 @@ class $CloseupsTable extends Closeups
         caption.isAcceptableOrUnknown(data['caption']!, _captionMeta),
       );
     }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CloseupData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PostData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CloseupData(
+    return PostData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1033,48 +1042,37 @@ class $CloseupsTable extends Closeups
         DriftSqlType.string,
         data['${effectivePrefix}caption'],
       ),
-      createdAt: $CloseupsTable.$convertercreatedAt.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}created_at'],
-        )!,
-      ),
-      updatedAt: $CloseupsTable.$converterupdatedAtn.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}updated_at'],
-        ),
-      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
   @override
-  $CloseupsTable createAlias(String alias) {
-    return $CloseupsTable(attachedDatabase, alias);
+  $PostsTable createAlias(String alias) {
+    return $PostsTable(attachedDatabase, alias);
   }
-
-  static TypeConverter<DateTime, int> $convertercreatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime, int> $converterupdatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime?, int?> $converterupdatedAtn =
-      NullAwareTypeConverter.wrap($converterupdatedAt);
 }
 
-class CloseupData extends DataClass implements Insertable<CloseupData> {
+class PostData extends DataClass implements Insertable<PostData> {
   final String id;
   final String posterId;
   final String imageUrl;
   final String? caption;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
-  const CloseupData({
+  final int createdAt;
+  final int updatedAt;
+  const PostData({
     required this.id,
     required this.posterId,
     required this.imageUrl,
     this.caption,
     required this.createdAt,
-    this.updatedAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1085,21 +1083,13 @@ class CloseupData extends DataClass implements Insertable<CloseupData> {
     if (!nullToAbsent || caption != null) {
       map['caption'] = Variable<String>(caption);
     }
-    {
-      map['created_at'] = Variable<int>(
-        $CloseupsTable.$convertercreatedAt.toSql(createdAt),
-      );
-    }
-    if (!nullToAbsent || updatedAt != null) {
-      map['updated_at'] = Variable<int>(
-        $CloseupsTable.$converterupdatedAtn.toSql(updatedAt),
-      );
-    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
-  CloseupsCompanion toCompanion(bool nullToAbsent) {
-    return CloseupsCompanion(
+  PostsCompanion toCompanion(bool nullToAbsent) {
+    return PostsCompanion(
       id: Value(id),
       posterId: Value(posterId),
       imageUrl: Value(imageUrl),
@@ -1107,24 +1097,22 @@ class CloseupData extends DataClass implements Insertable<CloseupData> {
           ? const Value.absent()
           : Value(caption),
       createdAt: Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
-  factory CloseupData.fromJson(
+  factory PostData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CloseupData(
+    return PostData(
       id: serializer.fromJson<String>(json['id']),
       posterId: serializer.fromJson<String>(json['posterId']),
       imageUrl: serializer.fromJson<String>(json['imageUrl']),
       caption: serializer.fromJson<String?>(json['caption']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -1135,28 +1123,28 @@ class CloseupData extends DataClass implements Insertable<CloseupData> {
       'posterId': serializer.toJson<String>(posterId),
       'imageUrl': serializer.toJson<String>(imageUrl),
       'caption': serializer.toJson<String?>(caption),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
-  CloseupData copyWith({
+  PostData copyWith({
     String? id,
     String? posterId,
     String? imageUrl,
     Value<String?> caption = const Value.absent(),
-    DateTime? createdAt,
-    Value<DateTime?> updatedAt = const Value.absent(),
-  }) => CloseupData(
+    int? createdAt,
+    int? updatedAt,
+  }) => PostData(
     id: id ?? this.id,
     posterId: posterId ?? this.posterId,
     imageUrl: imageUrl ?? this.imageUrl,
     caption: caption.present ? caption.value : this.caption,
     createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
-  CloseupData copyWithCompanion(CloseupsCompanion data) {
-    return CloseupData(
+  PostData copyWithCompanion(PostsCompanion data) {
+    return PostData(
       id: data.id.present ? data.id.value : this.id,
       posterId: data.posterId.present ? data.posterId.value : this.posterId,
       imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
@@ -1168,7 +1156,7 @@ class CloseupData extends DataClass implements Insertable<CloseupData> {
 
   @override
   String toString() {
-    return (StringBuffer('CloseupData(')
+    return (StringBuffer('PostData(')
           ..write('id: $id, ')
           ..write('posterId: $posterId, ')
           ..write('imageUrl: $imageUrl, ')
@@ -1185,7 +1173,7 @@ class CloseupData extends DataClass implements Insertable<CloseupData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CloseupData &&
+      (other is PostData &&
           other.id == this.id &&
           other.posterId == this.posterId &&
           other.imageUrl == this.imageUrl &&
@@ -1194,15 +1182,15 @@ class CloseupData extends DataClass implements Insertable<CloseupData> {
           other.updatedAt == this.updatedAt);
 }
 
-class CloseupsCompanion extends UpdateCompanion<CloseupData> {
+class PostsCompanion extends UpdateCompanion<PostData> {
   final Value<String> id;
   final Value<String> posterId;
   final Value<String> imageUrl;
   final Value<String?> caption;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> updatedAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
   final Value<int> rowid;
-  const CloseupsCompanion({
+  const PostsCompanion({
     this.id = const Value.absent(),
     this.posterId = const Value.absent(),
     this.imageUrl = const Value.absent(),
@@ -1211,19 +1199,20 @@ class CloseupsCompanion extends UpdateCompanion<CloseupData> {
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  CloseupsCompanion.insert({
+  PostsCompanion.insert({
     required String id,
     required String posterId,
     required String imageUrl,
     this.caption = const Value.absent(),
-    required DateTime createdAt,
-    this.updatedAt = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        posterId = Value(posterId),
        imageUrl = Value(imageUrl),
-       createdAt = Value(createdAt);
-  static Insertable<CloseupData> custom({
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PostData> custom({
     Expression<String>? id,
     Expression<String>? posterId,
     Expression<String>? imageUrl,
@@ -1243,16 +1232,16 @@ class CloseupsCompanion extends UpdateCompanion<CloseupData> {
     });
   }
 
-  CloseupsCompanion copyWith({
+  PostsCompanion copyWith({
     Value<String>? id,
     Value<String>? posterId,
     Value<String>? imageUrl,
     Value<String?>? caption,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? updatedAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
-    return CloseupsCompanion(
+    return PostsCompanion(
       id: id ?? this.id,
       posterId: posterId ?? this.posterId,
       imageUrl: imageUrl ?? this.imageUrl,
@@ -1279,14 +1268,10 @@ class CloseupsCompanion extends UpdateCompanion<CloseupData> {
       map['caption'] = Variable<String>(caption.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<int>(
-        $CloseupsTable.$convertercreatedAt.toSql(createdAt.value),
-      );
+      map['created_at'] = Variable<int>(createdAt.value);
     }
     if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(
-        $CloseupsTable.$converterupdatedAtn.toSql(updatedAt.value),
-      );
+      map['updated_at'] = Variable<int>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1296,7 +1281,7 @@ class CloseupsCompanion extends UpdateCompanion<CloseupData> {
 
   @override
   String toString() {
-    return (StringBuffer('CloseupsCompanion(')
+    return (StringBuffer('PostsCompanion(')
           ..write('id: $id, ')
           ..write('posterId: $posterId, ')
           ..write('imageUrl: $imageUrl, ')
@@ -1323,18 +1308,16 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _closeupIdMeta = const VerificationMeta(
-    'closeupId',
-  );
+  static const VerificationMeta _postIdMeta = const VerificationMeta('postId');
   @override
-  late final GeneratedColumn<String> closeupId = GeneratedColumn<String>(
-    'closeup_id',
+  late final GeneratedColumn<String> postId = GeneratedColumn<String>(
+    'post_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES closeups (id)',
+      'REFERENCES posts (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _receiverIdMeta = const VerificationMeta(
@@ -1348,7 +1331,7 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
+      'REFERENCES users (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
@@ -1360,28 +1343,32 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
-      GeneratedColumn<int>(
-        'created_at',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<DateTime>($SharesTable.$convertercreatedAt);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime?, int> updatedAt =
-      GeneratedColumn<int>(
-        'updated_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-      ).withConverter<DateTime?>($SharesTable.$converterupdatedAtn);
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    closeupId,
+    postId,
     receiverId,
     emoji,
     createdAt,
@@ -1404,13 +1391,13 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('closeup_id')) {
+    if (data.containsKey('post_id')) {
       context.handle(
-        _closeupIdMeta,
-        closeupId.isAcceptableOrUnknown(data['closeup_id']!, _closeupIdMeta),
+        _postIdMeta,
+        postId.isAcceptableOrUnknown(data['post_id']!, _postIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_closeupIdMeta);
+      context.missing(_postIdMeta);
     }
     if (data.containsKey('receiver_id')) {
       context.handle(
@@ -1426,6 +1413,22 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
         emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
       );
     }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
     return context;
   }
 
@@ -1439,9 +1442,9 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      closeupId: attachedDatabase.typeMapping.read(
+      postId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}closeup_id'],
+        data['${effectivePrefix}post_id'],
       )!,
       receiverId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1451,18 +1454,14 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
         DriftSqlType.string,
         data['${effectivePrefix}emoji'],
       ),
-      createdAt: $SharesTable.$convertercreatedAt.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}created_at'],
-        )!,
-      ),
-      updatedAt: $SharesTable.$converterupdatedAtn.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}updated_at'],
-        ),
-      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -1470,64 +1469,47 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
   $SharesTable createAlias(String alias) {
     return $SharesTable(attachedDatabase, alias);
   }
-
-  static TypeConverter<DateTime, int> $convertercreatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime, int> $converterupdatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime?, int?> $converterupdatedAtn =
-      NullAwareTypeConverter.wrap($converterupdatedAt);
 }
 
 class ShareData extends DataClass implements Insertable<ShareData> {
   final String id;
-  final String closeupId;
+  final String postId;
   final String receiverId;
   final String? emoji;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
+  final int createdAt;
+  final int updatedAt;
   const ShareData({
     required this.id,
-    required this.closeupId,
+    required this.postId,
     required this.receiverId,
     this.emoji,
     required this.createdAt,
-    this.updatedAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['closeup_id'] = Variable<String>(closeupId);
+    map['post_id'] = Variable<String>(postId);
     map['receiver_id'] = Variable<String>(receiverId);
     if (!nullToAbsent || emoji != null) {
       map['emoji'] = Variable<String>(emoji);
     }
-    {
-      map['created_at'] = Variable<int>(
-        $SharesTable.$convertercreatedAt.toSql(createdAt),
-      );
-    }
-    if (!nullToAbsent || updatedAt != null) {
-      map['updated_at'] = Variable<int>(
-        $SharesTable.$converterupdatedAtn.toSql(updatedAt),
-      );
-    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
   SharesCompanion toCompanion(bool nullToAbsent) {
     return SharesCompanion(
       id: Value(id),
-      closeupId: Value(closeupId),
+      postId: Value(postId),
       receiverId: Value(receiverId),
       emoji: emoji == null && nullToAbsent
           ? const Value.absent()
           : Value(emoji),
       createdAt: Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -1538,11 +1520,11 @@ class ShareData extends DataClass implements Insertable<ShareData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ShareData(
       id: serializer.fromJson<String>(json['id']),
-      closeupId: serializer.fromJson<String>(json['closeupId']),
+      postId: serializer.fromJson<String>(json['postId']),
       receiverId: serializer.fromJson<String>(json['receiverId']),
       emoji: serializer.fromJson<String?>(json['emoji']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -1550,33 +1532,33 @@ class ShareData extends DataClass implements Insertable<ShareData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'closeupId': serializer.toJson<String>(closeupId),
+      'postId': serializer.toJson<String>(postId),
       'receiverId': serializer.toJson<String>(receiverId),
       'emoji': serializer.toJson<String?>(emoji),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
   ShareData copyWith({
     String? id,
-    String? closeupId,
+    String? postId,
     String? receiverId,
     Value<String?> emoji = const Value.absent(),
-    DateTime? createdAt,
-    Value<DateTime?> updatedAt = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
   }) => ShareData(
     id: id ?? this.id,
-    closeupId: closeupId ?? this.closeupId,
+    postId: postId ?? this.postId,
     receiverId: receiverId ?? this.receiverId,
     emoji: emoji.present ? emoji.value : this.emoji,
     createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   ShareData copyWithCompanion(SharesCompanion data) {
     return ShareData(
       id: data.id.present ? data.id.value : this.id,
-      closeupId: data.closeupId.present ? data.closeupId.value : this.closeupId,
+      postId: data.postId.present ? data.postId.value : this.postId,
       receiverId: data.receiverId.present
           ? data.receiverId.value
           : this.receiverId,
@@ -1590,7 +1572,7 @@ class ShareData extends DataClass implements Insertable<ShareData> {
   String toString() {
     return (StringBuffer('ShareData(')
           ..write('id: $id, ')
-          ..write('closeupId: $closeupId, ')
+          ..write('postId: $postId, ')
           ..write('receiverId: $receiverId, ')
           ..write('emoji: $emoji, ')
           ..write('createdAt: $createdAt, ')
@@ -1601,13 +1583,13 @@ class ShareData extends DataClass implements Insertable<ShareData> {
 
   @override
   int get hashCode =>
-      Object.hash(id, closeupId, receiverId, emoji, createdAt, updatedAt);
+      Object.hash(id, postId, receiverId, emoji, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ShareData &&
           other.id == this.id &&
-          other.closeupId == this.closeupId &&
+          other.postId == this.postId &&
           other.receiverId == this.receiverId &&
           other.emoji == this.emoji &&
           other.createdAt == this.createdAt &&
@@ -1616,15 +1598,15 @@ class ShareData extends DataClass implements Insertable<ShareData> {
 
 class SharesCompanion extends UpdateCompanion<ShareData> {
   final Value<String> id;
-  final Value<String> closeupId;
+  final Value<String> postId;
   final Value<String> receiverId;
   final Value<String?> emoji;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> updatedAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
   final Value<int> rowid;
   const SharesCompanion({
     this.id = const Value.absent(),
-    this.closeupId = const Value.absent(),
+    this.postId = const Value.absent(),
     this.receiverId = const Value.absent(),
     this.emoji = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1633,19 +1615,20 @@ class SharesCompanion extends UpdateCompanion<ShareData> {
   });
   SharesCompanion.insert({
     required String id,
-    required String closeupId,
+    required String postId,
     required String receiverId,
     this.emoji = const Value.absent(),
-    required DateTime createdAt,
-    this.updatedAt = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       closeupId = Value(closeupId),
+       postId = Value(postId),
        receiverId = Value(receiverId),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<ShareData> custom({
     Expression<String>? id,
-    Expression<String>? closeupId,
+    Expression<String>? postId,
     Expression<String>? receiverId,
     Expression<String>? emoji,
     Expression<int>? createdAt,
@@ -1654,7 +1637,7 @@ class SharesCompanion extends UpdateCompanion<ShareData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (closeupId != null) 'closeup_id': closeupId,
+      if (postId != null) 'post_id': postId,
       if (receiverId != null) 'receiver_id': receiverId,
       if (emoji != null) 'emoji': emoji,
       if (createdAt != null) 'created_at': createdAt,
@@ -1665,16 +1648,16 @@ class SharesCompanion extends UpdateCompanion<ShareData> {
 
   SharesCompanion copyWith({
     Value<String>? id,
-    Value<String>? closeupId,
+    Value<String>? postId,
     Value<String>? receiverId,
     Value<String?>? emoji,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? updatedAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
     return SharesCompanion(
       id: id ?? this.id,
-      closeupId: closeupId ?? this.closeupId,
+      postId: postId ?? this.postId,
       receiverId: receiverId ?? this.receiverId,
       emoji: emoji ?? this.emoji,
       createdAt: createdAt ?? this.createdAt,
@@ -1689,8 +1672,8 @@ class SharesCompanion extends UpdateCompanion<ShareData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (closeupId.present) {
-      map['closeup_id'] = Variable<String>(closeupId.value);
+    if (postId.present) {
+      map['post_id'] = Variable<String>(postId.value);
     }
     if (receiverId.present) {
       map['receiver_id'] = Variable<String>(receiverId.value);
@@ -1699,14 +1682,10 @@ class SharesCompanion extends UpdateCompanion<ShareData> {
       map['emoji'] = Variable<String>(emoji.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<int>(
-        $SharesTable.$convertercreatedAt.toSql(createdAt.value),
-      );
+      map['created_at'] = Variable<int>(createdAt.value);
     }
     if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(
-        $SharesTable.$converterupdatedAtn.toSql(updatedAt.value),
-      );
+      map['updated_at'] = Variable<int>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1718,7 +1697,7 @@ class SharesCompanion extends UpdateCompanion<ShareData> {
   String toString() {
     return (StringBuffer('SharesCompanion(')
           ..write('id: $id, ')
-          ..write('closeupId: $closeupId, ')
+          ..write('postId: $postId, ')
           ..write('receiverId: $receiverId, ')
           ..write('emoji: $emoji, ')
           ..write('createdAt: $createdAt, ')
@@ -1755,7 +1734,7 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
+      'REFERENCES users (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _receiverIdMeta = const VerificationMeta(
@@ -1769,7 +1748,7 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
+      'REFERENCES users (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _contentMeta = const VerificationMeta(
@@ -1783,18 +1762,18 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _replyIdMeta = const VerificationMeta(
-    'replyId',
+  static const VerificationMeta _shareIdMeta = const VerificationMeta(
+    'shareId',
   );
   @override
-  late final GeneratedColumn<String> replyId = GeneratedColumn<String>(
-    'reply_id',
+  late final GeneratedColumn<String> shareId = GeneratedColumn<String>(
+    'share_id',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES shares (id)',
+      'REFERENCES shares (id) ON DELETE SET NULL',
     ),
   );
   static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
@@ -1806,40 +1785,44 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumnWithTypeConverter<MessageStatus, int> status =
-      GeneratedColumn<int>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<MessageStatus>($MessagesTable.$converterstatus);
+  late final GeneratedColumn<int> status = GeneratedColumn<int>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
-      GeneratedColumn<int>(
-        'created_at',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<DateTime>($MessagesTable.$convertercreatedAt);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<DateTime?, int> updatedAt =
-      GeneratedColumn<int>(
-        'updated_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-      ).withConverter<DateTime?>($MessagesTable.$converterupdatedAtn);
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     senderId,
     receiverId,
     content,
-    replyId,
+    shareId,
     emoji,
     status,
     createdAt,
@@ -1886,10 +1869,10 @@ class $MessagesTable extends Messages
     } else if (isInserting) {
       context.missing(_contentMeta);
     }
-    if (data.containsKey('reply_id')) {
+    if (data.containsKey('share_id')) {
       context.handle(
-        _replyIdMeta,
-        replyId.isAcceptableOrUnknown(data['reply_id']!, _replyIdMeta),
+        _shareIdMeta,
+        shareId.isAcceptableOrUnknown(data['share_id']!, _shareIdMeta),
       );
     }
     if (data.containsKey('emoji')) {
@@ -1897,6 +1880,30 @@ class $MessagesTable extends Messages
         _emojiMeta,
         emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
       );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
     }
     return context;
   }
@@ -1923,32 +1930,26 @@ class $MessagesTable extends Messages
         DriftSqlType.string,
         data['${effectivePrefix}content'],
       )!,
-      replyId: attachedDatabase.typeMapping.read(
+      shareId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}reply_id'],
+        data['${effectivePrefix}share_id'],
       ),
       emoji: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}emoji'],
       ),
-      status: $MessagesTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}status'],
-        )!,
-      ),
-      createdAt: $MessagesTable.$convertercreatedAt.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}created_at'],
-        )!,
-      ),
-      updatedAt: $MessagesTable.$converterupdatedAtn.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}updated_at'],
-        ),
-      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -1956,15 +1957,6 @@ class $MessagesTable extends Messages
   $MessagesTable createAlias(String alias) {
     return $MessagesTable(attachedDatabase, alias);
   }
-
-  static TypeConverter<MessageStatus, int> $converterstatus =
-      MessageStatusConverter();
-  static TypeConverter<DateTime, int> $convertercreatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime, int> $converterupdatedAt =
-      EpochDateTimeConverter();
-  static TypeConverter<DateTime?, int?> $converterupdatedAtn =
-      NullAwareTypeConverter.wrap($converterupdatedAt);
 }
 
 class MessageData extends DataClass implements Insertable<MessageData> {
@@ -1972,21 +1964,21 @@ class MessageData extends DataClass implements Insertable<MessageData> {
   final String senderId;
   final String receiverId;
   final String content;
-  final String? replyId;
+  final String? shareId;
   final String? emoji;
-  final MessageStatus status;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
+  final int status;
+  final int createdAt;
+  final int updatedAt;
   const MessageData({
     required this.id,
     required this.senderId,
     required this.receiverId,
     required this.content,
-    this.replyId,
+    this.shareId,
     this.emoji,
     required this.status,
     required this.createdAt,
-    this.updatedAt,
+    required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1995,27 +1987,15 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     map['sender_id'] = Variable<String>(senderId);
     map['receiver_id'] = Variable<String>(receiverId);
     map['content'] = Variable<String>(content);
-    if (!nullToAbsent || replyId != null) {
-      map['reply_id'] = Variable<String>(replyId);
+    if (!nullToAbsent || shareId != null) {
+      map['share_id'] = Variable<String>(shareId);
     }
     if (!nullToAbsent || emoji != null) {
       map['emoji'] = Variable<String>(emoji);
     }
-    {
-      map['status'] = Variable<int>(
-        $MessagesTable.$converterstatus.toSql(status),
-      );
-    }
-    {
-      map['created_at'] = Variable<int>(
-        $MessagesTable.$convertercreatedAt.toSql(createdAt),
-      );
-    }
-    if (!nullToAbsent || updatedAt != null) {
-      map['updated_at'] = Variable<int>(
-        $MessagesTable.$converterupdatedAtn.toSql(updatedAt),
-      );
-    }
+    map['status'] = Variable<int>(status);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
 
@@ -2025,17 +2005,15 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       senderId: Value(senderId),
       receiverId: Value(receiverId),
       content: Value(content),
-      replyId: replyId == null && nullToAbsent
+      shareId: shareId == null && nullToAbsent
           ? const Value.absent()
-          : Value(replyId),
+          : Value(shareId),
       emoji: emoji == null && nullToAbsent
           ? const Value.absent()
           : Value(emoji),
       status: Value(status),
       createdAt: Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
@@ -2049,11 +2027,11 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       senderId: serializer.fromJson<String>(json['senderId']),
       receiverId: serializer.fromJson<String>(json['receiverId']),
       content: serializer.fromJson<String>(json['content']),
-      replyId: serializer.fromJson<String?>(json['replyId']),
+      shareId: serializer.fromJson<String?>(json['shareId']),
       emoji: serializer.fromJson<String?>(json['emoji']),
-      status: serializer.fromJson<MessageStatus>(json['status']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      status: serializer.fromJson<int>(json['status']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
   @override
@@ -2064,11 +2042,11 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       'senderId': serializer.toJson<String>(senderId),
       'receiverId': serializer.toJson<String>(receiverId),
       'content': serializer.toJson<String>(content),
-      'replyId': serializer.toJson<String?>(replyId),
+      'shareId': serializer.toJson<String?>(shareId),
       'emoji': serializer.toJson<String?>(emoji),
-      'status': serializer.toJson<MessageStatus>(status),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'status': serializer.toJson<int>(status),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -2077,21 +2055,21 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     String? senderId,
     String? receiverId,
     String? content,
-    Value<String?> replyId = const Value.absent(),
+    Value<String?> shareId = const Value.absent(),
     Value<String?> emoji = const Value.absent(),
-    MessageStatus? status,
-    DateTime? createdAt,
-    Value<DateTime?> updatedAt = const Value.absent(),
+    int? status,
+    int? createdAt,
+    int? updatedAt,
   }) => MessageData(
     id: id ?? this.id,
     senderId: senderId ?? this.senderId,
     receiverId: receiverId ?? this.receiverId,
     content: content ?? this.content,
-    replyId: replyId.present ? replyId.value : this.replyId,
+    shareId: shareId.present ? shareId.value : this.shareId,
     emoji: emoji.present ? emoji.value : this.emoji,
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
   MessageData copyWithCompanion(MessagesCompanion data) {
     return MessageData(
@@ -2101,7 +2079,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           ? data.receiverId.value
           : this.receiverId,
       content: data.content.present ? data.content.value : this.content,
-      replyId: data.replyId.present ? data.replyId.value : this.replyId,
+      shareId: data.shareId.present ? data.shareId.value : this.shareId,
       emoji: data.emoji.present ? data.emoji.value : this.emoji,
       status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -2116,7 +2094,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           ..write('senderId: $senderId, ')
           ..write('receiverId: $receiverId, ')
           ..write('content: $content, ')
-          ..write('replyId: $replyId, ')
+          ..write('shareId: $shareId, ')
           ..write('emoji: $emoji, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
@@ -2131,7 +2109,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     senderId,
     receiverId,
     content,
-    replyId,
+    shareId,
     emoji,
     status,
     createdAt,
@@ -2145,7 +2123,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           other.senderId == this.senderId &&
           other.receiverId == this.receiverId &&
           other.content == this.content &&
-          other.replyId == this.replyId &&
+          other.shareId == this.shareId &&
           other.emoji == this.emoji &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
@@ -2157,18 +2135,18 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
   final Value<String> senderId;
   final Value<String> receiverId;
   final Value<String> content;
-  final Value<String?> replyId;
+  final Value<String?> shareId;
   final Value<String?> emoji;
-  final Value<MessageStatus> status;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> updatedAt;
+  final Value<int> status;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
   final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
     this.senderId = const Value.absent(),
     this.receiverId = const Value.absent(),
     this.content = const Value.absent(),
-    this.replyId = const Value.absent(),
+    this.shareId = const Value.absent(),
     this.emoji = const Value.absent(),
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2180,24 +2158,25 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     required String senderId,
     required String receiverId,
     required String content,
-    this.replyId = const Value.absent(),
+    this.shareId = const Value.absent(),
     this.emoji = const Value.absent(),
-    required MessageStatus status,
-    required DateTime createdAt,
-    this.updatedAt = const Value.absent(),
+    required int status,
+    required int createdAt,
+    required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        senderId = Value(senderId),
        receiverId = Value(receiverId),
        content = Value(content),
        status = Value(status),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<MessageData> custom({
     Expression<String>? id,
     Expression<String>? senderId,
     Expression<String>? receiverId,
     Expression<String>? content,
-    Expression<String>? replyId,
+    Expression<String>? shareId,
     Expression<String>? emoji,
     Expression<int>? status,
     Expression<int>? createdAt,
@@ -2209,7 +2188,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
       if (senderId != null) 'sender_id': senderId,
       if (receiverId != null) 'receiver_id': receiverId,
       if (content != null) 'content': content,
-      if (replyId != null) 'reply_id': replyId,
+      if (shareId != null) 'share_id': shareId,
       if (emoji != null) 'emoji': emoji,
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
@@ -2223,11 +2202,11 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     Value<String>? senderId,
     Value<String>? receiverId,
     Value<String>? content,
-    Value<String?>? replyId,
+    Value<String?>? shareId,
     Value<String?>? emoji,
-    Value<MessageStatus>? status,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? updatedAt,
+    Value<int>? status,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
     return MessagesCompanion(
@@ -2235,7 +2214,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
       senderId: senderId ?? this.senderId,
       receiverId: receiverId ?? this.receiverId,
       content: content ?? this.content,
-      replyId: replyId ?? this.replyId,
+      shareId: shareId ?? this.shareId,
       emoji: emoji ?? this.emoji,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
@@ -2259,26 +2238,20 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     if (content.present) {
       map['content'] = Variable<String>(content.value);
     }
-    if (replyId.present) {
-      map['reply_id'] = Variable<String>(replyId.value);
+    if (shareId.present) {
+      map['share_id'] = Variable<String>(shareId.value);
     }
     if (emoji.present) {
       map['emoji'] = Variable<String>(emoji.value);
     }
     if (status.present) {
-      map['status'] = Variable<int>(
-        $MessagesTable.$converterstatus.toSql(status.value),
-      );
+      map['status'] = Variable<int>(status.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<int>(
-        $MessagesTable.$convertercreatedAt.toSql(createdAt.value),
-      );
+      map['created_at'] = Variable<int>(createdAt.value);
     }
     if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(
-        $MessagesTable.$converterupdatedAtn.toSql(updatedAt.value),
-      );
+      map['updated_at'] = Variable<int>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2293,7 +2266,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
           ..write('senderId: $senderId, ')
           ..write('receiverId: $receiverId, ')
           ..write('content: $content, ')
-          ..write('replyId: $replyId, ')
+          ..write('shareId: $shareId, ')
           ..write('emoji: $emoji, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
@@ -2309,12 +2282,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $UsersTable users = $UsersTable(this);
   late final $FriendsTable friends = $FriendsTable(this);
-  late final $CloseupsTable closeups = $CloseupsTable(this);
+  late final $PostsTable posts = $PostsTable(this);
   late final $SharesTable shares = $SharesTable(this);
   late final $MessagesTable messages = $MessagesTable(this);
   late final UsersDao usersDao = UsersDao(this as AppDatabase);
   late final FriendsDao friendsDao = FriendsDao(this as AppDatabase);
-  late final CloseupsDao closeupsDao = CloseupsDao(this as AppDatabase);
+  late final PostsDao postsDao = PostsDao(this as AppDatabase);
   late final SharesDao sharesDao = SharesDao(this as AppDatabase);
   late final MessagesDao messagesDao = MessagesDao(this as AppDatabase);
   @override
@@ -2324,10 +2297,69 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
     friends,
-    closeups,
+    posts,
     shares,
     messages,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('friends', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('friends', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('posts', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'posts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('shares', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('shares', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('messages', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('messages', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'shares',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('messages', kind: UpdateKind.update)],
+    ),
+  ]);
 }
 
 typedef $$UsersTableCreateCompanionBuilder =
@@ -2337,8 +2369,8 @@ typedef $$UsersTableCreateCompanionBuilder =
       required String firstName,
       required String lastName,
       Value<String?> avatarUrl,
-      required DateTime createdAt,
-      Value<DateTime?> updatedAt,
+      required int createdAt,
+      required int updatedAt,
       Value<int> rowid,
     });
 typedef $$UsersTableUpdateCompanionBuilder =
@@ -2348,8 +2380,8 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<String> firstName,
       Value<String> lastName,
       Value<String?> avatarUrl,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<int> createdAt,
+      Value<int> updatedAt,
       Value<int> rowid,
     });
 
@@ -2357,19 +2389,20 @@ final class $$UsersTableReferences
     extends BaseReferences<_$AppDatabase, $UsersTable, UserData> {
   $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$CloseupsTable, List<CloseupData>>
-  _closeupsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.closeups,
-    aliasName: $_aliasNameGenerator(db.users.id, db.closeups.posterId),
+  static MultiTypedResultKey<$PostsTable, List<PostData>> _postsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.posts,
+    aliasName: $_aliasNameGenerator(db.users.id, db.posts.posterId),
   );
 
-  $$CloseupsTableProcessedTableManager get closeupsRefs {
-    final manager = $$CloseupsTableTableManager(
+  $$PostsTableProcessedTableManager get postsRefs {
+    final manager = $$PostsTableTableManager(
       $_db,
-      $_db.closeups,
+      $_db.posts,
     ).filter((f) => f.posterId.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(_closeupsRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(_postsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2428,34 +2461,32 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
-      $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get updatedAt =>
-      $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  Expression<bool> closeupsRefs(
-    Expression<bool> Function($$CloseupsTableFilterComposer f) f,
+  Expression<bool> postsRefs(
+    Expression<bool> Function($$PostsTableFilterComposer f) f,
   ) {
-    final $$CloseupsTableFilterComposer composer = $composerBuilder(
+    final $$PostsTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.closeups,
+      referencedTable: $db.posts,
       getReferencedColumn: (t) => t.posterId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CloseupsTableFilterComposer(
+          }) => $$PostsTableFilterComposer(
             $db: $db,
-            $table: $db.closeups,
+            $table: $db.posts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2560,28 +2591,28 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<String> get avatarUrl =>
       $composableBuilder(column: $table.avatarUrl, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime?, int> get updatedAt =>
+  GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  Expression<T> closeupsRefs<T extends Object>(
-    Expression<T> Function($$CloseupsTableAnnotationComposer a) f,
+  Expression<T> postsRefs<T extends Object>(
+    Expression<T> Function($$PostsTableAnnotationComposer a) f,
   ) {
-    final $$CloseupsTableAnnotationComposer composer = $composerBuilder(
+    final $$PostsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.closeups,
+      referencedTable: $db.posts,
       getReferencedColumn: (t) => t.posterId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CloseupsTableAnnotationComposer(
+          }) => $$PostsTableAnnotationComposer(
             $db: $db,
-            $table: $db.closeups,
+            $table: $db.posts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2630,7 +2661,7 @@ class $$UsersTableTableManager
           $$UsersTableUpdateCompanionBuilder,
           (UserData, $$UsersTableReferences),
           UserData,
-          PrefetchHooks Function({bool closeupsRefs, bool sharesRefs})
+          PrefetchHooks Function({bool postsRefs, bool sharesRefs})
         > {
   $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
     : super(
@@ -2650,8 +2681,8 @@ class $$UsersTableTableManager
                 Value<String> firstName = const Value.absent(),
                 Value<String> lastName = const Value.absent(),
                 Value<String?> avatarUrl = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion(
                 id: id,
@@ -2670,8 +2701,8 @@ class $$UsersTableTableManager
                 required String firstName,
                 required String lastName,
                 Value<String?> avatarUrl = const Value.absent(),
-                required DateTime createdAt,
-                Value<DateTime?> updatedAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion.insert(
                 id: id,
@@ -2689,27 +2720,24 @@ class $$UsersTableTableManager
                     (e.readTable(table), $$UsersTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({closeupsRefs = false, sharesRefs = false}) {
+          prefetchHooksCallback: ({postsRefs = false, sharesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
-                if (closeupsRefs) db.closeups,
+                if (postsRefs) db.posts,
                 if (sharesRefs) db.shares,
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
-                  if (closeupsRefs)
-                    await $_getPrefetchedData<
-                      UserData,
-                      $UsersTable,
-                      CloseupData
-                    >(
+                  if (postsRefs)
+                    await $_getPrefetchedData<UserData, $UsersTable, PostData>(
                       currentTable: table,
-                      referencedTable: $$UsersTableReferences
-                          ._closeupsRefsTable(db),
+                      referencedTable: $$UsersTableReferences._postsRefsTable(
+                        db,
+                      ),
                       managerFromTypedResult: (p0) =>
-                          $$UsersTableReferences(db, table, p0).closeupsRefs,
+                          $$UsersTableReferences(db, table, p0).postsRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
                           referencedItems.where((e) => e.posterId == item.id),
                       typedResults: items,
@@ -2746,16 +2774,16 @@ typedef $$UsersTableProcessedTableManager =
       $$UsersTableUpdateCompanionBuilder,
       (UserData, $$UsersTableReferences),
       UserData,
-      PrefetchHooks Function({bool closeupsRefs, bool sharesRefs})
+      PrefetchHooks Function({bool postsRefs, bool sharesRefs})
     >;
 typedef $$FriendsTableCreateCompanionBuilder =
     FriendsCompanion Function({
       required String id,
       required String aUserId,
       required String bUserId,
-      required FriendStatus status,
-      required DateTime createdAt,
-      Value<DateTime?> updatedAt,
+      required int status,
+      required int createdAt,
+      required int updatedAt,
       Value<int> rowid,
     });
 typedef $$FriendsTableUpdateCompanionBuilder =
@@ -2763,9 +2791,9 @@ typedef $$FriendsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> aUserId,
       Value<String> bUserId,
-      Value<FriendStatus> status,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<int> status,
+      Value<int> createdAt,
+      Value<int> updatedAt,
       Value<int> rowid,
     });
 
@@ -2824,23 +2852,20 @@ class $$FriendsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<FriendStatus, FriendStatus, int> get status =>
-      $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
-      $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get updatedAt =>
-      $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$UsersTableFilterComposer get aUserId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
@@ -2977,13 +3002,13 @@ class $$FriendsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<FriendStatus, int> get status =>
+  GeneratedColumn<int> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime?, int> get updatedAt =>
+  GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get aUserId {
@@ -3064,9 +3089,9 @@ class $$FriendsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> aUserId = const Value.absent(),
                 Value<String> bUserId = const Value.absent(),
-                Value<FriendStatus> status = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> status = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FriendsCompanion(
                 id: id,
@@ -3082,9 +3107,9 @@ class $$FriendsTableTableManager
                 required String id,
                 required String aUserId,
                 required String bUserId,
-                required FriendStatus status,
-                required DateTime createdAt,
-                Value<DateTime?> updatedAt = const Value.absent(),
+                required int status,
+                required int createdAt,
+                required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => FriendsCompanion.insert(
                 id: id,
@@ -3175,33 +3200,33 @@ typedef $$FriendsTableProcessedTableManager =
       FriendData,
       PrefetchHooks Function({bool aUserId, bool bUserId})
     >;
-typedef $$CloseupsTableCreateCompanionBuilder =
-    CloseupsCompanion Function({
+typedef $$PostsTableCreateCompanionBuilder =
+    PostsCompanion Function({
       required String id,
       required String posterId,
       required String imageUrl,
       Value<String?> caption,
-      required DateTime createdAt,
-      Value<DateTime?> updatedAt,
+      required int createdAt,
+      required int updatedAt,
       Value<int> rowid,
     });
-typedef $$CloseupsTableUpdateCompanionBuilder =
-    CloseupsCompanion Function({
+typedef $$PostsTableUpdateCompanionBuilder =
+    PostsCompanion Function({
       Value<String> id,
       Value<String> posterId,
       Value<String> imageUrl,
       Value<String?> caption,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<int> createdAt,
+      Value<int> updatedAt,
       Value<int> rowid,
     });
 
-final class $$CloseupsTableReferences
-    extends BaseReferences<_$AppDatabase, $CloseupsTable, CloseupData> {
-  $$CloseupsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $$PostsTableReferences
+    extends BaseReferences<_$AppDatabase, $PostsTable, PostData> {
+  $$PostsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $UsersTable _posterIdTable(_$AppDatabase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.closeups.posterId, db.users.id),
+    $_aliasNameGenerator(db.posts.posterId, db.users.id),
   );
 
   $$UsersTableProcessedTableManager get posterId {
@@ -3222,14 +3247,14 @@ final class $$CloseupsTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.shares,
-    aliasName: $_aliasNameGenerator(db.closeups.id, db.shares.closeupId),
+    aliasName: $_aliasNameGenerator(db.posts.id, db.shares.postId),
   );
 
   $$SharesTableProcessedTableManager get sharesRefs {
     final manager = $$SharesTableTableManager(
       $_db,
       $_db.shares,
-    ).filter((f) => f.closeupId.id.sqlEquals($_itemColumn<String>('id')!));
+    ).filter((f) => f.postId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_sharesRefsTable($_db));
     return ProcessedTableManager(
@@ -3238,9 +3263,8 @@ final class $$CloseupsTableReferences
   }
 }
 
-class $$CloseupsTableFilterComposer
-    extends Composer<_$AppDatabase, $CloseupsTable> {
-  $$CloseupsTableFilterComposer({
+class $$PostsTableFilterComposer extends Composer<_$AppDatabase, $PostsTable> {
+  $$PostsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3262,17 +3286,15 @@ class $$CloseupsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
-      $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get updatedAt =>
-      $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$UsersTableFilterComposer get posterId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
@@ -3304,7 +3326,7 @@ class $$CloseupsTableFilterComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.shares,
-      getReferencedColumn: (t) => t.closeupId,
+      getReferencedColumn: (t) => t.postId,
       builder:
           (
             joinBuilder, {
@@ -3323,9 +3345,9 @@ class $$CloseupsTableFilterComposer
   }
 }
 
-class $$CloseupsTableOrderingComposer
-    extends Composer<_$AppDatabase, $CloseupsTable> {
-  $$CloseupsTableOrderingComposer({
+class $$PostsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PostsTable> {
+  $$PostsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3381,9 +3403,9 @@ class $$CloseupsTableOrderingComposer
   }
 }
 
-class $$CloseupsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CloseupsTable> {
-  $$CloseupsTableAnnotationComposer({
+class $$PostsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PostsTable> {
+  $$PostsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3399,10 +3421,10 @@ class $$CloseupsTableAnnotationComposer
   GeneratedColumn<String> get caption =>
       $composableBuilder(column: $table.caption, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime?, int> get updatedAt =>
+  GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get posterId {
@@ -3435,7 +3457,7 @@ class $$CloseupsTableAnnotationComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.shares,
-      getReferencedColumn: (t) => t.closeupId,
+      getReferencedColumn: (t) => t.postId,
       builder:
           (
             joinBuilder, {
@@ -3454,42 +3476,42 @@ class $$CloseupsTableAnnotationComposer
   }
 }
 
-class $$CloseupsTableTableManager
+class $$PostsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $CloseupsTable,
-          CloseupData,
-          $$CloseupsTableFilterComposer,
-          $$CloseupsTableOrderingComposer,
-          $$CloseupsTableAnnotationComposer,
-          $$CloseupsTableCreateCompanionBuilder,
-          $$CloseupsTableUpdateCompanionBuilder,
-          (CloseupData, $$CloseupsTableReferences),
-          CloseupData,
+          $PostsTable,
+          PostData,
+          $$PostsTableFilterComposer,
+          $$PostsTableOrderingComposer,
+          $$PostsTableAnnotationComposer,
+          $$PostsTableCreateCompanionBuilder,
+          $$PostsTableUpdateCompanionBuilder,
+          (PostData, $$PostsTableReferences),
+          PostData,
           PrefetchHooks Function({bool posterId, bool sharesRefs})
         > {
-  $$CloseupsTableTableManager(_$AppDatabase db, $CloseupsTable table)
+  $$PostsTableTableManager(_$AppDatabase db, $PostsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CloseupsTableFilterComposer($db: db, $table: table),
+              $$PostsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CloseupsTableOrderingComposer($db: db, $table: table),
+              $$PostsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CloseupsTableAnnotationComposer($db: db, $table: table),
+              $$PostsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> posterId = const Value.absent(),
                 Value<String> imageUrl = const Value.absent(),
                 Value<String?> caption = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => CloseupsCompanion(
+              }) => PostsCompanion(
                 id: id,
                 posterId: posterId,
                 imageUrl: imageUrl,
@@ -3504,10 +3526,10 @@ class $$CloseupsTableTableManager
                 required String posterId,
                 required String imageUrl,
                 Value<String?> caption = const Value.absent(),
-                required DateTime createdAt,
-                Value<DateTime?> updatedAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
                 Value<int> rowid = const Value.absent(),
-              }) => CloseupsCompanion.insert(
+              }) => PostsCompanion.insert(
                 id: id,
                 posterId: posterId,
                 imageUrl: imageUrl,
@@ -3518,10 +3540,8 @@ class $$CloseupsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable(table),
-                  $$CloseupsTableReferences(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable(table), $$PostsTableReferences(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: ({posterId = false, sharesRefs = false}) {
@@ -3549,9 +3569,9 @@ class $$CloseupsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.posterId,
-                                referencedTable: $$CloseupsTableReferences
+                                referencedTable: $$PostsTableReferences
                                     ._posterIdTable(db),
-                                referencedColumn: $$CloseupsTableReferences
+                                referencedColumn: $$PostsTableReferences
                                     ._posterIdTable(db)
                                     .id,
                               )
@@ -3563,18 +3583,15 @@ class $$CloseupsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (sharesRefs)
-                    await $_getPrefetchedData<
-                      CloseupData,
-                      $CloseupsTable,
-                      ShareData
-                    >(
+                    await $_getPrefetchedData<PostData, $PostsTable, ShareData>(
                       currentTable: table,
-                      referencedTable: $$CloseupsTableReferences
-                          ._sharesRefsTable(db),
+                      referencedTable: $$PostsTableReferences._sharesRefsTable(
+                        db,
+                      ),
                       managerFromTypedResult: (p0) =>
-                          $$CloseupsTableReferences(db, table, p0).sharesRefs,
+                          $$PostsTableReferences(db, table, p0).sharesRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.closeupId == item.id),
+                          referencedItems.where((e) => e.postId == item.id),
                       typedResults: items,
                     ),
                 ];
@@ -3585,38 +3602,38 @@ class $$CloseupsTableTableManager
       );
 }
 
-typedef $$CloseupsTableProcessedTableManager =
+typedef $$PostsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $CloseupsTable,
-      CloseupData,
-      $$CloseupsTableFilterComposer,
-      $$CloseupsTableOrderingComposer,
-      $$CloseupsTableAnnotationComposer,
-      $$CloseupsTableCreateCompanionBuilder,
-      $$CloseupsTableUpdateCompanionBuilder,
-      (CloseupData, $$CloseupsTableReferences),
-      CloseupData,
+      $PostsTable,
+      PostData,
+      $$PostsTableFilterComposer,
+      $$PostsTableOrderingComposer,
+      $$PostsTableAnnotationComposer,
+      $$PostsTableCreateCompanionBuilder,
+      $$PostsTableUpdateCompanionBuilder,
+      (PostData, $$PostsTableReferences),
+      PostData,
       PrefetchHooks Function({bool posterId, bool sharesRefs})
     >;
 typedef $$SharesTableCreateCompanionBuilder =
     SharesCompanion Function({
       required String id,
-      required String closeupId,
+      required String postId,
       required String receiverId,
       Value<String?> emoji,
-      required DateTime createdAt,
-      Value<DateTime?> updatedAt,
+      required int createdAt,
+      required int updatedAt,
       Value<int> rowid,
     });
 typedef $$SharesTableUpdateCompanionBuilder =
     SharesCompanion Function({
       Value<String> id,
-      Value<String> closeupId,
+      Value<String> postId,
       Value<String> receiverId,
       Value<String?> emoji,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<int> createdAt,
+      Value<int> updatedAt,
       Value<int> rowid,
     });
 
@@ -3624,17 +3641,17 @@ final class $$SharesTableReferences
     extends BaseReferences<_$AppDatabase, $SharesTable, ShareData> {
   $$SharesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $CloseupsTable _closeupIdTable(_$AppDatabase db) => db.closeups
-      .createAlias($_aliasNameGenerator(db.shares.closeupId, db.closeups.id));
+  static $PostsTable _postIdTable(_$AppDatabase db) =>
+      db.posts.createAlias($_aliasNameGenerator(db.shares.postId, db.posts.id));
 
-  $$CloseupsTableProcessedTableManager get closeupId {
-    final $_column = $_itemColumn<String>('closeup_id')!;
+  $$PostsTableProcessedTableManager get postId {
+    final $_column = $_itemColumn<String>('post_id')!;
 
-    final manager = $$CloseupsTableTableManager(
+    final manager = $$PostsTableTableManager(
       $_db,
-      $_db.closeups,
+      $_db.posts,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_closeupIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_postIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -3662,14 +3679,14 @@ final class $$SharesTableReferences
   static MultiTypedResultKey<$MessagesTable, List<MessageData>>
   _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.messages,
-    aliasName: $_aliasNameGenerator(db.shares.id, db.messages.replyId),
+    aliasName: $_aliasNameGenerator(db.shares.id, db.messages.shareId),
   );
 
   $$MessagesTableProcessedTableManager get messagesRefs {
     final manager = $$MessagesTableTableManager(
       $_db,
       $_db.messages,
-    ).filter((f) => f.replyId.id.sqlEquals($_itemColumn<String>('id')!));
+    ).filter((f) => f.shareId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_messagesRefsTable($_db));
     return ProcessedTableManager(
@@ -3697,32 +3714,30 @@ class $$SharesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
-      $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get updatedAt =>
-      $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  $$CloseupsTableFilterComposer get closeupId {
-    final $$CloseupsTableFilterComposer composer = $composerBuilder(
+  $$PostsTableFilterComposer get postId {
+    final $$PostsTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.closeupId,
-      referencedTable: $db.closeups,
+      getCurrentColumn: (t) => t.postId,
+      referencedTable: $db.posts,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CloseupsTableFilterComposer(
+          }) => $$PostsTableFilterComposer(
             $db: $db,
-            $table: $db.closeups,
+            $table: $db.posts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3762,7 +3777,7 @@ class $$SharesTableFilterComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.messages,
-      getReferencedColumn: (t) => t.replyId,
+      getReferencedColumn: (t) => t.shareId,
       builder:
           (
             joinBuilder, {
@@ -3810,20 +3825,20 @@ class $$SharesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$CloseupsTableOrderingComposer get closeupId {
-    final $$CloseupsTableOrderingComposer composer = $composerBuilder(
+  $$PostsTableOrderingComposer get postId {
+    final $$PostsTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.closeupId,
-      referencedTable: $db.closeups,
+      getCurrentColumn: (t) => t.postId,
+      referencedTable: $db.posts,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CloseupsTableOrderingComposer(
+          }) => $$PostsTableOrderingComposer(
             $db: $db,
-            $table: $db.closeups,
+            $table: $db.posts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3872,26 +3887,26 @@ class $$SharesTableAnnotationComposer
   GeneratedColumn<String> get emoji =>
       $composableBuilder(column: $table.emoji, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime?, int> get updatedAt =>
+  GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  $$CloseupsTableAnnotationComposer get closeupId {
-    final $$CloseupsTableAnnotationComposer composer = $composerBuilder(
+  $$PostsTableAnnotationComposer get postId {
+    final $$PostsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.closeupId,
-      referencedTable: $db.closeups,
+      getCurrentColumn: (t) => t.postId,
+      referencedTable: $db.posts,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CloseupsTableAnnotationComposer(
+          }) => $$PostsTableAnnotationComposer(
             $db: $db,
-            $table: $db.closeups,
+            $table: $db.posts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3931,7 +3946,7 @@ class $$SharesTableAnnotationComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.messages,
-      getReferencedColumn: (t) => t.replyId,
+      getReferencedColumn: (t) => t.shareId,
       builder:
           (
             joinBuilder, {
@@ -3964,7 +3979,7 @@ class $$SharesTableTableManager
           (ShareData, $$SharesTableReferences),
           ShareData,
           PrefetchHooks Function({
-            bool closeupId,
+            bool postId,
             bool receiverId,
             bool messagesRefs,
           })
@@ -3983,15 +3998,15 @@ class $$SharesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> closeupId = const Value.absent(),
+                Value<String> postId = const Value.absent(),
                 Value<String> receiverId = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SharesCompanion(
                 id: id,
-                closeupId: closeupId,
+                postId: postId,
                 receiverId: receiverId,
                 emoji: emoji,
                 createdAt: createdAt,
@@ -4001,15 +4016,15 @@ class $$SharesTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String closeupId,
+                required String postId,
                 required String receiverId,
                 Value<String?> emoji = const Value.absent(),
-                required DateTime createdAt,
-                Value<DateTime?> updatedAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => SharesCompanion.insert(
                 id: id,
-                closeupId: closeupId,
+                postId: postId,
                 receiverId: receiverId,
                 emoji: emoji,
                 createdAt: createdAt,
@@ -4023,7 +4038,7 @@ class $$SharesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({closeupId = false, receiverId = false, messagesRefs = false}) {
+              ({postId = false, receiverId = false, messagesRefs = false}) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [if (messagesRefs) db.messages],
@@ -4043,15 +4058,15 @@ class $$SharesTableTableManager
                           dynamic
                         >
                       >(state) {
-                        if (closeupId) {
+                        if (postId) {
                           state =
                               state.withJoin(
                                     currentTable: table,
-                                    currentColumn: table.closeupId,
+                                    currentColumn: table.postId,
                                     referencedTable: $$SharesTableReferences
-                                        ._closeupIdTable(db),
+                                        ._postIdTable(db),
                                     referencedColumn: $$SharesTableReferences
-                                        ._closeupIdTable(db)
+                                        ._postIdTable(db)
                                         .id,
                                   )
                                   as T;
@@ -4091,7 +4106,7 @@ class $$SharesTableTableManager
                               ).messagesRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
-                                (e) => e.replyId == item.id,
+                                (e) => e.shareId == item.id,
                               ),
                           typedResults: items,
                         ),
@@ -4115,11 +4130,7 @@ typedef $$SharesTableProcessedTableManager =
       $$SharesTableUpdateCompanionBuilder,
       (ShareData, $$SharesTableReferences),
       ShareData,
-      PrefetchHooks Function({
-        bool closeupId,
-        bool receiverId,
-        bool messagesRefs,
-      })
+      PrefetchHooks Function({bool postId, bool receiverId, bool messagesRefs})
     >;
 typedef $$MessagesTableCreateCompanionBuilder =
     MessagesCompanion Function({
@@ -4127,11 +4138,11 @@ typedef $$MessagesTableCreateCompanionBuilder =
       required String senderId,
       required String receiverId,
       required String content,
-      Value<String?> replyId,
+      Value<String?> shareId,
       Value<String?> emoji,
-      required MessageStatus status,
-      required DateTime createdAt,
-      Value<DateTime?> updatedAt,
+      required int status,
+      required int createdAt,
+      required int updatedAt,
       Value<int> rowid,
     });
 typedef $$MessagesTableUpdateCompanionBuilder =
@@ -4140,11 +4151,11 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<String> senderId,
       Value<String> receiverId,
       Value<String> content,
-      Value<String?> replyId,
+      Value<String?> shareId,
       Value<String?> emoji,
-      Value<MessageStatus> status,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<int> status,
+      Value<int> createdAt,
+      Value<int> updatedAt,
       Value<int> rowid,
     });
 
@@ -4188,18 +4199,18 @@ final class $$MessagesTableReferences
     );
   }
 
-  static $SharesTable _replyIdTable(_$AppDatabase db) => db.shares.createAlias(
-    $_aliasNameGenerator(db.messages.replyId, db.shares.id),
+  static $SharesTable _shareIdTable(_$AppDatabase db) => db.shares.createAlias(
+    $_aliasNameGenerator(db.messages.shareId, db.shares.id),
   );
 
-  $$SharesTableProcessedTableManager? get replyId {
-    final $_column = $_itemColumn<String>('reply_id');
+  $$SharesTableProcessedTableManager? get shareId {
+    final $_column = $_itemColumn<String>('share_id');
     if ($_column == null) return null;
     final manager = $$SharesTableTableManager(
       $_db,
       $_db.shares,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_replyIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_shareIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -4231,23 +4242,20 @@ class $$MessagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<MessageStatus, MessageStatus, int>
-  get status => $composableBuilder(
+  ColumnFilters<int> get status => $composableBuilder(
     column: $table.status,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
+    builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
-      $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get updatedAt =>
-      $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$UsersTableFilterComposer get senderId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
@@ -4295,10 +4303,10 @@ class $$MessagesTableFilterComposer
     return composer;
   }
 
-  $$SharesTableFilterComposer get replyId {
+  $$SharesTableFilterComposer get shareId {
     final $$SharesTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.replyId,
+      getCurrentColumn: (t) => t.shareId,
       referencedTable: $db.shares,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -4404,10 +4412,10 @@ class $$MessagesTableOrderingComposer
     return composer;
   }
 
-  $$SharesTableOrderingComposer get replyId {
+  $$SharesTableOrderingComposer get shareId {
     final $$SharesTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.replyId,
+      getCurrentColumn: (t) => t.shareId,
       referencedTable: $db.shares,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -4446,13 +4454,13 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<String> get emoji =>
       $composableBuilder(column: $table.emoji, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<MessageStatus, int> get status =>
+  GeneratedColumn<int> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<DateTime?, int> get updatedAt =>
+  GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get senderId {
@@ -4501,10 +4509,10 @@ class $$MessagesTableAnnotationComposer
     return composer;
   }
 
-  $$SharesTableAnnotationComposer get replyId {
+  $$SharesTableAnnotationComposer get shareId {
     final $$SharesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.replyId,
+      getCurrentColumn: (t) => t.shareId,
       referencedTable: $db.shares,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -4538,7 +4546,7 @@ class $$MessagesTableTableManager
           $$MessagesTableUpdateCompanionBuilder,
           (MessageData, $$MessagesTableReferences),
           MessageData,
-          PrefetchHooks Function({bool senderId, bool receiverId, bool replyId})
+          PrefetchHooks Function({bool senderId, bool receiverId, bool shareId})
         > {
   $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
     : super(
@@ -4557,18 +4565,18 @@ class $$MessagesTableTableManager
                 Value<String> senderId = const Value.absent(),
                 Value<String> receiverId = const Value.absent(),
                 Value<String> content = const Value.absent(),
-                Value<String?> replyId = const Value.absent(),
+                Value<String?> shareId = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
-                Value<MessageStatus> status = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> status = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
                 senderId: senderId,
                 receiverId: receiverId,
                 content: content,
-                replyId: replyId,
+                shareId: shareId,
                 emoji: emoji,
                 status: status,
                 createdAt: createdAt,
@@ -4581,18 +4589,18 @@ class $$MessagesTableTableManager
                 required String senderId,
                 required String receiverId,
                 required String content,
-                Value<String?> replyId = const Value.absent(),
+                Value<String?> shareId = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
-                required MessageStatus status,
-                required DateTime createdAt,
-                Value<DateTime?> updatedAt = const Value.absent(),
+                required int status,
+                required int createdAt,
+                required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
                 senderId: senderId,
                 receiverId: receiverId,
                 content: content,
-                replyId: replyId,
+                shareId: shareId,
                 emoji: emoji,
                 status: status,
                 createdAt: createdAt,
@@ -4608,7 +4616,7 @@ class $$MessagesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({senderId = false, receiverId = false, replyId = false}) {
+              ({senderId = false, receiverId = false, shareId = false}) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -4654,15 +4662,15 @@ class $$MessagesTableTableManager
                                   )
                                   as T;
                         }
-                        if (replyId) {
+                        if (shareId) {
                           state =
                               state.withJoin(
                                     currentTable: table,
-                                    currentColumn: table.replyId,
+                                    currentColumn: table.shareId,
                                     referencedTable: $$MessagesTableReferences
-                                        ._replyIdTable(db),
+                                        ._shareIdTable(db),
                                     referencedColumn: $$MessagesTableReferences
-                                        ._replyIdTable(db)
+                                        ._shareIdTable(db)
                                         .id,
                                   )
                                   as T;
@@ -4691,7 +4699,7 @@ typedef $$MessagesTableProcessedTableManager =
       $$MessagesTableUpdateCompanionBuilder,
       (MessageData, $$MessagesTableReferences),
       MessageData,
-      PrefetchHooks Function({bool senderId, bool receiverId, bool replyId})
+      PrefetchHooks Function({bool senderId, bool receiverId, bool shareId})
     >;
 
 class $AppDatabaseManager {
@@ -4701,8 +4709,8 @@ class $AppDatabaseManager {
       $$UsersTableTableManager(_db, _db.users);
   $$FriendsTableTableManager get friends =>
       $$FriendsTableTableManager(_db, _db.friends);
-  $$CloseupsTableTableManager get closeups =>
-      $$CloseupsTableTableManager(_db, _db.closeups);
+  $$PostsTableTableManager get posts =>
+      $$PostsTableTableManager(_db, _db.posts);
   $$SharesTableTableManager get shares =>
       $$SharesTableTableManager(_db, _db.shares);
   $$MessagesTableTableManager get messages =>

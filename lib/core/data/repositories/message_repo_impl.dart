@@ -34,11 +34,11 @@ class MessageRepoImpl implements MessageRepository {
           senderId: Value(currentUserId),
           receiverId: Value(partnerId),
           content: Value(content),
-          replyId: const Value(null),
+          shareId: const Value(null),
           emoji: const Value(null),
-          status: Value(MessageStatus.unread),
-          createdAt: Value(now),
-          updatedAt: const Value(null),
+          status: Value(MessageStatus.unread.index),
+          createdAt: Value(now.millisecondsSinceEpoch),
+          updatedAt: Value(now.millisecondsSinceEpoch),
         ),
       );
       return true;

@@ -71,8 +71,8 @@ class FriendsDao extends DatabaseAccessor<AppDatabase> with _$FriendsDaoMixin {
             firstName: '',
             lastName: '',
             avatarUrl: null,
-            createdAt: DateTime.now(),
-            updatedAt: null,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+            updatedAt: DateTime.now().millisecondsSinceEpoch,
           );
         } else {
           return u;
@@ -200,45 +200,43 @@ class FriendsDao extends DatabaseAccessor<AppDatabase> with _$FriendsDaoMixin {
   }
 }
 
-@DriftAccessor(tables: [Closeups, Users])
-class CloseupsDao extends DatabaseAccessor<AppDatabase>
-    with _$CloseupsDaoMixin {
-  CloseupsDao(super.db);
+@DriftAccessor(tables: [Posts, Users])
+class PostsDao extends DatabaseAccessor<AppDatabase> with _$PostsDaoMixin {
+  PostsDao(super.db);
 
-  Future<void> upsert(CloseupsCompanion c) =>
-      into(closeups).insert(c, mode: InsertMode.insertOrReplace);
+  Future<void> upsert(PostsCompanion c) =>
+      into(posts).insert(c, mode: InsertMode.insertOrReplace);
 
-  Stream<List<(CloseupData, UserData)>> watchFeedOf(String userId) {
-    final q = select(closeups).join([
-      innerJoin(users, users.id.equalsExp(closeups.posterId)),
-    ])..orderBy([OrderingTerm.desc(closeups.createdAt)]);
+  Stream<List<(PostData, UserData)>> watchFeedOf(String userId) {
+    final q = select(posts).join([
+      innerJoin(users, users.id.equalsExp(posts.posterId)),
+    ])..orderBy([OrderingTerm.desc(posts.createdAt)]);
     return q.watch().map(
       (rows) =>
-          rows.map((r) => (r.readTable(closeups), r.readTable(users))).toList(),
+          rows.map((r) => (r.readTable(posts), r.readTable(users))).toList(),
     );
   }
 }
 
-@DriftAccessor(tables: [Shares, Closeups, Users])
+@DriftAccessor(tables: [Shares, Posts, Users])
 class SharesDao extends DatabaseAccessor<AppDatabase> with _$SharesDaoMixin {
   SharesDao(super.db);
 
   Future<void> upsert(SharesCompanion s) =>
       into(shares).insert(s, mode: InsertMode.insertOrReplace);
 
-  Stream<List<(ShareData, CloseupData)>> watchSharesReceived(
+  Stream<List<(ShareData, PostData)>> watchSharesReceived(
     String currentUserId,
   ) {
     final q =
         select(
             shares,
-          ).join([innerJoin(closeups, closeups.id.equalsExp(shares.closeupId))])
+          ).join([innerJoin(posts, posts.id.equalsExp(shares.postId))])
           ..where(shares.receiverId.equals(currentUserId))
           ..orderBy([OrderingTerm.desc(shares.createdAt)]);
     return q.watch().map(
-      (rows) => rows
-          .map((r) => (r.readTable(shares), r.readTable(closeups)))
-          .toList(),
+      (rows) =>
+          rows.map((r) => (r.readTable(shares), r.readTable(posts))).toList(),
     );
   }
 }
@@ -301,8 +299,8 @@ class ConversationsDao extends DatabaseAccessor<AppDatabase>
           firstName: row.read<String>('partner_first_name'),
           lastName: row.read<String>('partner_last_name'),
           avatarUrl: row.readNullable<String>('partner_avatar_url'),
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0).toLocal(),
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(0).toLocal(),
+          createdAt: row.read<int>('created_at'),
+          updatedAt: row.read<int>('updated_at'),
         );
 
         MessageData? message;
@@ -313,17 +311,11 @@ class ConversationsDao extends DatabaseAccessor<AppDatabase>
             senderId: row.read<String>('message_sender_id'),
             receiverId: row.read<String>('message_receiver_id'),
             content: row.read<String>('message_content'),
-            replyId: row.readNullable<String>('message_reply_id'),
+            shareId: row.readNullable<String>('message_share_id'),
             emoji: row.readNullable<String>('message_emoji'),
-            status: MessageStatus.values[row.read<int>('message_status')],
-            createdAt: DateTime.fromMillisecondsSinceEpoch(
-              row.read<int>('message_created_at'),
-            ).toLocal(),
-            updatedAt: row.readNullable<int>('message_updated_at') != null
-                ? DateTime.fromMillisecondsSinceEpoch(
-                    row.read<int>('message_updated_at'),
-                  ).toLocal()
-                : null,
+            status: row.read<int>('message_status'),
+            createdAt: row.read<int>('message_created_at'),
+            updatedAt: row.read<int>('message_updated_at'),
           );
         }
 
@@ -387,8 +379,8 @@ class ConversationsDao extends DatabaseAccessor<AppDatabase>
           firstName: row.read<String>('partner_first_name'),
           lastName: row.read<String>('partner_last_name'),
           avatarUrl: row.readNullable<String>('partner_avatar_url'),
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0).toLocal(),
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(0).toLocal(),
+          createdAt: row.read<int>('created_at'),
+          updatedAt: row.read<int>('updated_at'),
         );
 
         MessageData? message;
@@ -399,17 +391,11 @@ class ConversationsDao extends DatabaseAccessor<AppDatabase>
             senderId: row.read<String>('message_sender_id'),
             receiverId: row.read<String>('message_receiver_id'),
             content: row.read<String>('message_content'),
-            replyId: row.readNullable<String>('message_reply_id'),
+            shareId: row.readNullable<String>('message_reply_id'),
             emoji: row.readNullable<String>('message_emoji'),
-            status: MessageStatus.values[row.read<int>('message_status')],
-            createdAt: DateTime.fromMillisecondsSinceEpoch(
-              row.read<int>('message_created_at'),
-            ).toLocal(),
-            updatedAt: row.readNullable<int>('message_updated_at') != null
-                ? DateTime.fromMillisecondsSinceEpoch(
-                    row.read<int>('message_updated_at'),
-                  ).toLocal()
-                : null,
+            status: row.read<int>('message_status'),
+            createdAt: row.read<int>('message_created_at'),
+            updatedAt: row.read<int>('message_updated_at'),
           );
         }
 
@@ -439,8 +425,8 @@ class MessagesDao extends DatabaseAccessor<AppDatabase>
             messageId: row.id,
             content: row.content,
             role: row.senderId == aUser ? MessageRole.me : MessageRole.partner,
-            timestamp: row.createdAt,
-            status: row.status,
+            timestamp: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
+            status: MessageStatus.values[row.status],
             messageReplyCloseup: null,
             emoji: row.emoji,
           ),
@@ -458,25 +444,25 @@ class MessagesDao extends DatabaseAccessor<AppDatabase>
               )
               ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
             .join([
-              leftOuterJoin(shares, shares.id.equalsExp(messages.replyId)),
-              leftOuterJoin(closeups, closeups.id.equalsExp(shares.closeupId)),
+              leftOuterJoin(shares, shares.id.equalsExp(messages.shareId)),
+              leftOuterJoin(posts, posts.id.equalsExp(shares.postId)),
             ]);
     return (q.map((row) {
       final msg = row.readTable(messages);
       final share = row.readTableOrNull(shares);
-      final closeup = row.readTableOrNull(closeups);
+      final post = row.readTableOrNull(posts);
       return Message(
         messageId: msg.id,
         content: msg.content,
         role: msg.senderId == aUser ? MessageRole.me : MessageRole.partner,
-        timestamp: msg.createdAt,
-        status: msg.status,
+        timestamp: DateTime.fromMillisecondsSinceEpoch(msg.createdAt),
+        status: MessageStatus.values[msg.status],
         emoji: msg.emoji,
-        messageReplyCloseup: share != null && closeup != null
+        messageReplyCloseup: share != null && post != null
             ? MessageReplyCloseup(
                 shareId: share.id,
-                imageUrl: closeup.imageUrl,
-                timestamp: closeup.createdAt,
+                imageUrl: post.imageUrl,
+                timestamp: DateTime.fromMillisecondsSinceEpoch(post.createdAt),
               )
             : null,
       );
@@ -493,7 +479,10 @@ class MessagesDao extends DatabaseAccessor<AppDatabase>
     required DateTime updatedAt,
   }) {
     return (update(messages)..where((t) => t.id.equals(messageId))).write(
-      MessagesCompanion(emoji: Value(emoji), updatedAt: Value(updatedAt)),
+      MessagesCompanion(
+        emoji: Value(emoji),
+        updatedAt: Value(updatedAt.millisecondsSinceEpoch),
+      ),
     );
   }
 

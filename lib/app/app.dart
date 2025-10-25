@@ -16,7 +16,7 @@ class MyApp extends StatelessWidget {
 
     return MultiProvider(
       providers: [
-        Provider<CloseupsDao>(create: (_) => CloseupsDao(dbs.db)),
+        Provider<PostsDao>(create: (_) => PostsDao(dbs.db)),
         Provider<FriendsDao>(create: (context) => FriendsDao(dbs.db)),
         Provider<ConversationsDao>(
           create: (context) => ConversationsDao(dbs.db),

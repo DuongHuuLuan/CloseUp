@@ -1,7 +1,5 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/core/database/app_database.dart';
-import 'package:locket_clone/features/chat/entities/message.dart';
-import 'package:locket_clone/features/friends/models/friend.dart';
 
 Future<void> seedDatabase(AppDatabase db) async {
   final count = await (db.select(db.users)..limit(1)).get();
@@ -21,7 +19,8 @@ Future<void> seedDatabase(AppDatabase db) async {
           firstName: 'Test',
           lastName: 'User',
           avatarUrl: const Value(null),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         UsersCompanion.insert(
           id: uTho,
@@ -29,7 +28,8 @@ Future<void> seedDatabase(AppDatabase db) async {
           firstName: 'Thọ',
           lastName: 'Nguyễn',
           avatarUrl: const Value(null),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         UsersCompanion.insert(
           id: uDuc,
@@ -37,7 +37,8 @@ Future<void> seedDatabase(AppDatabase db) async {
           firstName: 'Đức',
           lastName: 'Lê',
           avatarUrl: const Value(null),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         UsersCompanion.insert(
           id: uLuan,
@@ -45,7 +46,8 @@ Future<void> seedDatabase(AppDatabase db) async {
           firstName: 'Luân',
           lastName: 'Dương',
           avatarUrl: const Value(null),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
       ]);
     });
@@ -60,22 +62,25 @@ Future<void> seedDatabase(AppDatabase db) async {
           id: fTho,
           aUserId: uTest,
           bUserId: uTho,
-          status: FriendStatus.accepted,
-          createdAt: DateTime.now(),
+          status: 1,
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         FriendsCompanion.insert(
           id: fDuc,
           aUserId: uTest,
           bUserId: uDuc,
-          status: FriendStatus.accepted,
-          createdAt: DateTime.now(),
+          status: 1,
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         FriendsCompanion.insert(
           id: fLuan,
           aUserId: uTest,
           bUserId: uLuan,
-          status: FriendStatus.accepted,
-          createdAt: DateTime.now(),
+          status: 1,
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
       ]);
     });
@@ -86,38 +91,42 @@ Future<void> seedDatabase(AppDatabase db) async {
     const cLuan = 'c3';
 
     await db.batch((b) {
-      b.insertAll(db.closeups, [
-        CloseupsCompanion.insert(
+      b.insertAll(db.posts, [
+        PostsCompanion.insert(
           id: cTest,
           posterId: uTest,
           imageUrl:
               'https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg',
           caption: const Value('All day'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        CloseupsCompanion.insert(
+        PostsCompanion.insert(
           id: cTho,
           posterId: uTho,
           imageUrl:
               'https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg',
           caption: const Value('Morning'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        CloseupsCompanion.insert(
+        PostsCompanion.insert(
           id: cDuc,
           posterId: uDuc,
           imageUrl:
               'https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg',
           caption: const Value('Afternoon'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        CloseupsCompanion.insert(
+        PostsCompanion.insert(
           id: cLuan,
           posterId: uLuan,
           imageUrl:
               'https://softwareengineeringdaily.com/wp-content/uploads/2018/10/flutter.jpg',
           caption: const Value('Evening'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
       ]);
     });
@@ -131,31 +140,35 @@ Future<void> seedDatabase(AppDatabase db) async {
       b.insertAll(db.shares, [
         SharesCompanion.insert(
           id: sTest,
-          closeupId: cTest,
+          postId: cTest,
           receiverId: uDuc,
           emoji: const Value('😍'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         SharesCompanion.insert(
           id: sTho,
-          closeupId: cTho,
+          postId: cTho,
           receiverId: uTest,
           emoji: const Value('🔥'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         SharesCompanion.insert(
           id: sDuc,
-          closeupId: cDuc,
+          postId: cDuc,
           receiverId: uTest,
           emoji: const Value('😂'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         SharesCompanion.insert(
           id: sLuan,
-          closeupId: cLuan,
+          postId: cLuan,
           receiverId: uTest,
           emoji: const Value('👍'),
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
       ]);
     });
@@ -172,40 +185,56 @@ Future<void> seedDatabase(AppDatabase db) async {
           senderId: uTest,
           receiverId: uTho,
           content: 'Amazing!',
-          replyId: const Value(sTho),
+          shareId: const Value(sTho),
           emoji: const Value('😂'),
-          status: MessageStatus.read,
-          createdAt: DateTime.now().add(Duration(minutes: -15)),
+          status: 2,
+          createdAt: DateTime.now()
+              .add(Duration(minutes: -15))
+              .millisecondsSinceEpoch,
+          updatedAt: DateTime.now()
+              .add(Duration(minutes: -15))
+              .millisecondsSinceEpoch,
         ),
         MessagesCompanion.insert(
           id: m2,
           senderId: uTho,
           receiverId: uTest,
           content: 'Yeah!',
-          replyId: const Value(null),
+          shareId: const Value(null),
           emoji: const Value(null),
-          status: MessageStatus.unread,
-          createdAt: DateTime.now(),
+          status: 1,
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
         MessagesCompanion.insert(
           id: m3,
           senderId: uDuc,
           receiverId: uTest,
           content: 'This photo is awesome!',
-          replyId: const Value(sTest),
+          shareId: const Value(sTest),
           emoji: const Value('😍'),
-          status: MessageStatus.read,
-          createdAt: DateTime.now().add(Duration(minutes: -20)),
+          status: 2,
+          createdAt: DateTime.now()
+              .add(Duration(minutes: -20))
+              .millisecondsSinceEpoch,
+          updatedAt: DateTime.now()
+              .add(Duration(minutes: -20))
+              .millisecondsSinceEpoch,
         ),
         MessagesCompanion.insert(
           id: m4,
           senderId: uTest,
           receiverId: uDuc,
           content: 'Thanks bro',
-          replyId: const Value(null),
+          shareId: const Value(null),
           emoji: const Value(null),
-          status: MessageStatus.unread,
-          createdAt: DateTime.now().add(Duration(minutes: -5)),
+          status: 2,
+          createdAt: DateTime.now()
+              .add(Duration(minutes: -5))
+              .millisecondsSinceEpoch,
+          updatedAt: DateTime.now()
+              .add(Duration(minutes: -5))
+              .millisecondsSinceEpoch,
         ),
       ]);
     });

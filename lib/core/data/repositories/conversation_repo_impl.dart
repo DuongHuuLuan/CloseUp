@@ -40,11 +40,13 @@ class ConversationRepoImpl implements ConversationRepository {
                 ? Message(
                     messageId: messageData.id,
                     content: messageData.content,
-                    timestamp: messageData.createdAt,
+                    timestamp: DateTime.fromMillisecondsSinceEpoch(
+                      messageData.createdAt,
+                    ),
                     role: messageData.senderId == _currentUserId
                         ? MessageRole.me
                         : MessageRole.partner,
-                    status: messageData.status,
+                    status: MessageStatus.values[messageData.status],
                   )
                 : null;
 
@@ -79,11 +81,13 @@ class ConversationRepoImpl implements ConversationRepository {
             ? Message(
                 messageId: messageData.id,
                 content: messageData.content,
-                timestamp: messageData.createdAt,
+                timestamp: DateTime.fromMillisecondsSinceEpoch(
+                  messageData.createdAt,
+                ),
                 role: messageData.senderId == _currentUserId
                     ? MessageRole.me
                     : MessageRole.partner,
-                status: messageData.status,
+                status: MessageStatus.values[messageData.status],
               )
             : null;
 

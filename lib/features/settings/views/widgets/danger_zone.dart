@@ -26,7 +26,7 @@ class DangerZoneSection extends StatelessWidget {
             style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
           ),
           onTap: () {
-            // TODO: Mở dialog xác nhận, sau đó gọi vm.deleteAccount()
+            // Mở dialog xác nhận, sau đó gọi vm.deleteAccount()
           },
         ),
 

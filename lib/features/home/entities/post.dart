@@ -8,7 +8,7 @@ class Post {
   final String imageUrl;
   final String? caption;
   final DateTime createdAt;
-  final DateTime? updatedAt;
+  final DateTime updatedAt;
 
   Post({
     required this.id,
@@ -16,10 +16,11 @@ class Post {
     required this.imageUrl,
     this.caption,
     DateTime? createdAt,
-    this.updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+    DateTime? updatedAt,
+  }) : createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
 
-  factory Post.fromDb(CloseupData c, UserData u) {
+  factory Post.fromDb(PostData c, UserData u) {
     return Post(
       id: c.id,
       poster: User(
@@ -31,19 +32,19 @@ class Post {
       ),
       imageUrl: c.imageUrl,
       caption: c.caption,
-      createdAt: c.createdAt,
-      updatedAt: c.updatedAt,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(c.createdAt),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(c.updatedAt),
     );
   }
 
-  CloseupsCompanion toCompanion() {
-    return CloseupsCompanion.insert(
+  PostsCompanion toCompanion() {
+    return PostsCompanion.insert(
       id: id,
       posterId: poster.userId,
       imageUrl: imageUrl,
       caption: Value(caption),
-      createdAt: createdAt,
-      updatedAt: Value(updatedAt),
+      createdAt: createdAt.millisecondsSinceEpoch,
+      updatedAt: updatedAt.millisecondsSinceEpoch,
     );
   }
 }
