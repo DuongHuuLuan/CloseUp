@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/colors.dart';
+import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
+import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
+import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
+import 'package:provider/provider.dart';
 
 class GoldSubscriptionButton extends StatelessWidget {
   const GoldSubscriptionButton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final color = AppThemes.colors(context);
     return ElevatedButton(
       onPressed: () {},
       style: ElevatedButton.styleFrom(
@@ -22,17 +28,11 @@ class GoldSubscriptionButton extends StatelessWidget {
         children: [
           Icon(Icons.favorite, color: AppColors.gold, size: 34),
           const SizedBox(width: 10),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Get Locket Gold',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                'Unlock the best of Locket',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
+              Text('Get Locket Gold', style: AppFonts.style.headlineSmall),
+              Text('Unlock the best of Locket', style: AppFonts.style.body),
             ],
           ),
         ],
@@ -46,34 +46,49 @@ class InviteFriendsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: Colors.grey,
-              child: Text('Name', style: TextStyle(fontSize: 12)),
-            ),
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mời bạn bè tham gia Locket!',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'link locket',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ],
-        ),
-        IconButton(onPressed: () {}, icon: Icon(Icons.share)),
-      ],
+    final color = AppThemes.colors(context);
+    final vm = context.watch<SettingsViewModel>();
+    final profile = vm.profile;
+
+    final fullName =
+        '${profile?.user.firstName ?? ''} ${profile?.user.lastName ?? ''}';
+    final initial = profile?.user.firstName.isNotEmpty == null
+        ? profile!.user.firstName[0].toUpperCase
+        : 'N';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              CustomAvatar(
+                context: context,
+                name: fullName,
+                diameter: 40,
+                statusThick: 2,
+                activated: true,
+              ),
+
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Mời bạn bè tham gia Locket!',
+                    style: AppFonts.style.bodyLarge.normal(context).bold(),
+                  ),
+                  Text(
+                    'link locket',
+                    style: AppFonts.style.body.primary(context).bold(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          IconButton(onPressed: () {}, icon: Icon(Icons.share)),
+        ],
+      ),
     );
   }
 }
@@ -83,29 +98,27 @@ class SupportSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = AppThemes.colors(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 10),
-        const Text(
-          'Hỗ trợ',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
+        Text('Hỗ trợ', style: AppFonts.style.titleLarge.normal(context).bold()),
 
         ListTile(
-          leading: const Icon(Icons.add_comment),
-          title: const Text(
+          leading: Icon(Icons.add_comment, color: color.onSurfaceVariant),
+          title: Text(
             'Gửi đề xuất',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
 
         ListTile(
-          leading: const Icon(Icons.report_problem),
-          title: const Text(
+          leading: Icon(Icons.report_problem, color: color.onSurfaceVariant),
+          title: Text(
             'Báo cáo sự cố',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
@@ -119,60 +132,61 @@ class AboutSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = AppThemes.colors(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 10),
         ListTile(
-          leading: const Icon(Icons.share),
-          title: const Text(
+          leading: Icon(Icons.share, color: color.onSurfaceVariant),
+          title: Text(
             'Chia sẻ Locket',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
 
         ListTile(
-          leading: const Icon(Icons.star_rate),
-          title: const Text(
+          leading: Icon(Icons.star_rate, color: color.onSurfaceVariant),
+          title: Text(
             'Đánh giá Locket',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
         ListTile(
-          leading: const Icon(Icons.description),
-          title: const Text(
+          leading: Icon(Icons.description, color: color.onSurfaceVariant),
+          title: Text(
             'Điều khoản dịch vụ',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
 
         ListTile(
-          leading: const Icon(Icons.privacy_tip),
-          title: const Text(
+          leading: Icon(Icons.privacy_tip, color: color.onSurfaceVariant),
+          title: Text(
             'Chính sách quyền riêng tư',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
 
         const SizedBox(height: 10),
         ListTile(
-          leading: const Icon(Icons.block),
-          title: const Text(
+          leading: Icon(Icons.block, color: color.onSurfaceVariant),
+          title: Text(
             'Tài khoản bị chặn',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),
 
         ListTile(
-          leading: const Icon(Icons.remove_red_eye),
-          title: const Text(
+          leading: Icon(Icons.remove_red_eye, color: color.onSurfaceVariant),
+          title: Text(
             'Hiển thị tài khoản',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {},
         ),

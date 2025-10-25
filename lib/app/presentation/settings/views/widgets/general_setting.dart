@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
+import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
 
 class GeneralSetting extends StatelessWidget {
   const GeneralSetting({super.key});
@@ -63,6 +65,7 @@ class GeneralSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = AppThemes.colors(context);
     final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
@@ -72,27 +75,27 @@ class GeneralSetting extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Tổng quát',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          style: AppFonts.style.titleLarge.normal(context).bold(),
         ),
 
         ListTile(
-          leading: const Icon(Icons.person),
-          title: const Text(
+          leading: Icon(Icons.person, color: color.onSurfaceVariant),
+          title: Text(
             'Sửa tên',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
-          subtitle: Text(fullname),
+          subtitle: Text(fullname, style: AppFonts.style.body.variant(context)),
           onTap: () => _showEditNameDialog(context, vm),
         ),
         ListTile(
-          leading: const Icon(Icons.email),
-          title: const Text(
+          leading: Icon(Icons.email, color: color.onSurfaceVariant),
+          title: Text(
             'Thay đổi địa chỉ email',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
-          subtitle: Text(email),
+          subtitle: Text(email, style: AppFonts.style.body.variant(context)),
           onTap: () {},
         ),
       ],

@@ -71,6 +71,7 @@ extension TextStyleExt on TextStyle {
       apply(color: AppFonts.color.inverse(context));
   TextStyle variant(BuildContext context) =>
       apply(color: AppFonts.color.variant(context));
+  TextStyle bold() => copyWith(fontWeight: AppFonts.weight.bold);
 }
 
 //Cách áp dụng

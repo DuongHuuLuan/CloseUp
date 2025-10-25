@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
+import 'package:locket_clone/app/core/styles/fonts.dart';
 
 class UtilitySetting extends StatelessWidget {
   const UtilitySetting({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final color = AppThemes.colors(context);
     final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
@@ -15,35 +18,35 @@ class UtilitySetting extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Thêm lập tiện ích',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          Text(
+            'Thiết lập tiện ích',
+            style: AppFonts.style.titleLarge.normal(context).bold(),
           ),
           const SizedBox(height: 10),
           ListTile(
-            leading: const Icon(Icons.add),
-            title: const Text(
+            leading: Icon(Icons.add, color: color.onSurfaceVariant),
+            title: Text(
               'Thêm tiện ích',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: AppFonts.style.bodyLarge.normal(context).bold(),
             ),
             onTap: () {},
           ),
 
           ListTile(
-            leading: const Icon(Icons.add),
-            title: const Text(
+            leading: Icon(Icons.add, color: color.onSurfaceVariant),
+            title: Text(
               'Cách thêm tiện ích',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: AppFonts.style.bodyLarge.normal(context).bold(),
             ),
             onTap: () {},
           ),
 
           SwitchListTile(
             value: profile?.enableChain ?? false,
-            secondary: const Icon(Icons.local_fire_department),
-            title: const Text(
+            secondary: Icon(Icons.local_fire_department),
+            title: Text(
               'Chuổi trên tiện ích',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: AppFonts.style.bodyLarge.normal(context).bold(),
             ),
             onChanged:
                 (value) {}, // cần cso hàm cập nhật được thiết lập từ viewModel
