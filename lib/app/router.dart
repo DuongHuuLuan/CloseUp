@@ -4,26 +4,26 @@ import 'package:locket_clone/app/data/repositories/post_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/conversation_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/friend_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/message_repo_impl.dart';
-import 'package:locket_clone/app/core/database/daos.dart';
+import 'package:locket_clone/app/data/repositories/profile_repo_impl.dart';
+import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/ui/auth/views/login_page.dart';
+import 'package:locket_clone/app/ui/auth/views/opening_page.dart';
+import 'package:locket_clone/app/ui/auth/views/register_page.dart';
 import 'package:locket_clone/app/ui/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/app/ui/chat/viewmodels/message_vm.dart';
+import 'package:locket_clone/app/ui/chat/views/chat_page.dart';
 import 'package:locket_clone/app/ui/chat/views/chat_room_page.dart';
+import 'package:locket_clone/app/ui/friends/views/friend_page.dart';
 import 'package:locket_clone/app/ui/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/ui/home/views/edit_photo_page.dart';
 import 'package:locket_clone/app/ui/home/views/history_page.dart';
 import 'package:locket_clone/app/ui/home/views/home_page.dart';
-import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/ui/others/views/about_us_page.dart';
+import 'package:locket_clone/app/ui/others/views/explore_page.dart';
+import 'package:locket_clone/app/ui/others/views/faq_page.dart';
 import 'package:locket_clone/app/ui/settings/viewmodels/settings_vm.dart';
+import 'package:locket_clone/app/ui/settings/views/settings_page.dart';
 import 'package:provider/provider.dart';
-import 'ui/auth/views/login_page.dart';
-import 'ui/auth/views/register_page.dart';
-import 'ui/chat/views/chat_page.dart';
-import 'ui/friends/views/friend_page.dart';
-import 'ui/settings/views/settings_page.dart';
-import 'ui/auth/views/opening_page.dart';
-import 'ui/others/views/about_us_page.dart';
-import 'ui/others/views/faq_page.dart';
-import 'ui/others/views/explore_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -32,14 +32,15 @@ final GoRouter appRouter = GoRouter(
       path: '/',
       name: 'home',
       pageBuilder: (context, state) {
-        final currentUserId = context.read<String>();
-        final closeupsDao = context.read<PostsDao>();
-
-        final repo = PostRepoImpl(closeupsDao);
-
+        final currentUserId = Provider.of<String>(context, listen: false);
+        final localDataSource = Provider.of<LocalDataSource>(
+          context,
+          listen: false,
+        );
+        final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
         return MaterialPage(
           child: ChangeNotifierProvider(
-            create: (_) => CloseUpViewModel(repo, userId: currentUserId),
+            create: (_) => HomeViewModel(postRepo),
             child: HomePage(),
           ),
         );
@@ -64,43 +65,47 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/chat',
       name: 'chat',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final currentUserId = Provider.of<String>(context, listen: false);
-        final conversationsDao = Provider.of<ConversationsDao>(
+        final localDataSource = Provider.of<LocalDataSource>(
           context,
           listen: false,
         );
         final conversationRepo = ConversationRepoImpl(
-          dao: conversationsDao,
-          currentUserId: currentUserId,
+          localDataSource.db,
+          currentUserId,
         );
-        return ChangeNotifierProvider(
-          create: (_) => ConversationViewModel(conversationRepo)..load(),
-          child: const ChatPage(),
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) => ConversationViewModel(conversationRepo)..load(),
+            child: const ChatPage(),
+          ),
         );
       },
     ),
     GoRoute(
       path: '/chat/:partnerId',
       name: 'chatRoom',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
+        final localDataSource = Provider.of<LocalDataSource>(
+          context,
+          listen: false,
+        );
         final currentUserId = Provider.of<String>(context, listen: false);
-        final messagesDao = Provider.of<MessagesDao>(context, listen: false);
-        final messageRepo = MessageRepoImpl(
-          messagesDao: messagesDao,
-          currentUserId: currentUserId,
-        );
-        final friendsDao = Provider.of<FriendsDao>(context, listen: false);
-        final friendRepo = FriendRepoImpl(
-          dao: friendsDao,
-          currentUserId: currentUserId,
-        );
+        final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
+        final messageRepo = MessageRepoImpl(localDataSource.db, currentUserId);
         final partnerId = state.pathParameters['partnerId'];
-        if (partnerId == null) return HomePage();
-        return ChangeNotifierProvider(
-          create: (_) =>
-              MessageViewModel(friendRepo, messageRepo, partnerId)..load(),
-          child: const ChatRoomPage(),
+
+        if (partnerId == null) {
+          return const MaterialPage(child: SizedBox.shrink());
+        }
+
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) =>
+                MessageViewModel(friendRepo, messageRepo, partnerId)..load(),
+            child: const ChatRoomPage(),
+          ),
         );
       },
     ),
@@ -108,7 +113,12 @@ final GoRouter appRouter = GoRouter(
       path: '/setting',
       name: 'setting',
       pageBuilder: (context, state) {
-        final profileRepo = context.read<ProfileRepository>();
+        final localDataSource = Provider.of<LocalDataSource>(
+          context,
+          listen: false,
+        );
+        final currentUserId = Provider.of<String>(context, listen: false);
+        final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
 
         return MaterialPage(
           child: ChangeNotifierProvider(

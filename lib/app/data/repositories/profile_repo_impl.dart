@@ -1,80 +1,60 @@
-import 'package:drift/drift.dart';
-import 'package:locket_clone/app/core/database/app_database.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
-import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/services/user_service.dart';
+import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
-import 'package:locket_clone/app/core/database/daos.dart';
 
 class ProfileRepoImpl implements ProfileRepository {
-  final String currentUserId;
-  final UsersDao dao;
-  ProfileRepoImpl({required this.currentUserId, required this.dao});
+  final DriftUserService _localService;
+  final String _currentUserId;
 
-  Stream<UserData?> _watchCurrentUserLocal() {
-    return dao
-        .watchAll()
-        .map((user) {
-          try {
-            return user.firstWhere((user) => user.id == currentUserId);
-          } on StateError {
-            return null;
-          }
-        })
-        .where((user) => user != null);
+  ProfileRepoImpl(DriftBase drift, this._currentUserId)
+    : _localService = DriftUserService(drift);
+
+  @override
+  Stream<ProfileItem?> watchUserProfile() {
+    return _localService
+        .watchById(_currentUserId)
+        .map(
+          (user) => user == null
+              ? null
+              : (
+                  user: user.toDomain(),
+                  email: null,
+                  isLocketGold: false,
+                  enableChain: false,
+                ),
+        );
   }
 
   @override
-  Stream<Profile> watchUserProfile() {
-    final localUserStream = _watchCurrentUserLocal();
-    return localUserStream.map((userData) {
-      if (userData == null) {
-        throw StateError('Không tìm thấy dữ liệu người dùng cục bộ.');
-      }
-
-      final userEntity = User(
-        userId: userData.id,
-        username: userData.username,
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        avatarUrl: userData.avatarUrl,
-      );
-
-      return Profile(
-        user: userEntity,
-        email: 'u0@gmail.com',
-        isLocketGold: true,
-        enableChain: false,
-      );
-    });
-  }
-
-  @override
-  Future<void> updateUserName({
+  Future<int> updateUserName({
     required String newFirstName,
     required String newLastName,
   }) async {
-    final updatedCompanion = UsersCompanion(
-      id: Value(currentUserId),
-      firstName: Value(newFirstName),
-      lastName: Value(newLastName),
-      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+    return _localService.updateName(
+      id: _currentUserId,
+      newFirstName: newFirstName,
+      newLastName: newLastName,
     );
-    await dao.upsertUser(updatedCompanion);
   }
 
   @override
-  Future<void> updateEmail({required String newEmail}) async {}
+  Future<void> updateEmail({required String newEmail}) async {
+    // cần có shared preference và pocketbase
+  }
 
   @override
-  Future<void> updateChainSetting({required bool enable}) async {}
+  Future<void> updateChainSetting({required bool enable}) async {
+    // cần có shared preference và pocketbase
+  }
 
   @override
   Future<void> logout() async {
-    await dao.deleteById(currentUserId);
+    // cần có shared preference và pocketbase
   }
 
   @override
   Future<void> deleteAccount() async {
-    await dao.deleteById(currentUserId);
+    // cần có shared preference và pocketbase
   }
 }

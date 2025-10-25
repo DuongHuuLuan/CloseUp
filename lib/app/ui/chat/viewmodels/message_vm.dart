@@ -1,31 +1,39 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
-import 'package:locket_clone/app/domain/models/friend.dart';
 import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
 
 class MessageViewModel extends ChangeNotifier {
+  final FriendRepository friendRepo;
+  final MessageRepository messageRepo;
+
+  final String partnerId;
+
+  StreamSubscription<FriendItem?>? _friendSubscription;
+  StreamSubscription<List<MessageItem>>? _messageSubscription;
+
+  FriendItem? _friend;
+  FriendItem? get friend => _friend;
+
+  List<MessageItem> _messages = [];
+  List<MessageItem> get messages => _messages;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
   MessageViewModel(this.friendRepo, this.messageRepo, this.partnerId) {
-    friendRepo.watchFriendByUser(partnerId).listen((event) {
+    _friendSubscription = friendRepo.watchFriendByUser(partnerId).listen((
+      event,
+    ) {
       _friend = event;
       notifyListeners();
     });
-    messageRepo.watchMessages(partnerId).listen((event) {
+    _messageSubscription = messageRepo.watchMessages(partnerId).listen((event) {
       _messages = event;
       notifyListeners();
     });
   }
-
-  final FriendRepository friendRepo;
-  final MessageRepository messageRepo;
-  final String partnerId;
-
-  Friend? _friend;
-  Friend? get friend => _friend;
-  List<Message> _messages = [];
-  List<Message> get messages => _messages;
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
 
   Future<void> load() async {
     _isLoading = true;
@@ -42,5 +50,12 @@ class MessageViewModel extends ChangeNotifier {
     if (text.trim().isEmpty) return;
     await messageRepo.sendMessage(partnerId, text.trim());
     await load();
+  }
+
+  @override
+  void dispose() {
+    _friendSubscription?.cancel();
+    _messageSubscription?.cancel();
+    super.dispose();
   }
 }

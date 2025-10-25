@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:locket_clone/app/ui/shared/custom_search.dart';
 
-class SendMessageBar extends StatelessWidget {
+class ReplyInput extends StatelessWidget {
   final FocusNode focusNode;
-  const SendMessageBar({super.key, required this.focusNode});
+  const ReplyInput({super.key, required this.focusNode});
 
   @override
   Widget build(BuildContext context) {

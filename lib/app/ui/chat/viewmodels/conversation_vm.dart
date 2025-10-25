@@ -1,21 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/conversation.dart';
 import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
 
 class ConversationViewModel extends ChangeNotifier {
+  final ConversationRepository repo;
+
+  StreamSubscription<List<ConversationItem>>? _conversationSubscription;
+
+  List<ConversationItem> _chats = [];
+  List<ConversationItem> get chats => _chats;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
   ConversationViewModel(this.repo) {
-    repo.watchConversations().listen((event) {
+    _conversationSubscription = repo.watchConversations().listen((event) {
       _chats = event;
       notifyListeners();
     });
   }
-
-  final ConversationRepository repo;
-  bool _isLoading = false;
-  List<Conversation> _chats = [];
-
-  List<Conversation> get chats => _chats;
-  bool get isLoading => _isLoading;
 
   Future<void> load() async {
     _isLoading = true;
@@ -25,5 +29,11 @@ class ConversationViewModel extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _conversationSubscription?.cancel();
+    super.dispose();
   }
 }

@@ -1,46 +1,55 @@
-import 'package:drift/drift.dart';
-import 'package:locket_clone/app/core/database/app_database.dart';
-import 'package:locket_clone/app/core/database/daos.dart';
+import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/data/sources/local/converters.dart';
+import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/services/message_service.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:uuid/uuid.dart';
 
 class MessageRepoImpl implements MessageRepository {
-  final MessagesDao messagesDao;
-  final String currentUserId;
+  final DriftMessageService _localService;
+  final String _currentUserId;
   final Uuid uuid = const Uuid();
 
-  MessageRepoImpl({required this.messagesDao, required this.currentUserId});
+  MessageRepoImpl(DriftBase drift, this._currentUserId)
+    : _localService = DriftMessageService(drift);
 
   @override
-  Stream<List<Message>> watchMessages(String partnerId) {
-    return messagesDao.watchMessages(currentUserId, partnerId);
+  Stream<List<MessageItem>> watchMessages(String partnerId) {
+    return _localService.watchMessages(_currentUserId, partnerId).map((
+      dataList,
+    ) {
+      return dataList.map((data) {
+        return (message: data.message.toDomain(), post: data.post?.toDomain());
+      }).toList();
+    });
   }
 
   @override
-  Future<List<Message>> getMessages(String partnerId) {
-    return messagesDao.getMessages(currentUserId, partnerId);
+  Future<List<MessageItem>> getMessages(String partnerId) {
+    return watchMessages(partnerId).first;
   }
 
   @override
   Future<bool> sendMessage(String partnerId, String content) async {
-    try {
-      final now = DateTime.now();
-      final id = uuid.v4();
+    final id = uuid.v4();
+    final status = MessageStatus.pending;
+    final now = DateTime.now();
 
-      await messagesDao.insertMessage(
-        MessagesCompanion(
-          id: Value(id),
-          senderId: Value(currentUserId),
-          receiverId: Value(partnerId),
-          content: Value(content),
-          shareId: const Value(null),
-          emoji: const Value(null),
-          status: Value(MessageStatus.unread.index),
-          createdAt: Value(now.millisecondsSinceEpoch),
-          updatedAt: Value(now.millisecondsSinceEpoch),
-        ),
-      );
+    final message = Message(
+      id: id,
+      senderId: _currentUserId,
+      receiverId: partnerId,
+      content: content,
+      status: status,
+      createdAt: now,
+      updatedAt: now,
+      emoji: null,
+      shareId: null,
+    );
+
+    try {
+      await _localService.insertMessage(message.toData());
       return true;
     } catch (_) {
       return false;
@@ -50,10 +59,11 @@ class MessageRepoImpl implements MessageRepository {
   @override
   Future<bool> sendEmoji(String messageId, String emoji) async {
     try {
-      final changed = await messagesDao.setEmoji(
-        messageId: messageId,
-        emoji: emoji,
-        updatedAt: DateTime.now(),
+      final changed = await _localService.setEmoji(
+        _currentUserId,
+        messageId,
+        emoji,
+        dateTime.toSql(DateTime.now()),
       );
       return changed > 0;
     } catch (_) {
@@ -61,12 +71,10 @@ class MessageRepoImpl implements MessageRepository {
     }
   }
 
-  /// "Revoke" theo schema hiện tại sẽ là **xóa** tin nhắn.
-  /// (Nếu bạn muốn "thu hồi mềm", ta cần thêm status=revoked hoặc cột is_deleted.)
   @override
   Future<bool> revokeMessage(String messageId) async {
     try {
-      final deleted = await messagesDao.deleteById(messageId);
+      final deleted = await _localService.deleteById(_currentUserId, messageId);
       return deleted > 0;
     } catch (_) {
       return false;
@@ -74,8 +82,5 @@ class MessageRepoImpl implements MessageRepository {
   }
 
   @override
-  void dispose() {
-    // Không giữ stream riêng ở repo, nên không cần hủy gì.
-    // AppDatabase nên được đóng ở tầng cao hơn khi app tắt.
-  }
+  void dispose() {}
 }

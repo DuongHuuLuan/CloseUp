@@ -3,18 +3,14 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:locket_clone/app/core/database/seed_database.dart';
 import 'tables.dart';
-import 'daos.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 
-part 'app_database.g.dart';
+part 'driftbase.g.dart';
 
-@DriftDatabase(
-  tables: [Users, Friends, Posts, Shares, Messages],
-  daos: [UsersDao, FriendsDao, PostsDao, SharesDao, MessagesDao],
-)
-class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+@DriftDatabase(tables: [Users, Friends, Posts, Shares, Messages])
+class DriftBase extends _$DriftBase {
+  DriftBase() : super(_openConnection());
 
   @override
   int get schemaVersion => 1;

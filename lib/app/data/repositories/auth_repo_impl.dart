@@ -19,11 +19,13 @@ class AuthRepositoryImpl implements AuthRepository {
     final record = authData.record;
 
     final user = User(
-      userId: record.id,
+      id: record.id,
       username: record.getStringValue('username'),
       firstName: record.getStringValue('firstName'),
       lastName: record.getStringValue('lastName'),
       avatarUrl: record.getStringValue('avatar'),
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
     );
 
     return Session(user: user, deviceId: deviceId);
@@ -34,11 +36,13 @@ class AuthRepositoryImpl implements AuthRepository {
     final m = pb.authStore.record;
     if (m == null) throw StateError('Not authenticated');
     return User(
-      userId: m.id,
+      id: m.id,
       username: m.getStringValue('username'),
       firstName: m.getStringValue('firstName'),
       lastName: m.getStringValue('lastName'),
       avatarUrl: m.getStringValue('avatar'),
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
     );
   }
 

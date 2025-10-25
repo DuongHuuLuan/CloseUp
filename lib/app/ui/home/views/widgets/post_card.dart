@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/ui/shared/custom_button.dart';
 import 'package:locket_clone/app/ui/shared/custom_photo_card.dart';
-import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/ui/home/views/widgets/bottom_bar.dart';
-import 'package:locket_clone/app/ui/home/views/widgets/send_message_bar.dart';
+import 'package:locket_clone/app/ui/home/views/widgets/reply_input.dart';
 
-class CloseUpCard extends StatefulWidget {
+class PostCard extends StatefulWidget {
   final PageController parentController;
-  final Post post;
+  final PostReceivedItem postItem;
 
-  const CloseUpCard({
+  const PostCard({
     super.key,
     required this.parentController,
-    required this.post,
+    required this.postItem,
   });
 
   @override
-  State<CloseUpCard> createState() => _PostCardState();
+  State<PostCard> createState() => _PostCardState();
 }
 
-class _PostCardState extends State<CloseUpCard> {
+class _PostCardState extends State<PostCard> {
   late final FocusNode _searchFocusNode;
 
   @override
@@ -41,6 +41,8 @@ class _PostCardState extends State<CloseUpCard> {
 
   @override
   Widget build(BuildContext context) {
+    final post = widget.postItem.post;
+    final user = widget.postItem.user;
     return Stack(
       children: [
         NotificationListener<ScrollNotification>(
@@ -62,12 +64,12 @@ class _PostCardState extends State<CloseUpCard> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CustomPhotoCard(
-                    imagePath: widget.post.imageUrl,
+                    imagePath: post.imageUrl,
                     height: 300,
                     width: 300,
                     borderRadius: 30,
                     overlay: CustomButton(
-                      label: widget.post.caption,
+                      label: post.caption,
                       icon: Icons.favorite,
                       btnWidth: 200,
                       btnHeight: 30,
@@ -80,14 +82,14 @@ class _PostCardState extends State<CloseUpCard> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       CustomButton(
-                        imagePath: widget.post.imageUrl,
+                        imagePath: post.imageUrl,
                         btnHeight: 30,
                         btnWidth: 30,
                         radius: 30,
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        widget.post.poster.firstName,
+                        user.firstName,
                         style: TextStyle(
                           color: AppFonts.color.variant(context),
                         ),
@@ -100,7 +102,7 @@ class _PostCardState extends State<CloseUpCard> {
           ),
         ),
         // Thanh nhập tin nhắn
-        SendMessageBar(focusNode: _searchFocusNode),
+        ReplyInput(focusNode: _searchFocusNode),
         // Thanh công cụ bên dưới
         const BottomBar(),
       ],

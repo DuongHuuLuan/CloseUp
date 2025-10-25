@@ -325,12 +325,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/ui/settings/viewmodels/settings_vm.dart';
-import 'package:locket_clone/app/ui/settings/views/widgets/utility_setting.dart';
-import 'package:provider/provider.dart';
 import 'package:locket_clone/app/ui/settings/views/widgets/danger_zone.dart';
 import 'package:locket_clone/app/ui/settings/views/widgets/general_setting.dart';
 import 'package:locket_clone/app/ui/settings/views/widgets/profile_header.dart';
 import 'package:locket_clone/app/ui/settings/views/widgets/static.dart';
+import 'package:locket_clone/app/ui/settings/views/widgets/utility_setting.dart';
+import 'package:provider/provider.dart';
 
 class SettingPage extends StatelessWidget {
   const SettingPage({super.key});

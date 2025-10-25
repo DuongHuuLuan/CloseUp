@@ -2,6 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/models/friend.dart';
 
+const EpochDateTimeConverter dateTime = EpochDateTimeConverter();
+const FriendStatusConverter friendStatus = FriendStatusConverter();
+const MessageStatusConverter messageStatus = MessageStatusConverter();
+
 class EpochDateTimeConverter extends TypeConverter<DateTime, int> {
   const EpochDateTimeConverter();
   @override

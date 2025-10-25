@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/ui/shared/camera_card.dart';
 import 'package:locket_clone/app/ui/home/viewmodels/home_vm.dart';
-import 'package:locket_clone/app/ui/home/views/widgets/closeup_card.dart';
+import 'package:locket_clone/app/ui/home/views/widgets/post_card.dart';
 import 'package:provider/provider.dart';
 import '../../shared/custom_button.dart';
 
@@ -12,7 +12,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<CloseUpViewModel>();
+    final vm = context.watch<HomeViewModel>();
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -55,13 +55,13 @@ class HomePage extends StatelessWidget {
           : PageView.builder(
               controller: _pageController,
               scrollDirection: Axis.vertical,
-              itemCount: vm.posts.length + 1,
+              itemCount: vm.receivedPosts.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) return const Home();
-                final post = vm.posts[index - 1];
-                return CloseUpCard(
+                final post = vm.receivedPosts[index - 1];
+                return PostCard(
                   parentController: _pageController,
-                  post: post,
+                  postItem: post,
                 );
               },
             ),

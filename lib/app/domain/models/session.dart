@@ -4,8 +4,5 @@ class Session {
   final User user;
   final String deviceId;
 
-  const Session({
-    required this.user,
-    required this.deviceId,
-  });
+  const Session({required this.user, required this.deviceId});
 }

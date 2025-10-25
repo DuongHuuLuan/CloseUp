@@ -1,10 +1,6 @@
-import 'package:drift/drift.dart' show Value;
-import 'package:locket_clone/app/core/database/app_database.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
-
 class Post {
   final String id;
-  final User poster;
+  final String posterId;
   final String imageUrl;
   final String? caption;
   final DateTime createdAt;
@@ -12,39 +8,10 @@ class Post {
 
   Post({
     required this.id,
-    required this.poster,
+    required this.posterId,
     required this.imageUrl,
-    this.caption,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
-       updatedAt = updatedAt ?? DateTime.now();
-
-  factory Post.fromDb(PostData c, UserData u) {
-    return Post(
-      id: c.id,
-      poster: User(
-        userId: u.id,
-        username: u.username,
-        firstName: u.firstName,
-        lastName: u.lastName,
-        avatarUrl: u.avatarUrl,
-      ),
-      imageUrl: c.imageUrl,
-      caption: c.caption,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(c.createdAt),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(c.updatedAt),
-    );
-  }
-
-  PostsCompanion toCompanion() {
-    return PostsCompanion.insert(
-      id: id,
-      posterId: poster.userId,
-      imageUrl: imageUrl,
-      caption: Value(caption),
-      createdAt: createdAt.millisecondsSinceEpoch,
-      updatedAt: updatedAt.millisecondsSinceEpoch,
-    );
-  }
+    required this.caption,
+    required this.createdAt,
+    required this.updatedAt,
+  });
 }

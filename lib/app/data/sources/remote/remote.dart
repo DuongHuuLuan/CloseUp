@@ -3,15 +3,15 @@ import 'package:http/http.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-class PocketBaseService {
-  PocketBaseService._();
-  static final PocketBaseService I = PocketBaseService._();
+class RemoteDataSource {
+  RemoteDataSource._();
+  static final RemoteDataSource I = RemoteDataSource._();
 
-  late final PocketBase _pb;
+  late final PocketBase _db;
   late final FlutterSecureStorage _secure;
   final _authCtrl = StreamController<bool>.broadcast();
 
-  PocketBase get pb => _pb;
+  PocketBase get pb => _db;
   Stream<bool> get authChanges => _authCtrl.stream;
 
   // Khởi tạo service 1 lần ở app
@@ -26,10 +26,10 @@ class PocketBaseService {
       initial: await _secure.read(key: 'pb_auth'),
     );
 
-    _pb = PocketBase(baseUrl, authStore: store);
+    _db = PocketBase(baseUrl, authStore: store);
 
     // chuyển tiếp sự kiện thay đổi auth ra stream công khai
-    _pb.authStore.onChange.listen((_) {
+    _db.authStore.onChange.listen((_) {
       _authCtrl.add(isAuthenticated);
     });
 
@@ -40,39 +40,39 @@ class PocketBaseService {
   // ---------- Auth helpers ----------
 
   bool get isAuthenticated =>
-      _pb.authStore.isValid && _pb.authStore.record != null;
+      _db.authStore.isValid && _db.authStore.record != null;
 
-  String? get userId => _pb.authStore.record?.id;
+  String? get userId => _db.authStore.record?.id;
 
   // Đăng nhập: lưu session vào secure storage thông qua AsyncAuthStore
   Future<RecordAuth> login({
     required String email,
     required String password,
   }) async {
-    final res = await _pb.collection('users').authWithPassword(email, password);
+    final res = await _db.collection('users').authWithPassword(email, password);
     _authCtrl.add(isAuthenticated);
     return res;
   }
 
   // Đăng xuất: xoá token + record + persisted session
   Future<void> logout() async {
-    _pb.authStore.clear();
+    _db.authStore.clear();
     await _secure.delete(key: 'pb_auth');
     _authCtrl.add(false);
   }
 
   // Thử refresh session nếu còn hợp lệ
   Future<void> refreshIfPossible() async {
-    if (_pb.authStore.isValid) {
+    if (_db.authStore.isValid) {
       try {
-        await _pb.collection('users').authRefresh();
+        await _db.collection('users').authRefresh();
         _authCtrl.add(true);
       } catch (_) {}
     }
   }
 
   // Lấy thông tin user hiện tại
-  RecordModel? get currentUserRecord => _pb.authStore.record;
+  RecordModel? get currentUserRecord => _db.authStore.record;
 
   // Bắt buộc có auth, ném lỗi nếu chưa đăng nhập
   String requireUserId() {
@@ -91,12 +91,12 @@ class PocketBaseService {
     String? filter,
     required void Function(RecordSubscriptionEvent e) onEvent,
   }) async {
-    return _pb.collection(collection).subscribe(filter ?? '*', onEvent);
+    return _db.collection(collection).subscribe(filter ?? '*', onEvent);
   }
 
   // Huỷ đăng ký realtime khỏi 1 collection
   Future<void> unsubscribe({required String collection}) async {
-    await _pb.collection(collection).unsubscribe();
+    await _db.collection(collection).unsubscribe();
   }
 
   // ---------- CRUD helpers ----------

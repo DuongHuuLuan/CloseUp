@@ -1,7 +1,14 @@
-import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/user.dart';
+
+typedef ProfileItem = ({
+  User user,
+  String? email,
+  bool isLocketGold,
+  bool enableChain,
+});
 
 abstract class ProfileRepository {
-  Stream<Profile> watchUserProfile();
+  Stream<ProfileItem?> watchUserProfile();
   Future<void> updateUserName({
     required String newFirstName,
     required String newLastName,

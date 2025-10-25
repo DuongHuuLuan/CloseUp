@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/router.dart';
-import 'package:locket_clone/app/data/repositories/profile_repo_impl.dart';
-import 'package:locket_clone/app/data/services/database_service.dart';
-import 'package:locket_clone/app/core/database/daos.dart';
+import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/router.dart';
 import 'package:provider/provider.dart';
 
 class MyApp extends StatelessWidget {
@@ -12,25 +9,10 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dbs = DatabaseService.I;
-
     return MultiProvider(
       providers: [
-        Provider<PostsDao>(create: (_) => PostsDao(dbs.db)),
-        Provider<FriendsDao>(create: (context) => FriendsDao(dbs.db)),
-        Provider<ConversationsDao>(
-          create: (context) => ConversationsDao(dbs.db),
-        ),
-        Provider<MessagesDao>(create: (context) => MessagesDao(dbs.db)),
+        Provider<LocalDataSource>(create: (context) => LocalDataSource.I),
         Provider<String>(create: (context) => 'u0'),
-        //
-        Provider<UsersDao>(create: (context) => UsersDao(dbs.db)),
-        Provider<ProfileRepository>(
-          create: (context) => ProfileRepoImpl(
-            currentUserId: context.read<String>(),
-            dao: context.read<UsersDao>(),
-          ),
-        ),
       ],
       child: MaterialApp.router(
         title: 'Locket Clone',

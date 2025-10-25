@@ -1,36 +1,49 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
-class CloseUpViewModel extends ChangeNotifier {
-  CloseUpViewModel(this.repo, {required this.userId}) {
-    _subscription = repo.watchFeedOf(userId).listen((event) {
-      _posts = event;
+class HomeViewModel extends ChangeNotifier {
+  final PostRepository repo;
+
+  StreamSubscription<List<PostReceivedItem>>? _receivedSubscription;
+  StreamSubscription<List<PostSentItem>>? _sentSubscription;
+
+  List<PostReceivedItem> _receivedPosts = [];
+  List<PostReceivedItem> get receivedPosts => _receivedPosts;
+
+  List<PostSentItem> _sentPosts = [];
+  List<PostSentItem> get sentPosts => _sentPosts;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  HomeViewModel(this.repo) {
+    _sentSubscription = repo.watchPostsSent().listen((event) {
+      _sentPosts = event;
+      notifyListeners();
+    });
+    _receivedSubscription = repo.watchPostReceived().listen((event) {
+      _receivedPosts = event;
       notifyListeners();
     });
   }
 
-  final PostRepository repo;
-  final String userId;
-
-  StreamSubscription<List<Post>>? _subscription;
-
-  final bool _isLoading = false;
-  bool get isLoading => _isLoading;
-
-  List<Post> _posts = [];
-  List<Post> get posts => _posts;
-
   Future<void> load() async {
-    // Trong repo hiện chưa có getCloseUps() nên có thể bỏ qua
-    // hoặc thêm hàm đó nếu bạn cần load một lần thay vì stream.
+    _isLoading = true;
+    notifyListeners();
+
+    _sentPosts = await repo.getPostsSent();
+    _receivedPosts = await repo.getPostReceived();
+
+    _isLoading = false;
+    notifyListeners();
   }
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    _receivedSubscription?.cancel();
+    _sentSubscription?.cancel();
     super.dispose();
   }
 }

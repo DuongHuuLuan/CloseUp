@@ -1,10 +1,19 @@
-import 'package:locket_clone/app/domain/models/user.dart';
-
 enum FriendStatus { pending, accepted, blocked }
 
 class Friend {
-  final User user;
-   final FriendStatus status;
+  final String id;
+  final String aUserId;
+  final String bUserId;
+  final FriendStatus status;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
-  Friend({required this.status, required this.user});
+  Friend({
+    required this.id,
+    required this.aUserId,
+    required this.bUserId,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+  });
 }

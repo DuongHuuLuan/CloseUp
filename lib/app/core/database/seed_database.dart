@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:locket_clone/app/core/database/app_database.dart';
+import 'package:locket_clone/app/core/database/driftbase.dart';
 
-Future<void> seedDatabase(AppDatabase db) async {
+Future<void> seedDatabase(DriftBase db) async {
   final count = await (db.select(db.users)..limit(1)).get();
   if (count.isNotEmpty) return;
 

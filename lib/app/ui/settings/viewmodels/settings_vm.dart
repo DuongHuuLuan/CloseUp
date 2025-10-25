@@ -1,18 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 
 class SettingsViewModel extends ChangeNotifier {
-  SettingsViewModel(this.repo) {
-    _watchProfile();
-  }
-
   final ProfileRepository repo;
-  StreamSubscription<Profile>? _subscription;
 
-  Profile? _profile;
-  Profile? get profile => _profile;
+  StreamSubscription<ProfileItem?>? _profileSubscription;
+
+  ProfileItem? _profile;
+  ProfileItem? get profile => _profile;
 
   bool _isLoading = true;
   bool get isLoading => _isLoading;
@@ -23,13 +19,16 @@ class SettingsViewModel extends ChangeNotifier {
   bool _isUpdating = false;
   bool get isUpdating => _isUpdating;
 
+  SettingsViewModel(this.repo) {
+    _watchProfile();
+  }
+
   void _watchProfile() {
-    _subscription = repo.watchUserProfile().listen(
+    _profileSubscription = repo.watchUserProfile().listen(
       (profileData) {
         _profile = profileData;
         _isLoading = false;
         _errorMessage = null;
-
         notifyListeners();
       },
       onError: (error, stackTrace) {
@@ -76,7 +75,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    _profileSubscription?.cancel();
     super.dispose();
   }
 }

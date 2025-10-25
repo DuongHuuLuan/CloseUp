@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'app_database.dart';
+part of 'driftbase.dart';
 
 // ignore_for_file: type=lint
 class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
@@ -2277,19 +2277,14 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
   }
 }
 
-abstract class _$AppDatabase extends GeneratedDatabase {
-  _$AppDatabase(QueryExecutor e) : super(e);
-  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+abstract class _$DriftBase extends GeneratedDatabase {
+  _$DriftBase(QueryExecutor e) : super(e);
+  $DriftBaseManager get managers => $DriftBaseManager(this);
   late final $UsersTable users = $UsersTable(this);
   late final $FriendsTable friends = $FriendsTable(this);
   late final $PostsTable posts = $PostsTable(this);
   late final $SharesTable shares = $SharesTable(this);
   late final $MessagesTable messages = $MessagesTable(this);
-  late final UsersDao usersDao = UsersDao(this as AppDatabase);
-  late final FriendsDao friendsDao = FriendsDao(this as AppDatabase);
-  late final PostsDao postsDao = PostsDao(this as AppDatabase);
-  late final SharesDao sharesDao = SharesDao(this as AppDatabase);
-  late final MessagesDao messagesDao = MessagesDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2386,11 +2381,11 @@ typedef $$UsersTableUpdateCompanionBuilder =
     });
 
 final class $$UsersTableReferences
-    extends BaseReferences<_$AppDatabase, $UsersTable, UserData> {
+    extends BaseReferences<_$DriftBase, $UsersTable, UserData> {
   $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$PostsTable, List<PostData>> _postsRefsTable(
-    _$AppDatabase db,
+    _$DriftBase db,
   ) => MultiTypedResultKey.fromTable(
     db.posts,
     aliasName: $_aliasNameGenerator(db.users.id, db.posts.posterId),
@@ -2409,7 +2404,7 @@ final class $$UsersTableReferences
   }
 
   static MultiTypedResultKey<$SharesTable, List<ShareData>> _sharesRefsTable(
-    _$AppDatabase db,
+    _$DriftBase db,
   ) => MultiTypedResultKey.fromTable(
     db.shares,
     aliasName: $_aliasNameGenerator(db.users.id, db.shares.receiverId),
@@ -2428,7 +2423,7 @@ final class $$UsersTableReferences
   }
 }
 
-class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
+class $$UsersTableFilterComposer extends Composer<_$DriftBase, $UsersTable> {
   $$UsersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2522,8 +2517,7 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
   }
 }
 
-class $$UsersTableOrderingComposer
-    extends Composer<_$AppDatabase, $UsersTable> {
+class $$UsersTableOrderingComposer extends Composer<_$DriftBase, $UsersTable> {
   $$UsersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2568,7 +2562,7 @@ class $$UsersTableOrderingComposer
 }
 
 class $$UsersTableAnnotationComposer
-    extends Composer<_$AppDatabase, $UsersTable> {
+    extends Composer<_$DriftBase, $UsersTable> {
   $$UsersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2651,7 +2645,7 @@ class $$UsersTableAnnotationComposer
 class $$UsersTableTableManager
     extends
         RootTableManager<
-          _$AppDatabase,
+          _$DriftBase,
           $UsersTable,
           UserData,
           $$UsersTableFilterComposer,
@@ -2663,7 +2657,7 @@ class $$UsersTableTableManager
           UserData,
           PrefetchHooks Function({bool postsRefs, bool sharesRefs})
         > {
-  $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
+  $$UsersTableTableManager(_$DriftBase db, $UsersTable table)
     : super(
         TableManagerState(
           db: db,
@@ -2764,7 +2758,7 @@ class $$UsersTableTableManager
 
 typedef $$UsersTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabase,
+      _$DriftBase,
       $UsersTable,
       UserData,
       $$UsersTableFilterComposer,
@@ -2798,10 +2792,10 @@ typedef $$FriendsTableUpdateCompanionBuilder =
     });
 
 final class $$FriendsTableReferences
-    extends BaseReferences<_$AppDatabase, $FriendsTable, FriendData> {
+    extends BaseReferences<_$DriftBase, $FriendsTable, FriendData> {
   $$FriendsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _aUserIdTable(_$AppDatabase db) => db.users.createAlias(
+  static $UsersTable _aUserIdTable(_$DriftBase db) => db.users.createAlias(
     $_aliasNameGenerator(db.friends.aUserId, db.users.id),
   );
 
@@ -2819,7 +2813,7 @@ final class $$FriendsTableReferences
     );
   }
 
-  static $UsersTable _bUserIdTable(_$AppDatabase db) => db.users.createAlias(
+  static $UsersTable _bUserIdTable(_$DriftBase db) => db.users.createAlias(
     $_aliasNameGenerator(db.friends.bUserId, db.users.id),
   );
 
@@ -2839,7 +2833,7 @@ final class $$FriendsTableReferences
 }
 
 class $$FriendsTableFilterComposer
-    extends Composer<_$AppDatabase, $FriendsTable> {
+    extends Composer<_$DriftBase, $FriendsTable> {
   $$FriendsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2915,7 +2909,7 @@ class $$FriendsTableFilterComposer
 }
 
 class $$FriendsTableOrderingComposer
-    extends Composer<_$AppDatabase, $FriendsTable> {
+    extends Composer<_$DriftBase, $FriendsTable> {
   $$FriendsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2991,7 +2985,7 @@ class $$FriendsTableOrderingComposer
 }
 
 class $$FriendsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $FriendsTable> {
+    extends Composer<_$DriftBase, $FriendsTable> {
   $$FriendsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3061,7 +3055,7 @@ class $$FriendsTableAnnotationComposer
 class $$FriendsTableTableManager
     extends
         RootTableManager<
-          _$AppDatabase,
+          _$DriftBase,
           $FriendsTable,
           FriendData,
           $$FriendsTableFilterComposer,
@@ -3073,7 +3067,7 @@ class $$FriendsTableTableManager
           FriendData,
           PrefetchHooks Function({bool aUserId, bool bUserId})
         > {
-  $$FriendsTableTableManager(_$AppDatabase db, $FriendsTable table)
+  $$FriendsTableTableManager(_$DriftBase db, $FriendsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3188,7 +3182,7 @@ class $$FriendsTableTableManager
 
 typedef $$FriendsTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabase,
+      _$DriftBase,
       $FriendsTable,
       FriendData,
       $$FriendsTableFilterComposer,
@@ -3222,10 +3216,10 @@ typedef $$PostsTableUpdateCompanionBuilder =
     });
 
 final class $$PostsTableReferences
-    extends BaseReferences<_$AppDatabase, $PostsTable, PostData> {
+    extends BaseReferences<_$DriftBase, $PostsTable, PostData> {
   $$PostsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _posterIdTable(_$AppDatabase db) => db.users.createAlias(
+  static $UsersTable _posterIdTable(_$DriftBase db) => db.users.createAlias(
     $_aliasNameGenerator(db.posts.posterId, db.users.id),
   );
 
@@ -3244,7 +3238,7 @@ final class $$PostsTableReferences
   }
 
   static MultiTypedResultKey<$SharesTable, List<ShareData>> _sharesRefsTable(
-    _$AppDatabase db,
+    _$DriftBase db,
   ) => MultiTypedResultKey.fromTable(
     db.shares,
     aliasName: $_aliasNameGenerator(db.posts.id, db.shares.postId),
@@ -3263,7 +3257,7 @@ final class $$PostsTableReferences
   }
 }
 
-class $$PostsTableFilterComposer extends Composer<_$AppDatabase, $PostsTable> {
+class $$PostsTableFilterComposer extends Composer<_$DriftBase, $PostsTable> {
   $$PostsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3345,8 +3339,7 @@ class $$PostsTableFilterComposer extends Composer<_$AppDatabase, $PostsTable> {
   }
 }
 
-class $$PostsTableOrderingComposer
-    extends Composer<_$AppDatabase, $PostsTable> {
+class $$PostsTableOrderingComposer extends Composer<_$DriftBase, $PostsTable> {
   $$PostsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3404,7 +3397,7 @@ class $$PostsTableOrderingComposer
 }
 
 class $$PostsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PostsTable> {
+    extends Composer<_$DriftBase, $PostsTable> {
   $$PostsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3479,7 +3472,7 @@ class $$PostsTableAnnotationComposer
 class $$PostsTableTableManager
     extends
         RootTableManager<
-          _$AppDatabase,
+          _$DriftBase,
           $PostsTable,
           PostData,
           $$PostsTableFilterComposer,
@@ -3491,7 +3484,7 @@ class $$PostsTableTableManager
           PostData,
           PrefetchHooks Function({bool posterId, bool sharesRefs})
         > {
-  $$PostsTableTableManager(_$AppDatabase db, $PostsTable table)
+  $$PostsTableTableManager(_$DriftBase db, $PostsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3604,7 +3597,7 @@ class $$PostsTableTableManager
 
 typedef $$PostsTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabase,
+      _$DriftBase,
       $PostsTable,
       PostData,
       $$PostsTableFilterComposer,
@@ -3638,10 +3631,10 @@ typedef $$SharesTableUpdateCompanionBuilder =
     });
 
 final class $$SharesTableReferences
-    extends BaseReferences<_$AppDatabase, $SharesTable, ShareData> {
+    extends BaseReferences<_$DriftBase, $SharesTable, ShareData> {
   $$SharesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $PostsTable _postIdTable(_$AppDatabase db) =>
+  static $PostsTable _postIdTable(_$DriftBase db) =>
       db.posts.createAlias($_aliasNameGenerator(db.shares.postId, db.posts.id));
 
   $$PostsTableProcessedTableManager get postId {
@@ -3658,7 +3651,7 @@ final class $$SharesTableReferences
     );
   }
 
-  static $UsersTable _receiverIdTable(_$AppDatabase db) => db.users.createAlias(
+  static $UsersTable _receiverIdTable(_$DriftBase db) => db.users.createAlias(
     $_aliasNameGenerator(db.shares.receiverId, db.users.id),
   );
 
@@ -3677,7 +3670,7 @@ final class $$SharesTableReferences
   }
 
   static MultiTypedResultKey<$MessagesTable, List<MessageData>>
-  _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  _messagesRefsTable(_$DriftBase db) => MultiTypedResultKey.fromTable(
     db.messages,
     aliasName: $_aliasNameGenerator(db.shares.id, db.messages.shareId),
   );
@@ -3695,8 +3688,7 @@ final class $$SharesTableReferences
   }
 }
 
-class $$SharesTableFilterComposer
-    extends Composer<_$AppDatabase, $SharesTable> {
+class $$SharesTableFilterComposer extends Composer<_$DriftBase, $SharesTable> {
   $$SharesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3797,7 +3789,7 @@ class $$SharesTableFilterComposer
 }
 
 class $$SharesTableOrderingComposer
-    extends Composer<_$AppDatabase, $SharesTable> {
+    extends Composer<_$DriftBase, $SharesTable> {
   $$SharesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3873,7 +3865,7 @@ class $$SharesTableOrderingComposer
 }
 
 class $$SharesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SharesTable> {
+    extends Composer<_$DriftBase, $SharesTable> {
   $$SharesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3968,7 +3960,7 @@ class $$SharesTableAnnotationComposer
 class $$SharesTableTableManager
     extends
         RootTableManager<
-          _$AppDatabase,
+          _$DriftBase,
           $SharesTable,
           ShareData,
           $$SharesTableFilterComposer,
@@ -3984,7 +3976,7 @@ class $$SharesTableTableManager
             bool messagesRefs,
           })
         > {
-  $$SharesTableTableManager(_$AppDatabase db, $SharesTable table)
+  $$SharesTableTableManager(_$DriftBase db, $SharesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -4120,7 +4112,7 @@ class $$SharesTableTableManager
 
 typedef $$SharesTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabase,
+      _$DriftBase,
       $SharesTable,
       ShareData,
       $$SharesTableFilterComposer,
@@ -4160,10 +4152,10 @@ typedef $$MessagesTableUpdateCompanionBuilder =
     });
 
 final class $$MessagesTableReferences
-    extends BaseReferences<_$AppDatabase, $MessagesTable, MessageData> {
+    extends BaseReferences<_$DriftBase, $MessagesTable, MessageData> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _senderIdTable(_$AppDatabase db) => db.users.createAlias(
+  static $UsersTable _senderIdTable(_$DriftBase db) => db.users.createAlias(
     $_aliasNameGenerator(db.messages.senderId, db.users.id),
   );
 
@@ -4181,7 +4173,7 @@ final class $$MessagesTableReferences
     );
   }
 
-  static $UsersTable _receiverIdTable(_$AppDatabase db) => db.users.createAlias(
+  static $UsersTable _receiverIdTable(_$DriftBase db) => db.users.createAlias(
     $_aliasNameGenerator(db.messages.receiverId, db.users.id),
   );
 
@@ -4199,7 +4191,7 @@ final class $$MessagesTableReferences
     );
   }
 
-  static $SharesTable _shareIdTable(_$AppDatabase db) => db.shares.createAlias(
+  static $SharesTable _shareIdTable(_$DriftBase db) => db.shares.createAlias(
     $_aliasNameGenerator(db.messages.shareId, db.shares.id),
   );
 
@@ -4219,7 +4211,7 @@ final class $$MessagesTableReferences
 }
 
 class $$MessagesTableFilterComposer
-    extends Composer<_$AppDatabase, $MessagesTable> {
+    extends Composer<_$DriftBase, $MessagesTable> {
   $$MessagesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4328,7 +4320,7 @@ class $$MessagesTableFilterComposer
 }
 
 class $$MessagesTableOrderingComposer
-    extends Composer<_$AppDatabase, $MessagesTable> {
+    extends Composer<_$DriftBase, $MessagesTable> {
   $$MessagesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4437,7 +4429,7 @@ class $$MessagesTableOrderingComposer
 }
 
 class $$MessagesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $MessagesTable> {
+    extends Composer<_$DriftBase, $MessagesTable> {
   $$MessagesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4536,7 +4528,7 @@ class $$MessagesTableAnnotationComposer
 class $$MessagesTableTableManager
     extends
         RootTableManager<
-          _$AppDatabase,
+          _$DriftBase,
           $MessagesTable,
           MessageData,
           $$MessagesTableFilterComposer,
@@ -4548,7 +4540,7 @@ class $$MessagesTableTableManager
           MessageData,
           PrefetchHooks Function({bool senderId, bool receiverId, bool shareId})
         > {
-  $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
+  $$MessagesTableTableManager(_$DriftBase db, $MessagesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -4689,7 +4681,7 @@ class $$MessagesTableTableManager
 
 typedef $$MessagesTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabase,
+      _$DriftBase,
       $MessagesTable,
       MessageData,
       $$MessagesTableFilterComposer,
@@ -4702,9 +4694,9 @@ typedef $$MessagesTableProcessedTableManager =
       PrefetchHooks Function({bool senderId, bool receiverId, bool shareId})
     >;
 
-class $AppDatabaseManager {
-  final _$AppDatabase _db;
-  $AppDatabaseManager(this._db);
+class $DriftBaseManager {
+  final _$DriftBase _db;
+  $DriftBaseManager(this._db);
   $$UsersTableTableManager get users =>
       $$UsersTableTableManager(_db, _db.users);
   $$FriendsTableTableManager get friends =>

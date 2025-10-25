@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/conversation.dart';
+import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
 import 'package:locket_clone/app/ui/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/app/ui/chat/views/widgets/chat_list.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
@@ -31,7 +31,7 @@ class _ChatPageState extends State<ChatPage> {
           style: AppFonts.style.headlineSmall.normal(context),
         ),
       ),
-      body: Selector<ConversationViewModel, List<Conversation>>(
+      body: Selector<ConversationViewModel, List<ConversationItem>>(
         selector: (context, vm) => vm.chats,
         builder: (context, chats, child) {
           return ChatList(chats: chats);

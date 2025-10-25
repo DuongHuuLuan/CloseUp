@@ -1,92 +1,50 @@
-import 'package:locket_clone/app/core/database/daos.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/services/friend_service.dart';
 import 'package:locket_clone/app/domain/models/friend.dart';
 import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
 
 class FriendRepoImpl implements FriendRepository {
-  FriendRepoImpl({required this.dao, required this.currentUserId});
+  final DriftFriendService _localService;
+  final String _currentUserId;
 
-  final FriendsDao dao;
-  final String currentUserId;
+  FriendRepoImpl(DriftBase drift, this._currentUserId)
+    : _localService = DriftFriendService(drift);
 
   @override
-  Stream<List<Friend>> watchFriends() {
+  Stream<List<FriendItem>> watchFriends() {
     final friendStatus = FriendStatus.accepted;
-    return dao.watchFriendsOf(currentUserId, friendStatus.index).map((
-      dataList,
-    ) {
-      return dataList.map((data) {
-        return Friend(
-          user: User(
-            userId: data.id,
-            username: data.username,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            avatarUrl: data.avatarUrl,
-          ),
-          status: friendStatus,
+    return _localService
+        .watchFriendsOf(_currentUserId, friendStatus.index)
+        .map(
+          (rows) => rows
+              .map(
+                (r) => (friend: r.friend.toDomain(), user: r.user.toDomain()),
+              )
+              .toList(),
         );
-      }).toList();
-    });
   }
 
   @override
-  Future<List<Friend>> getFriends() {
+  Future<List<FriendItem>> getFriends() {
+    return watchFriends().first;
+  }
+
+  @override
+  Stream<FriendItem?> watchFriendByUser(String partnerId) {
     final friendStatus = FriendStatus.accepted;
-    return dao.getFriendsOf(currentUserId, friendStatus.index).then((dataList) {
-      return dataList.map((data) {
-        return Friend(
-          user: User(
-            userId: data.id,
-            username: data.username,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            avatarUrl: data.avatarUrl,
-          ),
-          status: friendStatus,
+    return _localService
+        .watchFriendByUser(_currentUserId, partnerId, friendStatus.index)
+        .map(
+          (data) => data == null
+              ? null
+              : (friend: data.friend.toDomain(), user: data.user.toDomain()),
         );
-      }).toList();
-    });
   }
 
   @override
-  Stream<Friend?> watchFriendByUser(String partnerId) {
-    final friendStatus = FriendStatus.accepted;
-    return dao
-        .watchFriendByUser(currentUserId, partnerId, friendStatus.index)
-        .map((data) {
-          if (data == null) return null;
-          return Friend(
-            user: User(
-              userId: data.id,
-              username: data.username,
-              firstName: data.firstName,
-              lastName: data.lastName,
-              avatarUrl: data.avatarUrl,
-            ),
-            status: friendStatus,
-          );
-        });
-  }
-
-  @override
-  Future<Friend?> getFriendByUser(String partnerId) {
-    final friendStatus = FriendStatus.accepted;
-    return dao
-        .getFriendByUser(currentUserId, partnerId, friendStatus.index)
-        .then((data) {
-          if (data == null) return null;
-          return Friend(
-            user: User(
-              userId: data.id,
-              username: data.username,
-              firstName: data.firstName,
-              lastName: data.lastName,
-              avatarUrl: data.avatarUrl,
-            ),
-            status: friendStatus,
-          );
-        });
+  Future<FriendItem?> getFriendByUser(String partnerId) {
+    return watchFriendByUser(partnerId).first;
   }
 
   @override
