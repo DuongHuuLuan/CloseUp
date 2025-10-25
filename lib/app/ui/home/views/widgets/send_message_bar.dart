@@ -1,0 +1,21 @@
+import 'package:flutter/widgets.dart';
+import 'package:locket_clone/app/ui/shared/custom_search.dart';
+
+class SendMessageBar extends StatelessWidget {
+  final FocusNode focusNode;
+  const SendMessageBar({super.key, required this.focusNode});
+
+  @override
+  Widget build(BuildContext context) {
+    final double keyboardHeight = MediaQuery.of(context).viewInsets.bottom - 10;
+    return Positioned(
+      bottom: keyboardHeight > 0 ? keyboardHeight + 15 : 30 + 70 + 15,
+      left: 0,
+      right: 0,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        child: CustomSearch(hintText: "Send message...", focusNode: focusNode),
+      ),
+    );
+  }
+}
