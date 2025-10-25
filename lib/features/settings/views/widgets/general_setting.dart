@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
+import 'package:locket_clone/features/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
 
 class GeneralSetting extends StatelessWidget {
   const GeneralSetting({super.key});
 
-  void _showEditNameDialog(BuildContext context, ProfileViewModel vm) {
+  void _showEditNameDialog(BuildContext context, SettingsViewModel vm) {
     final firstName = vm.profile?.user.firstName ?? '';
     final lastName = vm.profile?.user.lastName ?? '';
 
@@ -15,7 +15,7 @@ class GeneralSetting extends StatelessWidget {
     showDialog(
       context: context,
       builder: (BuildContext dialogContent) {
-        return Consumer<ProfileViewModel>(
+        return Consumer<SettingsViewModel>(
           builder: (context, vm, child) {
             return AlertDialog(
               title: const Text('Sửa tên'),
@@ -63,7 +63,7 @@ class GeneralSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<ProfileViewModel>();
+    final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
     final fullname =

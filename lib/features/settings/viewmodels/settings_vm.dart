@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/features/settings/entities/profile.dart';
 import 'package:locket_clone/features/settings/repositories/profile_repo.dart';
 
-class ProfileViewModel extends ChangeNotifier {
-  ProfileViewModel(this.repo) {
+class SettingsViewModel extends ChangeNotifier {
+  SettingsViewModel(this.repo) {
     _watchProfile();
   }
 

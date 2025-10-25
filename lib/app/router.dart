@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/core/data/repositories/closeup_repo_imp.dart';
+import 'package:locket_clone/core/data/repositories/post_repo_impl.dart';
 import 'package:locket_clone/core/data/repositories/conversation_repo_impl.dart';
 import 'package:locket_clone/core/data/repositories/friend_repo_impl.dart';
 import 'package:locket_clone/core/data/repositories/message_repo_impl.dart';
@@ -8,12 +8,12 @@ import 'package:locket_clone/core/database/daos.dart';
 import 'package:locket_clone/features/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/features/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/features/chat/views/chat_room_page.dart';
-import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
+import 'package:locket_clone/features/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/features/home/views/edit_photo_page.dart';
 import 'package:locket_clone/features/home/views/history_page.dart';
 import 'package:locket_clone/features/home/views/home_page.dart';
 import 'package:locket_clone/features/settings/repositories/profile_repo.dart';
-import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
+import 'package:locket_clone/features/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
@@ -35,7 +35,7 @@ final GoRouter appRouter = GoRouter(
         final currentUserId = context.read<String>();
         final closeupsDao = context.read<CloseupsDao>();
 
-        final repo = CloseupRepoImp(closeupsDao);
+        final repo = PostRepoImpl(closeupsDao);
 
         return MaterialPage(
           child: ChangeNotifierProvider(
@@ -112,7 +112,7 @@ final GoRouter appRouter = GoRouter(
 
         return MaterialPage(
           child: ChangeNotifierProvider(
-            create: (_) => ProfileViewModel(profileRepo),
+            create: (_) => SettingsViewModel(profileRepo),
             child: const SettingPage(),
           ),
         );

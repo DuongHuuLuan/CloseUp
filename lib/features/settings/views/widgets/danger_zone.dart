@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
+import 'package:locket_clone/features/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +8,7 @@ class DangerZoneSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.read<ProfileViewModel>();
+    final vm = context.read<SettingsViewModel>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

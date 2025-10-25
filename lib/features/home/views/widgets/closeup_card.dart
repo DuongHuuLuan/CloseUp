@@ -3,13 +3,13 @@ import 'package:locket_clone/core/styles/colors.dart';
 import 'package:locket_clone/core/styles/fonts.dart';
 import 'package:locket_clone/core/widgets/custom_button.dart';
 import 'package:locket_clone/core/widgets/custom_photo_card.dart';
-import 'package:locket_clone/features/home/entities/closeup.dart';
+import 'package:locket_clone/features/home/entities/post.dart';
 import 'package:locket_clone/features/home/views/widgets/bottom_bar.dart';
 import 'package:locket_clone/features/home/views/widgets/send_message_bar.dart';
 
 class CloseUpCard extends StatefulWidget {
   final PageController parentController;
-  final CloseUp post;
+  final Post post;
 
   const CloseUpCard({
     super.key,

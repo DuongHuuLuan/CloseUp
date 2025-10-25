@@ -324,7 +324,7 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
+import 'package:locket_clone/features/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/features/settings/views/widgets/utility_setting.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/features/settings/views/widgets/danger_zone.dart';
@@ -337,7 +337,7 @@ class SettingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Selector<ProfileViewModel, bool>(
+    return Selector<SettingsViewModel, bool>(
       selector: (context, vm) => vm.isLoading,
       builder: (context, isLoading, child) {
         if (isLoading) {
@@ -346,7 +346,7 @@ class SettingPage extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        final vm = context.read<ProfileViewModel>();
+        final vm = context.read<SettingsViewModel>();
         return Scaffold(
           appBar: AppBar(),
           body: ListView(

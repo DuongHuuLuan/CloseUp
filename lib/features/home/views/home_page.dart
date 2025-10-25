@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/core/widgets/camera_card.dart';
-import 'package:locket_clone/features/home/viewmodels/closeup_vm.dart';
+import 'package:locket_clone/features/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/features/home/views/widgets/closeup_card.dart';
 import 'package:provider/provider.dart';
 import '../../../core/widgets/custom_button.dart';

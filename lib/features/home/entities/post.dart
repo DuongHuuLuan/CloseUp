@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:locket_clone/core/database/app_database.dart';
 import 'package:locket_clone/features/auth/entities/user.dart';
 
-class CloseUp {
+class Post {
   final String id;
   final User poster;
   final String imageUrl;
@@ -10,7 +10,7 @@ class CloseUp {
   final DateTime createdAt;
   final DateTime? updatedAt;
 
-  CloseUp({
+  Post({
     required this.id,
     required this.poster,
     required this.imageUrl,
@@ -19,8 +19,8 @@ class CloseUp {
     this.updatedAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  factory CloseUp.fromDb(CloseupData c, UserData u) {
-    return CloseUp(
+  factory Post.fromDb(CloseupData c, UserData u) {
+    return Post(
       id: c.id,
       poster: User(
         userId: u.id,

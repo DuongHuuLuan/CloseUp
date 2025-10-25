@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/app/router.dart';
 import 'package:locket_clone/core/data/repositories/profile_repo_impl.dart';
 import 'package:locket_clone/core/data/services/database_service.dart';
-import 'package:locket_clone/core/data/services/pocketbase_service.dart';
 import 'package:locket_clone/core/database/daos.dart';
 import 'package:locket_clone/core/styles/themes.dart';
 import 'package:locket_clone/features/settings/repositories/profile_repo.dart';

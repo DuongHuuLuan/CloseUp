@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/features/settings/viewmodels/profile_vm.dart';
+import 'package:locket_clone/features/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
 
 class UtilitySetting extends StatelessWidget {
@@ -7,7 +7,7 @@ class UtilitySetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<ProfileViewModel>();
+    final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
     return Padding(

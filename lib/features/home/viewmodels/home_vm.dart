@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:locket_clone/features/home/entities/closeup.dart';
-import 'package:locket_clone/features/home/repositories/closeup_repo.dart';
+import 'package:locket_clone/features/home/entities/post.dart';
+import 'package:locket_clone/features/home/repositories/post_repo.dart';
 
 class CloseUpViewModel extends ChangeNotifier {
   CloseUpViewModel(this.repo, {required this.userId}) {
@@ -12,16 +12,16 @@ class CloseUpViewModel extends ChangeNotifier {
     });
   }
 
-  final CloseUpRepository repo;
+  final PostRepository repo;
   final String userId;
 
-  StreamSubscription<List<CloseUp>>? _subscription;
+  StreamSubscription<List<Post>>? _subscription;
 
   final bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  List<CloseUp> _posts = [];
-  List<CloseUp> get posts => _posts;
+  List<Post> _posts = [];
+  List<Post> get posts => _posts;
 
   Future<void> load() async {
     // Trong repo hiện chưa có getCloseUps() nên có thể bỏ qua
