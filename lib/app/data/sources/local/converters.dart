@@ -1,32 +1,27 @@
-import 'package:drift/drift.dart';
-import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/models/friend.dart';
+import 'package:locket_clone/app/domain/models/message.dart';
 
-const EpochDateTimeConverter dateTime = EpochDateTimeConverter();
-const FriendStatusConverter friendStatus = FriendStatusConverter();
-const MessageStatusConverter messageStatus = MessageStatusConverter();
-
-class EpochDateTimeConverter extends TypeConverter<DateTime, int> {
-  const EpochDateTimeConverter();
-  @override
-  DateTime fromSql(int fromDb) =>
-      DateTime.fromMillisecondsSinceEpoch(fromDb, isUtc: true).toLocal();
-  @override
-  int toSql(DateTime value) => value.toUtc().millisecondsSinceEpoch;
+extension LocalDateTimeToInt on DateTime {
+  int toInt() => toUtc().millisecondsSinceEpoch;
 }
 
-class FriendStatusConverter extends TypeConverter<FriendStatus, int> {
-  const FriendStatusConverter();
-  @override
-  FriendStatus fromSql(int fromDb) => FriendStatus.values[fromDb];
-  @override
-  int toSql(FriendStatus value) => value.index;
+extension LocalIntToDateTime on int {
+  DateTime toDateTime() =>
+      DateTime.fromMillisecondsSinceEpoch(this, isUtc: true).toLocal();
 }
 
-class MessageStatusConverter extends TypeConverter<MessageStatus, int> {
-  const MessageStatusConverter();
-  @override
-  MessageStatus fromSql(int fromDb) => MessageStatus.values[fromDb];
-  @override
-  int toSql(MessageStatus value) => value.index;
+extension LocalFriendStatusToInt on FriendStatus {
+  int toInt() => index;
+}
+
+extension LocalIntToFriendStatus on int {
+  FriendStatus toFriendStatus() => FriendStatus.values[this];
+}
+
+extension LocalMessageStatusToInt on MessageStatus {
+  int toInt() => index;
+}
+
+extension LocalIntToMessageStatus on int {
+  MessageStatus toMessageStatus() => MessageStatus.values[this];
 }

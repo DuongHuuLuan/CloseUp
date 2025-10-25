@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 
-class DriftFriendService {
+class LocalFriendService {
   final DriftBase db;
   final $FriendsTable friends;
   final $UsersTable users;
 
-  DriftFriendService(this.db) : friends = db.friends, users = db.users;
+  LocalFriendService(this.db) : friends = db.friends, users = db.users;
 
   Future<void> upsertFriend(FriendsCompanion f) async {
     await db.into(friends).insert(f, mode: InsertMode.insertOrReplace);

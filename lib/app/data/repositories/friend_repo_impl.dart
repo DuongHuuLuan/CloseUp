@@ -1,15 +1,15 @@
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/services/friend_service.dart';
 import 'package:locket_clone/app/domain/models/friend.dart';
 import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
 
 class FriendRepoImpl implements FriendRepository {
-  final DriftFriendService _localService;
+  final LocalFriendService _localService;
   final String _currentUserId;
 
   FriendRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = DriftFriendService(drift);
+    : _localService = LocalFriendService(drift);
 
   @override
   Stream<List<FriendItem>> watchFriends() {

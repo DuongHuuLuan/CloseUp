@@ -7,7 +7,7 @@ import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 
-extension UserMapper on User {
+extension LocalUserMapper on User {
   UsersCompanion toData() {
     return UsersCompanion(
       id: Value(id),
@@ -15,13 +15,13 @@ extension UserMapper on User {
       firstName: Value(firstName),
       lastName: Value(lastName),
       avatarUrl: Value(avatarUrl),
-      createdAt: Value(dateTime.toSql(createdAt)),
-      updatedAt: Value(dateTime.toSql(updatedAt)),
+      createdAt: Value(createdAt.toInt()),
+      updatedAt: Value(updatedAt.toInt()),
     );
   }
 }
 
-extension UserDataMapper on UserData {
+extension LocalUserDataMapper on UserData {
   User toDomain() {
     return User(
       id: id,
@@ -29,91 +29,91 @@ extension UserDataMapper on UserData {
       firstName: firstName,
       lastName: lastName,
       avatarUrl: avatarUrl,
-      createdAt: dateTime.fromSql(createdAt),
-      updatedAt: dateTime.fromSql(updatedAt),
+      createdAt: createdAt.toDateTime(),
+      updatedAt: updatedAt.toDateTime(),
     );
   }
 }
 
-extension FriendMapper on Friend {
+extension LocalFriendMapper on Friend {
   FriendsCompanion toData() {
     return FriendsCompanion(
       id: Value(id),
       aUserId: Value(aUserId),
       bUserId: Value(bUserId),
-      status: Value(friendStatus.toSql(status)),
-      createdAt: Value(dateTime.toSql(createdAt)),
-      updatedAt: Value(dateTime.toSql(updatedAt)),
+      status: Value(status.toInt()),
+      createdAt: Value(createdAt.toInt()),
+      updatedAt: Value(updatedAt.toInt()),
     );
   }
 }
 
-extension FriendDataMapper on FriendData {
+extension LocalFriendDataMapper on FriendData {
   Friend toDomain() {
     return Friend(
       id: id,
       aUserId: aUserId,
       bUserId: bUserId,
-      status: friendStatus.fromSql(status),
-      createdAt: dateTime.fromSql(createdAt),
-      updatedAt: dateTime.fromSql(updatedAt),
+      status: status.toFriendStatus(),
+      createdAt: createdAt.toDateTime(),
+      updatedAt: updatedAt.toDateTime(),
     );
   }
 }
 
-extension PostMapper on Post {
+extension LocalPostMapper on Post {
   PostsCompanion toData() {
     return PostsCompanion(
       id: Value(id),
       posterId: Value(posterId),
       imageUrl: Value(imageUrl),
       caption: Value(caption),
-      createdAt: Value(dateTime.toSql(createdAt)),
-      updatedAt: Value(dateTime.toSql(updatedAt)),
+      createdAt: Value(createdAt.toInt()),
+      updatedAt: Value(updatedAt.toInt()),
     );
   }
 }
 
-extension PostDataMapper on PostData {
+extension LocalPostDataMapper on PostData {
   Post toDomain() {
     return Post(
       id: id,
       posterId: posterId,
       imageUrl: imageUrl,
       caption: caption,
-      createdAt: dateTime.fromSql(createdAt),
-      updatedAt: dateTime.fromSql(updatedAt),
+      createdAt: createdAt.toDateTime(),
+      updatedAt: updatedAt.toDateTime(),
     );
   }
 }
 
-extension ShareMapper on Share {
+extension LocalShareMapper on Share {
   SharesCompanion toData() {
     return SharesCompanion(
       id: Value(id),
       postId: Value(postId),
       receiverId: Value(receiverId),
       emoji: Value(emoji),
-      createdAt: Value(dateTime.toSql(createdAt)),
-      updatedAt: Value(dateTime.toSql(updatedAt)),
+      createdAt: Value(createdAt.toInt()),
+      updatedAt: Value(updatedAt.toInt()),
     );
   }
 }
 
-extension ShareDataMapper on ShareData {
+extension LocalShareDataMapper on ShareData {
   Share toDomain() {
     return Share(
       id: id,
       postId: postId,
       receiverId: receiverId,
       emoji: emoji,
-      createdAt: dateTime.fromSql(createdAt),
-      updatedAt: dateTime.fromSql(updatedAt),
+      createdAt: createdAt.toDateTime(),
+      updatedAt: updatedAt.toDateTime(),
     );
   }
 }
 
-extension MessageMapper on Message {
+extension LocalMessageMapper on Message {
   MessagesCompanion toData() {
     return MessagesCompanion(
       id: Value(id),
@@ -122,14 +122,14 @@ extension MessageMapper on Message {
       content: Value(content),
       shareId: Value(shareId),
       emoji: Value(emoji),
-      status: Value(messageStatus.toSql(status)),
-      createdAt: Value(dateTime.toSql(createdAt)),
-      updatedAt: Value(dateTime.toSql(updatedAt)),
+      status: Value(status.toInt()),
+      createdAt: Value(createdAt.toInt()),
+      updatedAt: Value(updatedAt.toInt()),
     );
   }
 }
 
-extension MessageDataMapper on MessageData {
+extension LocalMessageDataMapper on MessageData {
   Message toDomain() {
     return Message(
       id: id,
@@ -138,9 +138,9 @@ extension MessageDataMapper on MessageData {
       content: content,
       shareId: shareId,
       emoji: emoji,
-      status: messageStatus.fromSql(status),
-      createdAt: dateTime.fromSql(createdAt),
-      updatedAt: dateTime.fromSql(updatedAt),
+      status: status.toMessageStatus(),
+      createdAt: createdAt.toDateTime(),
+      updatedAt: updatedAt.toDateTime(),
     );
   }
 }

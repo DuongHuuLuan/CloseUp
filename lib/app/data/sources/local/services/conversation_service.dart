@@ -1,13 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 
-class DriftConversationService {
+class LocalConversationService {
   final DriftBase db;
   final $FriendsTable friends;
   final $UsersTable users;
   final $MessagesTable messages;
 
-  DriftConversationService(this.db)
+  LocalConversationService(this.db)
     : users = db.users,
       friends = db.friends,
       messages = db.messages;

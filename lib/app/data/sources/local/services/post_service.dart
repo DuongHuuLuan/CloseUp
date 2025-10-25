@@ -1,13 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 
-class DriftPostService {
+class LocalPostService {
   final DriftBase db;
   final $PostsTable posts;
   final $SharesTable shares;
   final $UsersTable users;
 
-  DriftPostService(this.db)
+  LocalPostService(this.db)
     : posts = db.posts,
       shares = db.shares,
       users = db.users;

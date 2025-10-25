@@ -1,15 +1,15 @@
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/services/post_service.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
 class PostRepoImpl implements PostRepository {
-  final DriftPostService _localService;
+  final LocalPostService _localService;
   final String _currentUserId;
 
   PostRepoImpl(DriftBase localDb, this._currentUserId)
-    : _localService = DriftPostService(localDb);
+    : _localService = LocalPostService(localDb);
 
   @override
   Future<void> upsert(Post post) {

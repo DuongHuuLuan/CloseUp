@@ -1,18 +1,18 @@
 import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/data/sources/local/converters.dart';
-import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/services/message_service.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:uuid/uuid.dart';
 
 class MessageRepoImpl implements MessageRepository {
-  final DriftMessageService _localService;
+  final LocalMessageService _localService;
   final String _currentUserId;
   final Uuid uuid = const Uuid();
 
   MessageRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = DriftMessageService(drift);
+    : _localService = LocalMessageService(drift);
 
   @override
   Stream<List<MessageItem>> watchMessages(String partnerId) {
@@ -63,7 +63,7 @@ class MessageRepoImpl implements MessageRepository {
         _currentUserId,
         messageId,
         emoji,
-        dateTime.toSql(DateTime.now()),
+        DateTime.now().toInt(),
       );
       return changed > 0;
     } catch (_) {

@@ -1,14 +1,14 @@
-import 'package:locket_clone/app/data/sources/local/services/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/services/user_service.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 
 class ProfileRepoImpl implements ProfileRepository {
-  final DriftUserService _localService;
+  final LocalUserService _localService;
   final String _currentUserId;
 
   ProfileRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = DriftUserService(drift);
+    : _localService = LocalUserService(drift);
 
   @override
   Stream<ProfileItem?> watchUserProfile() {

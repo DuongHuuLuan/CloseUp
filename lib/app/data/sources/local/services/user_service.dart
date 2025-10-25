@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 
-class DriftUserService {
+class LocalUserService {
   final DriftBase db;
   final $UsersTable users;
 
-  DriftUserService(this.db) : users = db.users;
+  LocalUserService(this.db) : users = db.users;
 
   Future<void> upsertUser(UsersCompanion u) async {
     await db.into(users).insert(u, mode: InsertMode.insertOrReplace);
