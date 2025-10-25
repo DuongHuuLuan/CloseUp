@@ -11,7 +11,6 @@ class GoldSubscriptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppThemes.colors(context);
     return ElevatedButton(
       onPressed: () {},
       style: ElevatedButton.styleFrom(
@@ -46,15 +45,14 @@ class InviteFriendsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppThemes.colors(context);
     final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
     final fullName =
         '${profile?.user.firstName ?? ''} ${profile?.user.lastName ?? ''}';
-    final initial = profile?.user.firstName.isNotEmpty == null
-        ? profile!.user.firstName[0].toUpperCase
-        : 'N';
+    // final initial = profile?.user.firstName.isNotEmpty == null
+    //     ? profile!.user.firstName[0].toUpperCase
+    //     : 'N';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 

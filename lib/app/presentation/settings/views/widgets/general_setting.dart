@@ -8,59 +8,78 @@ class GeneralSetting extends StatelessWidget {
   const GeneralSetting({super.key});
 
   void _showEditNameDialog(BuildContext context, SettingsViewModel vm) {
-    final firstName = vm.profile?.user.firstName ?? '';
-    final lastName = vm.profile?.user.lastName ?? '';
+    // final firstName = vm.profile?.user.firstName ?? '';
+    // final lastName = vm.profile?.user.lastName ?? '';
 
-    final firstController = TextEditingController(text: firstName);
-    final lastController = TextEditingController(text: lastName);
+    // final firstController = TextEditingController(text: firstName);
+    // final lastController = TextEditingController(text: lastName);
 
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContent) {
-        return Consumer<SettingsViewModel>(
-          builder: (context, vm, child) {
-            return AlertDialog(
-              title: const Text('Sửa tên'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: firstController,
-                    decoration: const InputDecoration(
-                      labelText: 'Tên đệm/Tên gọi',
-                    ),
-                  ),
-                  TextField(
-                    controller: lastController,
-                    decoration: const InputDecoration(labelText: 'Họ'),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: vm.isUpdating
-                      ? null
-                      : () => Navigator.pop(context),
-                  child: const Text('Hủy'),
-                ),
-                TextButton(
-                  onPressed: vm.isUpdating
-                      ? null
-                      : () {
-                          vm.updateUserName(
-                            firstName: firstController.text,
-                            lastName: lastController.text,
-                          );
-                          Navigator.pop(context);
-                        },
-                  child: Text(vm.isUpdating ? 'Đang lưu...' : 'Lưu'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+    // showDialog(
+    //   context: context,
+    //   builder: (BuildContext dialogContent) {
+    //     return AlertDialog(
+    //       title: Text(
+    //         'Sửa tên',
+    //         style: AppFonts.style.title.normal(dialogContent).bold(),
+    //       ),
+    //       content: Column(
+    //         mainAxisSize: MainAxisSize.min,
+    //         children: [
+    //           TextField(
+    //             controller: firstController,
+    //             decoration: InputDecoration(
+    //               labelText: 'Tên đệm/Tên gọi',
+    //               labelStyle: AppFonts.style.body.variant(dialogContent),
+    //             ),
+    //             style: AppFonts.style.bodyLarge.normal(dialogContent),
+    //           ),
+    //           TextField(
+    //             controller: lastController,
+    //             decoration: InputDecoration(
+    //               labelText: 'Họ',
+    //               labelStyle: AppFonts.style.body.variant(dialogContent),
+    //             ),
+    //             style: AppFonts.style.bodyLarge.normal(dialogContent),
+    //           ),
+    //         ],
+    //       ),
+    //       actions: [
+    //         TextButton(
+    //           onPressed: context.read<SettingsViewModel>().isUpdating
+    //               ? null
+    //               : () => Navigator.pop(dialogContent),
+    //           child: Text(
+    //             'Hủy',
+    //             style: AppFonts.style.bodyLarge.normal(dialogContent),
+    //           ),
+    //         ),
+    //         Consumer<SettingsViewModel>(
+    //           builder: (context, vm, child) {
+    //             return TextButton(
+    //               onPressed: vm.isUpdating
+    //                   ? null
+    //                   : () async {
+    //                       await vm.updateUserName(
+    //                         firstName: firstController.text,
+    //                         lastName: lastController.text,
+    //                       );
+    //                       if (context.mounted) {
+    //                         Navigator.pop(context);
+    //                       }
+    //                     },
+    //               child: Text(
+    //                 vm.isUpdating ? 'Đang lưu...' : 'Lưu',
+    //                 style: vm.isUpdating
+    //                     ? AppFonts.style.bodyLarge.variant(context)
+    //                     : AppFonts.style.bodyLarge.primary(context).bold(),
+    //               ),
+    //             );
+    //           },
+    //         ),
+    //       ],
+    //     );
+    //   },
+    // );
   }
 
   @override

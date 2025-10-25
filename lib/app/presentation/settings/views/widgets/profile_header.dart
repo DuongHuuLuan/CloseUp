@@ -4,22 +4,20 @@ import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/core/styles/themes.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final color = AppThemes.colors(context);
     final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
     final fullName =
         '${profile?.user.firstName ?? ''} ${profile?.user.lastName ?? ''}';
-    final initial = profile?.user.firstName.isNotEmpty == true
-        ? profile!.user.firstName[0].toUpperCase()
-        : 'N';
+    // final initial = profile?.user.firstName.isNotEmpty == true
+    //     ? profile!.user.firstName[0].toUpperCase()
+    //     : 'N';
     return Center(
       child: Column(
         children: [
