@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/app/presentation/shared/camera_card.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/post_card.dart';
+import 'package:locket_clone/app/presentation/shared/camera_card.dart';
 import 'package:provider/provider.dart';
 import '../../shared/custom_button.dart';
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});
-  final PageController _pageController = PageController();
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
-
+    final pageControllerProvider = context.watch<PageControllerProvider>();
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -53,14 +54,14 @@ class HomePage extends StatelessWidget {
       body: vm.isLoading
           ? const Center(child: CircularProgressIndicator())
           : PageView.builder(
-              controller: _pageController,
+              controller: pageControllerProvider.pageController,
               scrollDirection: Axis.vertical,
               itemCount: vm.receivedPosts.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) return const Home();
                 final post = vm.receivedPosts[index - 1];
                 return PostCard(
-                  parentController: _pageController,
+                  parentController: pageControllerProvider.pageController,
                   postItem: post,
                 );
               },
@@ -79,6 +80,7 @@ class Home extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          //camera
           CameraCard(height: 300, width: 300, borderRadius: 30),
 
           const SizedBox(height: 30),
@@ -98,7 +100,14 @@ class Home extends StatelessWidget {
                 CustomButton(
                   icon: Icons.camera_alt,
                   iconSize: 28,
-                  onPressed: () {},
+                  onPressed: () async {
+                    final provider = context.read<CameraProvider>();
+                    final file = await provider.takePicture();
+                    if (file != null) {
+                      print('Picture saved at: ${file.path}');
+                      // bạn có thể push trang xem ảnh, lưu vào gallery, ...
+                    }
+                  },
                   btnWidth: 70,
                   btnHeight: 70,
                   radius: 35,
@@ -106,7 +115,10 @@ class Home extends StatelessWidget {
                 CustomButton(
                   icon: Icons.flip_camera_android,
                   iconSize: 28,
-                  onPressed: () {},
+                  onPressed: () async {
+                    final provider = context.read<CameraProvider>();
+                    await provider.flipCamera();
+                  },
                   btnWidth: 70,
                   btnHeight: 70,
                   radius: 35,

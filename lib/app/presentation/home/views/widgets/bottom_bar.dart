@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
+import 'package:provider/provider.dart';
 
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key});
@@ -28,7 +30,10 @@ class BottomBar extends StatelessWidget {
           CustomButton(
             icon: Icons.camera_alt,
             iconSize: 28,
-            onPressed: () {},
+            onPressed: () {
+              final pageController = context.read<PageControllerProvider>();
+              pageController.goToPage(0);
+            },
             btnWidth: 70,
             btnHeight: 70,
             radius: 35,

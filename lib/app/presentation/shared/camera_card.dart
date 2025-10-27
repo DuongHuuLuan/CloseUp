@@ -1,5 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
+import 'package:provider/provider.dart';
 
 class CameraCard extends StatefulWidget {
   final double height;
@@ -19,61 +21,68 @@ class CameraCard extends StatefulWidget {
   State<CameraCard> createState() => _CameraCardState();
 }
 
-class _CameraCardState extends State<CameraCard> {
-  CameraController? _controller;
-  bool _isInitialized = false;
+class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
+  late CameraProvider cameraProvider;
 
   @override
   void initState() {
     super.initState();
-    _initCamera();
-  }
-
-  Future<void> _initCamera() async {
-    final cameras = await availableCameras();
-    if (cameras.isNotEmpty) {
-      _controller = CameraController(cameras[0], ResolutionPreset.medium);
-      await _controller!.initialize();
-      if (!mounted) return;
-      setState(() {
-        _isInitialized = true;
-      });
-    }
+    WidgetsBinding.instance.addObserver(this);
+    cameraProvider = context.read<CameraProvider>();
+    // Khởi tạo camera khi page lần đầu build
+    cameraProvider.resetCamera();
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    cameraProvider.controller?.dispose(); // Giải phóng buffer
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (!_isInitialized || _controller == null) {
-      return Container(
-        height: widget.height,
-        width: widget.width,
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-        ),
-        child: const Center(child: CircularProgressIndicator()),
-      );
-    }
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!cameraProvider.isInitialized) return;
 
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          child: SizedBox(
+    if (state == AppLifecycleState.inactive) {
+      cameraProvider.controller?.dispose();
+    } else if (state == AppLifecycleState.resumed) {
+      cameraProvider.resetCamera();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CameraProvider>(
+      builder: (context, cameraProvider, child) {
+        if (!cameraProvider.isInitialized ||
+            cameraProvider.controller == null) {
+          return Container(
             height: widget.height,
             width: widget.width,
-            child: CameraPreview(_controller!),
-          ),
-        ),
-        if (widget.overlay != null) widget.overlay!,
-      ],
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+            ),
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+              child: SizedBox(
+                height: widget.height,
+                width: widget.width,
+                child: CameraPreview(cameraProvider.controller!),
+              ),
+            ),
+            if (widget.overlay != null) widget.overlay!,
+          ],
+        );
+      },
     );
   }
 }
