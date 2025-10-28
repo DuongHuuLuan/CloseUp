@@ -18,9 +18,9 @@ import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/edit_photo_page.dart';
 import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
-import 'package:locket_clone/app/presentation/others/views/about_us_page.dart';
-import 'package:locket_clone/app/presentation/others/views/explore_page.dart';
-import 'package:locket_clone/app/presentation/others/views/faq_page.dart';
+import 'package:locket_clone/app/presentation/others/about/views/about_page.dart';
+import 'package:locket_clone/app/presentation/others/explore/views/explore_page.dart';
+import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
 import 'package:provider/provider.dart';
@@ -141,7 +141,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/about_us',
       name: 'about_us',
-      builder: (context, state) => const AboutUsPage(),
+      builder: (context, state) => const AboutPage(),
     ),
     GoRoute(
       path: '/faq',
