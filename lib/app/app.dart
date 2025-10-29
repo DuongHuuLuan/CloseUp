@@ -1,36 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/router.dart';
-import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
-import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 
-import 'package:provider/provider.dart';
-
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final CameraProvider _cameraProvider;
+  late Future<void> _initFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _cameraProvider = CameraProvider();
+    _initFuture = _cameraProvider.initCamera();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider<CameraProvider>(
-          create: (_) => CameraProvider()..initCamera(),
-        ),
-        ChangeNotifierProvider<PageControllerProvider>(
-          create: (context) => PageControllerProvider(),
-        ),
-        Provider<LocalDataSource>(create: (context) => LocalDataSource.I),
-        Provider<String>(create: (context) => 'u0'),
-      ],
-      child: MaterialApp.router(
-        title: 'Locket Clone',
-        routerConfig: appRouter,
-        debugShowCheckedModeBanner: false,
-        theme: AppThemes.lightTheme,
-        darkTheme: AppThemes.darkTheme,
-        themeMode: ThemeMode.system,
-      ),
+    // chờ init xong rồi mới bọc MultiProvider -> MaterialApp.router
+    return FutureBuilder<void>(
+      future: _initFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const MaterialApp(
+            home: Scaffold(body: Center(child: CircularProgressIndicator())),
+          );
+        }
+
+        return MultiProvider(
+          providers: [
+            ChangeNotifierProvider<CameraProvider>.value(
+              value: _cameraProvider,
+            ),
+            ChangeNotifierProvider<PageControllerProvider>(
+              create: (_) => PageControllerProvider(),
+            ),
+            Provider<LocalDataSource>(create: (_) => LocalDataSource.I),
+            Provider<String>(create: (_) => 'u0'),
+          ],
+          child: MaterialApp.router(
+            title: 'Locket Clone',
+            routerConfig: appRouter,
+            debugShowCheckedModeBanner: false,
+            theme: AppThemes.lightTheme,
+            darkTheme: AppThemes.darkTheme,
+            themeMode: ThemeMode.system,
+          ),
+        );
+      },
     );
+  }
+
+  @override
+  void dispose() {
+    _cameraProvider.dispose();
+    super.dispose();
   }
 }

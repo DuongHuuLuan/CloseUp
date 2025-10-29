@@ -136,8 +136,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/edit_photo',
       name: 'edit_photo',
-      builder: (context, state) => const EditPhotoPage(),
+      builder: (context, state) {
+        final imagePath = state.extra is String ? state.extra as String : null;
+        print('📸 GoRoute nhận được extra: $imagePath');
+        return EditPhotoPage(imagePath: imagePath);
+      },
     ),
+
     GoRoute(
       path: '/about_us',
       name: 'about_us',

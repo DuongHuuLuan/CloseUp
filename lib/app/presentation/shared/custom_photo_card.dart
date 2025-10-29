@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 class CustomPhotoCard extends StatelessWidget {
@@ -32,7 +33,10 @@ class CustomPhotoCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.network(imagePath, fit: BoxFit.cover),
+            if (imagePath.isNotEmpty)
+              Image.file(File(imagePath), fit: BoxFit.cover)
+            else
+              Container(color: Colors.grey),
             if (overlay != null)
               Positioned(
                 bottom: 10,

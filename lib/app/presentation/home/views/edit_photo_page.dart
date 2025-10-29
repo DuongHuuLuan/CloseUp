@@ -1,11 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:locket_clone/app/presentation/shared/custom_photo_card.dart';
+import 'package:locket_clone/app/presentation/shared/custom_search.dart';
 
 class EditPhotoPage extends StatelessWidget {
-  const EditPhotoPage({super.key});
+  final String? imagePath;
+  const EditPhotoPage({super.key, this.imagePath});
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +46,19 @@ class EditPhotoPage extends StatelessWidget {
                   btnHeight: 40,
                   btnWidth: 40,
                   radius: 20,
-                  onPressed: () {
-                    context.push('/');
+                  onPressed: () async {
+                    if (imagePath != null) {
+                      final file = File(imagePath!);
+                      if (await file.exists()) {
+                        await file.delete(); // xoá ảnh vừa chụp
+                      }
+                    }
+                    context.pop(); // quay lại trang trước
                   },
                   icon: Icons.arrow_back,
                   iconSize: 25,
                 ),
+
                 const SizedBox(width: 10),
                 CustomButton(
                   btnHeight: 40,
@@ -73,17 +83,21 @@ class EditPhotoPage extends StatelessWidget {
               child: Column(
                 children: [
                   CustomPhotoCard(
-                    imagePath: 'assets/images/test.png',
+                    imagePath: imagePath ?? '',
                     height: 330,
                     width: 330,
                     borderRadius: 30,
-                    overlay: CustomButton(
-                      label: 'Tung tung tung sahurrrr',
-                      icon: Icons.agriculture,
-                      btnWidth: 200,
-                      btnHeight: 30,
-                      btnColor: AppColors.secondary,
-                      onPressed: () {},
+                    overlay: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: CustomSearch(
+                        hintText: "Nhập tiêu đề....",
+                        onChanged: (value) {
+                          // xử lý khi nhập text
+                        },
+                        onTap: () {
+                          // xử lý khi tap vào input
+                        },
+                      ),
                     ),
                   ),
                 ],

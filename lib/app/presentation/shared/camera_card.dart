@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -55,9 +58,74 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Consumer<CameraProvider>(
       builder: (context, cameraProvider, child) {
-        if (!cameraProvider.isInitialized ||
+        Widget childWidget;
+
+        if (cameraProvider.lastPicture != null) {
+          childWidget = Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(widget.borderRadius),
+                child: Image.file(
+                  File(cameraProvider.lastPicture!.path),
+                  height: widget.height,
+                  width: widget.width,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              // Nút xóa
+              Positioned(
+                top: 8,
+                right: 8,
+                child: GestureDetector(
+                  onTap: () async {
+                    cameraProvider.lastPicture = null;
+                    await cameraProvider.controller?.resumePreview();
+                    cameraProvider.notifyListeners();
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black45,
+                      shape: BoxShape.circle,
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
+              // Nút edit
+              Positioned(
+                top: 8,
+                right: 50,
+                child: GestureDetector(
+                  onTap: () {
+                    context.push(
+                      '/edit_photo',
+                      extra: cameraProvider.lastPicture!.path,
+                    );
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black45,
+                      shape: BoxShape.circle,
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.edit,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        } else if (!cameraProvider.isInitialized ||
             cameraProvider.controller == null) {
-          return Container(
+          childWidget = Container(
             height: widget.height,
             width: widget.width,
             decoration: BoxDecoration(
@@ -66,21 +134,20 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
             ),
             child: const Center(child: CircularProgressIndicator()),
           );
+        } else {
+          childWidget = ClipRRect(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            child: SizedBox(
+              height: widget.height,
+              width: widget.width,
+              child: CameraPreview(cameraProvider.controller!),
+            ),
+          );
         }
 
         return Stack(
           alignment: Alignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(widget.borderRadius),
-              child: SizedBox(
-                height: widget.height,
-                width: widget.width,
-                child: CameraPreview(cameraProvider.controller!),
-              ),
-            ),
-            if (widget.overlay != null) widget.overlay!,
-          ],
+          children: [childWidget, if (widget.overlay != null) widget.overlay!],
         );
       },
     );

@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import '../../shared/custom_button.dart';
 
 class HomePage extends StatelessWidget {
-  HomePage({super.key});
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -103,15 +103,18 @@ class Home extends StatelessWidget {
                   onPressed: () async {
                     final provider = context.read<CameraProvider>();
                     final file = await provider.takePicture();
+
                     if (file != null) {
-                      print('Picture saved at: ${file.path}');
-                      // bạn có thể push trang xem ảnh, lưu vào gallery, ...
-                    }
+                      if (!context.mounted) return; // tránh lỗi async
+
+                      context.push('/edit_photo', extra: file.path);
+                    } else {}
                   },
                   btnWidth: 70,
                   btnHeight: 70,
                   radius: 35,
                 ),
+
                 CustomButton(
                   icon: Icons.flip_camera_android,
                   iconSize: 28,

@@ -5,20 +5,26 @@ class CameraProvider extends ChangeNotifier {
   List<CameraDescription>? _cameras;
   CameraController? _controller;
   bool _isInitialized = false;
-
+  XFile? lastPicture;
   CameraController? get controller => _controller;
   bool get isInitialized => _isInitialized;
 
   // Khởi tạo camera
   Future<void> initCamera() async {
     _cameras = await availableCameras();
-    if (_cameras!.isNotEmpty) {
-      _controller = CameraController(_cameras![0], ResolutionPreset.medium);
-      await _controller!.initialize();
-      _isInitialized = true;
-      notifyListeners();
-    }
+    if (_cameras!.isEmpty) return;
+
+    _controller = CameraController(
+      _cameras!.first,
+      ResolutionPreset.medium,
+      enableAudio: false,
+    );
+
+    await _controller!.initialize();
+    _isInitialized = true;
+    notifyListeners(); // <-- rất quan trọng
   }
+
 
   Future<void> flipCamera() async {
     if (_cameras == null || _cameras!.length < 2) return;
@@ -51,11 +57,20 @@ class CameraProvider extends ChangeNotifier {
 
     try {
       final file = await _controller!.takePicture();
+      lastPicture = file;
+      print('Picture saved at: ${lastPicture?.path}');
+
+      notifyListeners();
       return file;
     } catch (e) {
       debugPrint('Error taking picture: $e');
       return null;
     }
+  }
+
+  void setLastPicture(XFile file) {
+    lastPicture = file;
+    notifyListeners();
   }
 
   @override

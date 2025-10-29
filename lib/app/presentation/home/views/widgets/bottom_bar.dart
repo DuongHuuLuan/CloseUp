@@ -32,6 +32,7 @@ class BottomBar extends StatelessWidget {
             iconSize: 28,
             onPressed: () {
               final pageController = context.read<PageControllerProvider>();
+
               pageController.goToPage(0);
             },
             btnWidth: 70,

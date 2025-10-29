@@ -43,6 +43,7 @@ class _PostCardState extends State<PostCard> {
   Widget build(BuildContext context) {
     final post = widget.postItem.post;
     final user = widget.postItem.user;
+
     return Stack(
       children: [
         NotificationListener<ScrollNotification>(

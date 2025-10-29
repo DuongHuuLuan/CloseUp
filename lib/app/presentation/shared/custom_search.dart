@@ -54,51 +54,51 @@ class CustomSearch extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(
-                  Icons.favorite,
-                  size: 20,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.greenAccent
-                      : colorScheme.primary,
-                ),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.thumb_up,
-                  size: 20,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.greenAccent
-                      : colorScheme.primary,
-                ),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.fire_extinguisher,
-                  size: 20,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.greenAccent
-                      : colorScheme.primary,
-                ),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.more,
-                  size: 20,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.greenAccent
-                      : colorScheme.primary,
-                ),
-                onPressed: () {},
-              ),
-            ],
-          ),
+          // Row(
+          //   mainAxisSize: MainAxisSize.min,
+          //   children: [
+          //     IconButton(
+          //       icon: Icon(
+          //         Icons.favorite,
+          //         size: 20,
+          //         color: theme.brightness == Brightness.dark
+          //             ? Colors.greenAccent
+          //             : colorScheme.primary,
+          //       ),
+          //       onPressed: () {},
+          //     ),
+          //     IconButton(
+          //       icon: Icon(
+          //         Icons.thumb_up,
+          //         size: 20,
+          //         color: theme.brightness == Brightness.dark
+          //             ? Colors.greenAccent
+          //             : colorScheme.primary,
+          //       ),
+          //       onPressed: () {},
+          //     ),
+          //     IconButton(
+          //       icon: Icon(
+          //         Icons.fire_extinguisher,
+          //         size: 20,
+          //         color: theme.brightness == Brightness.dark
+          //             ? Colors.greenAccent
+          //             : colorScheme.primary,
+          //       ),
+          //       onPressed: () {},
+          //     ),
+          //     IconButton(
+          //       icon: Icon(
+          //         Icons.more,
+          //         size: 20,
+          //         color: theme.brightness == Brightness.dark
+          //             ? Colors.greenAccent
+          //             : colorScheme.primary,
+          //       ),
+          //       onPressed: () {},
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );
