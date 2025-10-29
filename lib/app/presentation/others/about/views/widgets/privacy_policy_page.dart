@@ -1,117 +1,255 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/presentation/others/about/data/privacy.dart';
+import 'package:locket_clone/app/presentation/others/about/viewmodels/privacy_vm.dart';
+import 'package:go_router/go_router.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<PrivacyViewModel>();
+    final radius = BorderRadius.circular(16);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Chính sách bảo mật"),
-        elevation: 0,
+        title: const Text('Chính sách bảo mật'),
         centerTitle: true,
+        elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'CHÍNH SÁCH BẢO MẬT',
-                style: AppFonts.style.headline.normal(context),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).colorScheme.primary.withOpacity(0.95),
+                  Theme.of(context).colorScheme.primary.withOpacity(0.7),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              const SizedBox(height: 10),
-              Text(
-                'Chúng tôi tôn trọng và bảo vệ quyền riêng tư của người dùng. '
-                'Chính sách này giải thích cách chúng tôi thu thập, sử dụng, và bảo vệ thông tin cá nhân của bạn khi sử dụng ứng dụng.',
-                style: AppFonts.style.bodyLarge.normal(context),
+              borderRadius: BorderRadius.vertical(bottom: radius.bottomLeft),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: Colors.white.withOpacity(0.15),
+                    child: const Icon(Icons.shield_outlined, size: 28),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'CHÍNH SÁCH BẢO MẬT',
+                          style: AppFonts.style.headline.normal(context),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Quyền riêng tư & an toàn thông tin',
+                          style: AppFonts.style.bodySmall.variant(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => vm.sendEmail(context),
+                    tooltip: 'Liên hệ hỗ trợ',
+                    icon: const Icon(Icons.email_outlined),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              Text(
-                '1. Thông tin chúng tôi thu thập',
-                style: AppFonts.style.titleLarge.bold(),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '- Thông tin tài khoản: Bao gồm họ tên, địa chỉ email, ảnh đại diện (nếu có).\n'
-                '- Dữ liệu hoạt động: Như bài đăng, hình ảnh, bình luận hoặc tin nhắn bạn gửi trong ứng dụng.\n'
-                '- Thông tin thiết bị: bao gồm loại thiết bị, hệ điều hành, địa chỉ IP, và ngôn ngữ hệ thống.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                '2. Cách chúng tôi sử dụng thông tin',
-                style: AppFonts.style.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '- Cung cấp và cải thiện dịch vụ.\n'
-                '- Cá nhân hóa trải nghiệm người dùng.\n'
-                '- Liên hệ khi cần hỗ trợ hoặc thông báo cập nhật.\n'
-                '- Đảm bảo an toàn tài khoản và ngăn chặn hành vi gian lận.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-              const SizedBox(height: 24),
-              Text('3. Chia sẻ thông tin', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Chúng tôi không chia sẻ thông tin cá nhân của bạn với bên thứ ba, '
-                'trừ khi được bạn đồng ý hoặc khi pháp luật yêu cầu.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Scrollbar(
+                controller: vm.scrollController,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: vm.scrollController,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Giới thiệu', style: AppFonts.style.titleLarge),
+                        const SizedBox(height: 8),
+                        Text(
+                          Privacy.privacyIntro,
+                          style: AppFonts.style.bodyLarge.normal(context),
+                        ),
+                        const SizedBox(height: 16),
 
-              const SizedBox(height: 24),
-              Text('4. Quyền của người dùng', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Bạn có quyền:\n'
-                '- Xem, chỉnh sửa hoặc xóa dữ liệu cá nhân của mình.\n'
-                '- Thu hồi sự đồng ý đối với việc xử lý dữ liệu.\n'
-                '- Gửi yêu cầu qua phần “Liên hệ hỗ trợ” trong ứng dụng.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
+                        ...Privacy.privacySections.map((section) {
+                          return Column(
+                            children: [
+                              ExpansionTile(
+                                tilePadding: EdgeInsets.zero,
+                                childrenPadding: const EdgeInsets.only(
+                                  top: 8,
+                                  bottom: 8,
+                                ),
+                                title: Text(
+                                  section['title']!,
+                                  style: AppFonts.style.titleLarge,
+                                ),
+                                children: [
+                                  Text(
+                                    section['content']!,
+                                    style: AppFonts.style.bodyLarge.normal(
+                                      context,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Divider(),
+                            ],
+                          );
+                        }).toList(),
 
-              const SizedBox(height: 24),
-              Text('5. Bảo mật dữ liệu', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Chúng tôi áp dụng các biện pháp kỹ thuật và tổ chức phù hợp để '
-                'bảo vệ dữ liệu của bạn khỏi truy cập trái phép, mất mát hoặc lạm dụng.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text('6. Cập nhật chính sách', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Chính sách này có thể được cập nhật theo thời gian. '
-                'Mọi thay đổi sẽ được thông báo trong ứng dụng hoặc qua email (nếu cần).',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text('7. Liên hệ', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Nếu bạn có bất kỳ câu hỏi hoặc góp ý nào về chính sách bảo mật, '
-                'vui lòng liên hệ với chúng tôi qua email: support@yourapp.com',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 32),
-              Center(
-                child: Text(
-                  '© 2025 Locket Clone. Tất cả các quyền được bảo lưu.',
-                  style: AppFonts.style.bodySmall.variant(context),
-                  textAlign: TextAlign.center,
+                        _buildContactSection(context, vm),
+                        _buildAcceptSection(context, vm),
+                        _buildFooter(context),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: vm.showBackToTop
+          ? FloatingActionButton.small(
+              onPressed: vm.scrollToTop,
+              tooltip: 'Quay lên đầu',
+              child: const Icon(Icons.arrow_upward),
+            )
+          : null,
+    );
+  }
+
+  Widget _buildContactSection(BuildContext context, PrivacyViewModel vm) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('7. Liên hệ', style: AppFonts.style.titleLarge.bold()),
+        const SizedBox(height: 8),
+        Text(
+          'Nếu bạn có bất kỳ câu hỏi nào về chính sách bảo mật, vui lòng liên hệ: ${vm.supportEmail}',
+          style: AppFonts.style.bodyLarge.normal(context),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              onPressed: () => vm.copyEmail(context),
+              icon: const Icon(Icons.copy_outlined),
+              tooltip: 'Sao chép email',
+            ),
+            IconButton(
+              onPressed: () => vm.sendEmail(context),
+              icon: const Icon(Icons.send_outlined),
+              tooltip: 'Gửi email',
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _buildAcceptSection(BuildContext context, PrivacyViewModel vm) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Checkbox(
+              value: vm.accepted,
+              onChanged: (v) => vm.toggleAccept(v ?? false),
+            ),
+            Expanded(
+              child: Text(
+                'Tôi đã đọc và đồng ý với Chính sách bảo mật',
+                style: AppFonts.style.bodyLarge.normal(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: vm.accepted
+                ? () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Xác nhận'),
+                        content: const Text(
+                          'Cảm ơn bạn đã đồng ý với Chính sách bảo mật.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => context.pop(),
+                            child: const Text('Đóng'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                : null,
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              vm.accepted ? 'Đã đồng ý' : 'Đồng ý với chính sách',
+              style: AppFonts.style.bodyLarge.bold(),
+            ),
           ),
         ),
-      ),
+      ],
+    );
+  }
+
+  Widget _buildFooter(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(height: 16),
+        Center(
+          child: Text(
+            '© 2025 Locket Clone. Tất cả các quyền được bảo lưu.',
+            style: AppFonts.style.bodySmall.variant(context),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
     );
   }
 }

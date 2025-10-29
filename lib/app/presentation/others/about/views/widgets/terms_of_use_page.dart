@@ -1,126 +1,255 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/presentation/others/about/data/terms.dart';
+import 'package:locket_clone/app/presentation/others/about/viewmodels/terms_vm.dart';
+import 'package:go_router/go_router.dart';
 
 class TermsOfUsePage extends StatelessWidget {
   const TermsOfUsePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<TermsViewModel>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Điều khoản sử dụng'),
         centerTitle: true,
         elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('ĐIỀU KHOẢN SỬ DỤNG', style: AppFonts.style.headline),
-              const SizedBox(height: 12),
-              Text(
-                'Vui lòng đọc kỹ các điều khoản dưới đây trước khi sử dụng ứng dụng. '
-                'Khi bạn truy cập hoặc sử dụng ứng dụng, bạn đồng ý tuân thủ toàn bộ các điều khoản được nêu trong tài liệu này.',
-                style: AppFonts.style.bodyLarge.normal(context),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).colorScheme.primary.withOpacity(0.95),
+                  Theme.of(context).colorScheme.primary.withOpacity(0.7),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(14),
+              ),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: Colors.white.withOpacity(0.12),
+                  child: const Icon(Icons.rule_folder, size: 26),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ĐIỀU KHOẢN SỬ DỤNG',
+                        style: AppFonts.style.headline.normal(context),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Quy định và trách nhiệm khi sử dụng dịch vụ',
+                        style: AppFonts.style.bodySmall.variant(context),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => vm.sendEmail(context),
+                  icon: const Icon(Icons.email_outlined),
+                  tooltip: 'Liên hệ hỗ trợ',
+                ),
+              ],
+            ),
+          ),
 
-              const SizedBox(height: 24),
-              Text('1. Chấp nhận điều khoản', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Bằng cách sử dụng ứng dụng, bạn xác nhận rằng mình đã đọc, hiểu và đồng ý với các điều khoản này. '
-                'Nếu bạn không đồng ý, vui lòng ngừng sử dụng ứng dụng ngay lập tức.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Scrollbar(
+                controller: vm.scrollController,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: vm.scrollController,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Giới thiệu', style: AppFonts.style.titleLarge),
+                        const SizedBox(height: 8),
+                        Text(
+                          Terms.intro,
+                          style: AppFonts.style.bodyLarge.normal(context),
+                        ),
+                        const SizedBox(height: 12),
 
-              const SizedBox(height: 24),
-              Text('2. Mục đích sử dụng', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Ứng dụng được thiết kế nhằm cung cấp không gian chia sẻ hình ảnh và kết nối bạn bè. '
-                'Người dùng có trách nhiệm sử dụng ứng dụng đúng mục đích, không vi phạm pháp luật hoặc xâm phạm quyền riêng tư của người khác.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
+                        ...Terms.sections.map((section) {
+                          return Column(
+                            children: [
+                              _buildSectionTile(
+                                context: context,
+                                title: section['title']!,
+                                content: section['content']!,
+                              ),
+                              const Divider(),
+                            ],
+                          );
+                        }).toList(),
 
-              const SizedBox(height: 24),
-              Text('3. Nội dung bị cấm', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                '- Chia sẻ nội dung phản cảm, bạo lực hoặc vi phạm thuần phong mỹ tục.\n'
-                '- Đăng tải thông tin sai lệch, xúc phạm, hoặc bôi nhọ người khác.\n'
-                '- Lạm dụng ứng dụng cho mục đích quảng cáo, lừa đảo hoặc gây hại.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text(
-                '4. Quyền sở hữu nội dung',
-                style: AppFonts.style.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Mọi nội dung bạn đăng tải (hình ảnh, bài viết, bình luận,...) vẫn thuộc quyền sở hữu của bạn. '
-                'Tuy nhiên, bằng việc đăng tải, bạn cho phép chúng tôi được quyền hiển thị, lưu trữ và xử lý nội dung đó '
-                'để vận hành dịch vụ theo chính sách bảo mật.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text(
-                '5. Trách nhiệm của người dùng',
-                style: AppFonts.style.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Bạn chịu hoàn toàn trách nhiệm về nội dung mình chia sẻ. '
-                'Chúng tôi không chịu trách nhiệm đối với bất kỳ thiệt hại hoặc tranh chấp nào phát sinh '
-                'từ hành động của người dùng trong quá trình sử dụng ứng dụng.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text('6. Giới hạn trách nhiệm', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Chúng tôi luôn nỗ lực cung cấp dịch vụ ổn định, nhưng không đảm bảo ứng dụng sẽ không có lỗi '
-                'hoặc gián đoạn. Trong mọi trường hợp, chúng tôi không chịu trách nhiệm với các thiệt hại '
-                'gián tiếp hoặc mất mát dữ liệu do việc sử dụng ứng dụng.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text('7. Sửa đổi điều khoản', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Chúng tôi có thể cập nhật hoặc thay đổi các điều khoản này bất kỳ lúc nào. '
-                'Người dùng sẽ được thông báo khi có thay đổi, và việc tiếp tục sử dụng ứng dụng đồng nghĩa '
-                'với việc bạn chấp nhận các điều khoản mới.',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 24),
-              Text('8. Liên hệ', style: AppFonts.style.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'Nếu bạn có bất kỳ câu hỏi hoặc góp ý nào liên quan đến điều khoản sử dụng, '
-                'vui lòng liên hệ với chúng tôi qua email: support@yourapp.com',
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-
-              const SizedBox(height: 32),
-              Center(
-                child: Text(
-                  '© 2025 Locket Clone. Tất cả các quyền được bảo lưu.',
-                  style: AppFonts.style.bodySmall.variant(context),
-                  textAlign: TextAlign.center,
+                        _buildContactSection(context, vm),
+                        _buildAcceptSection(context, vm),
+                        _buildFooter(context),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: vm.showBackToTop
+          ? FloatingActionButton.small(
+              onPressed: vm.scrollToTop,
+              child: const Icon(Icons.arrow_upward),
+            )
+          : null,
+    );
+  }
+
+  Widget _buildSectionTile({
+    required BuildContext context,
+    required String title,
+    required String content,
+  }) {
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(top: 8, bottom: 8),
+      title: Text(title, style: AppFonts.style.titleLarge),
+      children: [
+        Text(content, style: AppFonts.style.bodyLarge.normal(context)),
+      ],
+    );
+  }
+
+  Widget _buildContactSection(BuildContext context, TermsViewModel vm) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('8. Liên hệ', style: AppFonts.style.titleLarge.bold()),
+        const SizedBox(height: 8),
+        Text(
+          'Nếu bạn có bất kỳ câu hỏi nào về điều khoản sử dụng, vui lòng liên hệ: ${vm.supportEmail}',
+          style: AppFonts.style.bodyLarge.normal(context),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              onPressed: () => vm.copyEmail(context),
+              icon: const Icon(Icons.copy_outlined),
+              tooltip: 'Sao chép email',
+            ),
+            IconButton(
+              onPressed: () => vm.sendEmail(context),
+              icon: const Icon(Icons.send_outlined),
+              tooltip: 'Gửi email',
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _buildAcceptSection(BuildContext context, TermsViewModel vm) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Checkbox(
+              value: vm.accepted,
+              onChanged: (v) => vm.toggleAccept(v ?? false),
+            ),
+            Expanded(
+              child: Text(
+                'Tôi đã đọc và đồng ý với Điều khoản sử dụng',
+                style: AppFonts.style.bodyLarge.normal(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: vm.accepted
+                ? () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Xác nhận'),
+                        content: const Text(
+                          'Cảm ơn bạn đã đồng ý với Điều khoản sử dụng.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => context.pop(),
+                            child: const Text('Đóng'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                : null,
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              vm.accepted ? 'Đã đồng ý' : 'Đồng ý với điều khoản',
+              style: AppFonts.style.bodyLarge.bold(),
+            ),
           ),
         ),
-      ),
+      ],
+    );
+  }
+
+  Widget _buildFooter(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(height: 16),
+        Center(
+          child: Text(
+            '© 2025 Locket Clone. Tất cả các quyền được bảo lưu.',
+            style: AppFonts.style.bodySmall.variant(context),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
     );
   }
 }

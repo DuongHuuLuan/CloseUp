@@ -94,6 +94,7 @@ class _FaqViewContentState extends State<_FaqViewContent> {
                   ),
                   const Spacer(),
                   TextButton.icon(
+                    icon: Icon(Icons.mail_outline),
                     onPressed: () async {
                       await actionViewModel.copySupportEmail();
                       _showCopySnackBar(vm.supportEmail);

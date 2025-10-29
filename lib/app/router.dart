@@ -18,13 +18,18 @@ import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/edit_photo_page.dart';
 import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
+import 'package:locket_clone/app/presentation/others/about/viewmodels/open_source_vm.dart';
+import 'package:locket_clone/app/presentation/others/about/viewmodels/privacy_vm.dart';
+import 'package:locket_clone/app/presentation/others/about/viewmodels/terms_vm.dart';
 import 'package:locket_clone/app/presentation/others/about/views/about_page.dart';
+import 'package:locket_clone/app/presentation/others/about/views/widgets/open_source_licenses_page.dart';
+import 'package:locket_clone/app/presentation/others/about/views/widgets/privacy_policy_page.dart';
+import 'package:locket_clone/app/presentation/others/about/views/widgets/terms_of_use_page.dart';
 import 'package:locket_clone/app/presentation/others/explore/views/explore_page.dart';
 import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
-import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:provider/provider.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -149,6 +154,32 @@ final GoRouter appRouter = GoRouter(
       path: '/about_us',
       name: 'about_us',
       builder: (context, state) => const AboutPage(),
+      routes: [
+        GoRoute(
+          path: 'privacy',
+          name: 'privacy_policy',
+          builder: (context, state) => ChangeNotifierProvider(
+            create: (_) => PrivacyViewModel(),
+            child: const PrivacyPolicyPage(),
+          ),
+        ),
+        GoRoute(
+          path: 'terms',
+          name: 'terms_of_use',
+          builder: (context, state) => ChangeNotifierProvider(
+            create: (_) => TermsViewModel(),
+            child: const TermsOfUsePage(),
+          ),
+        ),
+        GoRoute(
+          path: 'licenses',
+          name: 'open_source_licenses',
+          builder: (context, state) => ChangeNotifierProvider(
+            create: (_) => OpenSourceViewModel(),
+            child: const OpenSourceLicensesPage(),
+          ),
+        ),
+      ],
     ),
     GoRoute(
       path: '/faq',

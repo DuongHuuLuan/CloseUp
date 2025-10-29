@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/others/about/views/widgets/about_Item.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/open_source_licenses_page.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/privacy_policy_page.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/terms_of_use_page.dart';
-import 'package:locket_clone/app/presentation/shared/custom_button.dart';
+// import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
+// import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -19,7 +18,11 @@ class AboutPage extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           onPressed: () {
-            return Navigator.pop(context);
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.goNamed('home');
+            }
           },
           icon: Icon(Icons.close),
         ),
@@ -30,32 +33,79 @@ class AboutPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(
           children: [
+            Center(
+              child: Column(
+                children: [
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: Colors.amber,
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Icon(
+                      Icons.favorite,
+                      color: const Color.fromARGB(255, 118, 87, 76),
+                      size: 70,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Locket Clone',
+                    style: AppFonts.style.headlineLarge
+                        .normal(context)
+                        .primary(context),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Version: 1.0.0',
+                    style: AppFonts.style.titleLarge.normal(context).bold(),
+                  ),
+                  Text(
+                    'Tác giả/Nhà phát triển: CloseUp Team',
+                    style: AppFonts.style.titleLarge.normal(context).bold(),
+                  ),
+                  Text(
+                    'Hệ điều hành: Android 14',
+                    style: AppFonts.style.titleLarge.normal(context).bold(),
+                  ),
+                  Text(
+                    'Email hỗ trợ : support@gmail.com',
+                    style: AppFonts.style.titleLarge
+                        .normal(context)
+                        .variant(context),
+                  ),
+                  Text(
+                    'Copyright © 2025',
+                    style: AppFonts.style.titleLarge
+                        .normal(context)
+                        .variant(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 30),
             AboutItem(
               icon: Icons.lock_outline,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()),
-              ),
+              onTap: () {
+                context.goNamed('privacy_policy');
+              },
               title: 'CHÍNH SÁCH BẢO MẬT',
             ),
             const SizedBox(height: 10),
             AboutItem(
               icon: Icons.description_outlined,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TermsOfUsePage()),
-              ),
+              onTap: () {
+                context.goNamed('terms_of_use');
+              },
               title: 'ĐIỀU KHOẢN SỬ DỤNG',
             ),
             const SizedBox(height: 10),
             AboutItem(
               icon: Icons.code_outlined,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => OpenSourceLicensesPage(),
-                ),
-              ),
+              onTap: () {
+                context.goNamed('open_source_licenses');
+              },
               title: 'GIẤY PHÉP MÃ NGUỒN MỞ',
             ),
           ],
