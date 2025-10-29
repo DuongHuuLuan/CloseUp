@@ -5,6 +5,7 @@ import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_footer.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_search.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_title.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class FaqPage extends StatefulWidget {
   const FaqPage({super.key});
@@ -84,6 +85,47 @@ class _FaqPageState extends State<FaqPage> {
     }
   }
 
+  void _reportBug() async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: _supportEmail,
+      query: encodeQueryParameters(<String, String>{
+        'subject': '[BÁO LỖI] Vấn đề cần hỗ trợ - Locket Clone',
+        'body':
+            'Mô tả chi tiết lỗi bạn gặp phải:\n\n'
+            '1. Lỗi xảy ra khi nào/ở đâu:\n'
+            '2. Các bước để tái hiện lỗi (nếu có):\n'
+            '3. Ảnh màn hình/Video (Nếu có):\n'
+            '----------------------------------------\n'
+            'Thông tin thiết bị:\n'
+            ' Phiên bản App: [Vui lòng điền phiên bản]\n',
+      }),
+    );
+
+    if (await canLaunchUrl(emailLaunchUri)) {
+      await launchUrl(emailLaunchUri);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Không thể mở ứng dụng email. Vui lòng gửi trực tiếp đến support@gmail.com',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  String? encodeQueryParameters(Map<String, String> params) {
+    return params.entries
+        .map(
+          (e) =>
+              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+        )
+        .join('&');
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = AppThemes.colors(context);
@@ -154,18 +196,7 @@ class _FaqPageState extends State<FaqPage> {
               ),
               const SizedBox(height: 8),
               Divider(color: caption),
-              FaqFooter(
-                onEmail: _copySupporEmail,
-                onReport: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Mở form báo lỗi (Chưa triển khai chức năng này)',
-                      ),
-                    ),
-                  );
-                },
-              ),
+              FaqFooter(onEmail: _copySupporEmail, onReport: _reportBug),
             ],
           ),
         ),
