@@ -20,9 +20,11 @@ import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
 import 'package:locket_clone/app/presentation/others/about/views/about_page.dart';
 import 'package:locket_clone/app/presentation/others/explore/views/explore_page.dart';
+import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
+import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:provider/provider.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -151,7 +153,14 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/faq',
       name: 'faq',
-      builder: (context, state) => const FaqPage(),
+      pageBuilder: (context, state) {
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) => FaqViewModel(),
+            child: const FaqPage(),
+          ),
+        );
+      },
     ),
     GoRoute(
       path: '/history',
