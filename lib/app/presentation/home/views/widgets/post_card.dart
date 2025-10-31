@@ -43,70 +43,162 @@ class _PostCardState extends State<PostCard> {
   Widget build(BuildContext context) {
     final post = widget.postItem.post;
     final user = widget.postItem.user;
+    final orientation = MediaQuery.of(context).orientation;
 
-    return Stack(
-      children: [
-        NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification is OverscrollNotification &&
-                notification.overscroll < 0) {
-              widget.parentController.previousPage(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.ease,
-              );
-              return true;
-            }
-            return false;
-          },
-          child: Transform.translate(
-            offset: const Offset(0, -70),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CustomPhotoCard(
-                    imagePath: post.imageUrl,
-                    height: 300,
-                    width: 300,
-                    borderRadius: 30,
-                    overlay: CustomButton(
-                      label: post.caption,
-                      icon: Icons.favorite,
-                      btnWidth: 200,
-                      btnHeight: 30,
-                      btnColor: AppColors.secondary,
-                      onPressed: () {},
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CustomButton(
-                        imagePath: post.imageUrl,
-                        btnHeight: 30,
-                        btnWidth: 30,
-                        radius: 30,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Nội dung chính (ảnh + tên user / khi ngang: ảnh + user + small reply)
+            Center(
+              child: orientation == Orientation.portrait
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CustomPhotoCard(
+                          imagePath: post.imageUrl,
+                          height: 370,
+                          width: 370,
+                          borderRadius: 50,
+                          overlay: CustomButton(
+                            label: post.caption,
+                            icon: Icons.favorite,
+                            btnWidth: 200,
+                            btnHeight: 30,
+                            btnColor: AppColors.secondary,
+                            onPressed: () {},
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CustomButton(
+                              imagePath: post.imageUrl,
+                              btnHeight: 30,
+                              btnWidth: 30,
+                              radius: 30,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              user.firstName,
+                              style: TextStyle(
+                                color: AppFonts.color.variant(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 90),
+                      ],
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32.0,
+                        vertical: 20,
                       ),
-                      const SizedBox(width: 5),
-                      Text(
-                        user.firstName,
-                        style: TextStyle(
-                          color: AppFonts.color.variant(context),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 800),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // BÊN TRÁI: user + search + bottom bar
+                            Expanded(
+                              flex: 2,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 15,
+                                      bottom: 10,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        CustomButton(
+                                          imagePath: post.imageUrl,
+                                          btnHeight: 40,
+                                          btnWidth: 40,
+                                          radius: 40,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          user.firstName,
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            color: AppFonts.color.variant(
+                                              context,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: ReplyInput(
+                                      focusNode: _searchFocusNode,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // const BottomBar(), // nằm dưới search
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(width: 40),
+
+                            // BÊN PHẢI: ảnh chính
+                            Expanded(
+                              flex: 3,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: CustomPhotoCard(
+                                  imagePath: post.imageUrl,
+                                  height: 300,
+                                  width: 320,
+                                  borderRadius: 40,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+            ),
+
+            if (orientation == Orientation.portrait)
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 200),
+                left: 16,
+                right: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom > 0
+                    ? MediaQuery.of(context).viewInsets.bottom + 10
+                    : MediaQuery.of(context).padding.bottom + 110,
+                child: ReplyInput(focusNode: _searchFocusNode),
+              ),
+
+            Align(
+              alignment: orientation == Orientation.portrait
+                  ? Alignment.bottomCenter
+                  : Alignment.bottomLeft,
+              child: Padding(
+                padding: orientation == Orientation.portrait
+                    ? const EdgeInsets.only(bottom: 16)
+                    : const EdgeInsets.only(left: 16, bottom: 8),
+                child: orientation == Orientation.portrait
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [BottomBar()],
+                      ) // giữa hoàn toàn theo chiều ngang
+                    : BottomBar(),
               ),
             ),
-          ),
-        ),
-        // Thanh nhập tin nhắn
-        ReplyInput(focusNode: _searchFocusNode),
-        // Thanh công cụ bên dưới
-        const BottomBar(),
-      ],
+          ],
+        );
+      },
     );
   }
 }

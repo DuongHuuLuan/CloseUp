@@ -75,7 +75,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
               // Nút xóa
               Positioned(
                 top: 8,
-                right: 8,
+                right: 18,
                 child: GestureDetector(
                   onTap: () async {
                     cameraProvider.lastPicture = null;
@@ -87,7 +87,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
                       color: Colors.black45,
                       shape: BoxShape.circle,
                     ),
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(8),
                     child: const Icon(
                       Icons.close,
                       color: Colors.white,
@@ -99,7 +99,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
               // Nút edit
               Positioned(
                 top: 8,
-                right: 50,
+                right: 60,
                 child: GestureDetector(
                   onTap: () {
                     context.push(
@@ -112,7 +112,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
                       color: Colors.black45,
                       shape: BoxShape.circle,
                     ),
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(8),
                     child: const Icon(
                       Icons.edit,
                       color: Colors.white,

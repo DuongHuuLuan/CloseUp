@@ -75,94 +75,125 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final orientation = MediaQuery.of(context).orientation;
+
     return Center(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          //camera
-          CameraCard(height: 300, width: 300, borderRadius: 30),
-
-          const SizedBox(height: 30),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                CustomButton(
-                  icon: Icons.flash_on,
-                  iconSize: 28,
-                  onPressed: () {},
-                  btnWidth: 70,
-                  btnHeight: 70,
-                  radius: 35,
-                ),
-                CustomButton(
-                  icon: Icons.camera_alt,
-                  iconSize: 28,
-                  onPressed: () async {
-                    final provider = context.read<CameraProvider>();
-                    final file = await provider.takePicture();
-
-                    if (file != null) {
-                      if (!context.mounted) return; // tránh lỗi async
-
-                      context.push('/edit_photo', extra: file.path);
-                    } else {}
-                  },
-                  btnWidth: 70,
-                  btnHeight: 70,
-                  radius: 35,
-                ),
-
-                CustomButton(
-                  icon: Icons.flip_camera_android,
-                  iconSize: 28,
-                  onPressed: () async {
-                    final provider = context.read<CameraProvider>();
-                    await provider.flipCamera();
-                  },
-                  btnWidth: 70,
-                  btnHeight: 70,
-                  radius: 35,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 25),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CustomButton(
-                label: 'x',
-                btnWidth: 30,
-                btnHeight: 30,
-                onPressed: () {},
-              ),
-              const SizedBox(width: 7),
-              const Text('History'),
-            ],
-          ),
-          ElevatedButton(
-            onPressed: () => context.push('/edit_photo'),
-            child: const Text('Edit photo test'),
-          ),
-          ElevatedButton(
-            onPressed: () => context.push('/about_us'),
-            child: const Text('About us test'),
-          ),
-          ElevatedButton(
-            onPressed: () => context.push('/faq'),
-            child: const Text('FAQ test'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              context.push('/explore');
-            },
-            child: const Text('Khám phá'),
-          ),
-        ],
-      ),
+      child: orientation == Orientation.portrait
+          ? _buildPortraitLayout(context)
+          : _buildLandscapeLayout(context),
     );
   }
+}
+
+Widget _buildPortraitLayout(BuildContext context) {
+  final size = MediaQuery.of(context).size;
+  final double width = size.width * 0.9; // chiếm 85% chiều ngang
+  final double height = width; // vuông
+
+  return Column(
+    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    children: [
+      const Spacer(),
+      Center(
+        child: Column(
+          children: [
+            CameraCard(height: height, width: width, borderRadius: 40),
+            const SizedBox(height: 30),
+            _buildCameraButtons(context),
+          ],
+        ),
+      ),
+      const Spacer(),
+      _buildBottomRow(),
+      const SizedBox(height: 10),
+    ],
+  );
+}
+
+Widget _buildLandscapeLayout(BuildContext context) {
+  final size = MediaQuery.of(context).size;
+  final double height = size.height * 0.9;
+  final double width = height; // vẫn vuông
+
+  return Padding(
+    padding: const EdgeInsets.only(left: 50, right: 20, bottom: 20),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        // cụm nút bên trái
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [_buildCameraButtons(context), const SizedBox(height: 20)],
+        ),
+
+        // CameraCard to bên phải
+        CameraCard(height: height, width: width, borderRadius: 30),
+        _buildBottomRow(),
+        SizedBox(),
+      ],
+    ),
+  );
+}
+
+Widget _buildCameraButtons(BuildContext context) {
+  final orientation = MediaQuery.of(context).orientation;
+  final isPortrait = orientation == Orientation.portrait;
+
+  final buttons = [
+    CustomButton(
+      icon: Icons.flash_on,
+      iconSize: 28,
+      onPressed: () {},
+      btnWidth: 70,
+      btnHeight: 70,
+      radius: 25,
+    ),
+    SizedBox(height: 5, width: 5),
+    CustomButton(
+      icon: Icons.camera_alt,
+      iconSize: 28,
+      onPressed: () async {
+        final provider = context.read<CameraProvider>();
+        final file = await provider.takePicture();
+        if (file != null && context.mounted) {
+          context.push('/edit_photo', extra: file.path);
+        }
+      },
+      btnWidth: 70,
+      btnHeight: 70,
+      radius: 35,
+    ),
+    SizedBox(height: 5, width: 5),
+    CustomButton(
+      icon: Icons.flip_camera_android,
+      iconSize: 28,
+      onPressed: () async => await context.read<CameraProvider>().flipCamera(),
+      btnWidth: 70,
+      btnHeight: 70,
+      radius: 25,
+    ),
+  ];
+
+  if (isPortrait) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: buttons,
+    );
+  } else {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: buttons,
+    );
+  }
+}
+
+Widget _buildBottomRow() {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      CustomButton(label: 'x', btnWidth: 30, btnHeight: 30, onPressed: () {}),
+      const SizedBox(width: 7),
+      const Text('History'),
+    ],
+  );
 }

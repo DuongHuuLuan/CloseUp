@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
@@ -39,7 +38,6 @@ class EditPhotoPage extends StatelessWidget {
                 ),
               ],
             ),
-
             Row(
               children: [
                 CustomButton(
@@ -50,15 +48,14 @@ class EditPhotoPage extends StatelessWidget {
                     if (imagePath != null) {
                       final file = File(imagePath!);
                       if (await file.exists()) {
-                        await file.delete(); // xoá ảnh vừa chụp
+                        await file.delete();
                       }
                     }
-                    context.pop(); // quay lại trang trước
+                    context.pop();
                   },
                   icon: Icons.arrow_back,
                   iconSize: 25,
                 ),
-
                 const SizedBox(width: 10),
                 CustomButton(
                   btnHeight: 40,
@@ -73,73 +70,85 @@ class EditPhotoPage extends StatelessWidget {
           ],
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Center(
-              child: Column(
-                children: [
-                  CustomPhotoCard(
-                    imagePath: imagePath ?? '',
-                    height: 330,
-                    width: 330,
-                    borderRadius: 30,
-                    overlay: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: CustomSearch(
-                        hintText: "Nhập tiêu đề....",
-                        onChanged: (value) {
-                          // xử lý khi nhập text
-                        },
-                        onTap: () {
-                          // xử lý khi tap vào input
-                        },
-                      ),
+
+      // PHẦN THÂN - responsive
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final orientation = MediaQuery.of(context).orientation;
+          final aspectRatio = 4 / 5; // ảnh đứng
+
+          double width, height;
+
+          final maxRatio = constraints.maxHeight / constraints.maxWidth;
+          if (maxRatio > 1.3) {
+            height = constraints.maxHeight * 0.6;
+            width = height;
+          } else {
+            width = constraints.maxWidth * 0.4;
+            height = width / (3 / 2);
+          }
+
+          return Center(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: CustomPhotoCard(
+                  imagePath: imagePath ?? '',
+                  width: width,
+                  height: height,
+                  borderRadius: 40,
+                  overlay: Padding(
+                    padding: const EdgeInsets.all(15.0),
+                    child: CustomSearch(
+                      hintText: "Nhập tiêu đề....",
+                      onChanged: (value) {},
+                      onTap: () {},
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            CustomButton(
-              btnHeight: 50,
-              btnWidth: 50,
-              icon: Icons.crop_rotate,
-              iconSize: 25,
-              onPressed: () {},
-            ),
-            CustomButton(
-              btnHeight: 50,
-              btnWidth: 50,
-              icon: Icons.opacity,
-              iconSize: 25,
-              onPressed: () {},
-            ),
-            CustomButton(
-              btnHeight: 50,
-              btnWidth: 50,
-              icon: Icons.wb_sunny,
-              iconSize: 25,
-              onPressed: () {},
-            ),
-            CustomButton(
-              btnHeight: 50,
-              btnWidth: 50,
-              icon: Icons.emoji_emotions,
-              iconSize: 25,
-              onPressed: () {},
-            ),
-          ],
+
+      // Thanh công cụ dưới cùng
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              CustomButton(
+                btnHeight: 50,
+                btnWidth: 50,
+                icon: Icons.crop_rotate,
+                iconSize: 25,
+                onPressed: () {},
+              ),
+              CustomButton(
+                btnHeight: 50,
+                btnWidth: 50,
+                icon: Icons.opacity,
+                iconSize: 25,
+                onPressed: () {},
+              ),
+              CustomButton(
+                btnHeight: 50,
+                btnWidth: 50,
+                icon: Icons.wb_sunny,
+                iconSize: 25,
+                onPressed: () {},
+              ),
+              CustomButton(
+                btnHeight: 50,
+                btnWidth: 50,
+                icon: Icons.emoji_emotions,
+                iconSize: 25,
+                onPressed: () {},
+              ),
+            ],
+          ),
         ),
       ),
     );

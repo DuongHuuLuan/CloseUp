@@ -9,78 +9,93 @@ class BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      // Bỏ const và sửa lại
-      bottom: 30,
-      left: 0,
-      right: 0,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          CustomButton(
-            icon: Icons.grid_view,
-            iconSize: 28,
-            onPressed: () {
-              context.push('/history');
-            },
-            btnWidth: 70,
-            btnHeight: 70,
-            radius: 35,
-          ),
-          CustomButton(
-            icon: Icons.camera_alt,
-            iconSize: 28,
-            onPressed: () {
-              final pageController = context.read<PageControllerProvider>();
-
-              pageController.goToPage(0);
-            },
-            btnWidth: 70,
-            btnHeight: 70,
-            radius: 35,
-          ),
-          CustomButton(
-            icon: Icons.more_horiz,
-            iconSize: 28,
-            onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                ),
-                builder: (ctx) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ListTile(
-                          leading: const Icon(Icons.share),
-                          title: const Text('Chia sẻ'),
-                          onTap: () => Navigator.of(ctx).pop(),
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.save_alt),
-                          title: const Text('Lưu ảnh'),
-                          onTap: () => Navigator.of(ctx).pop(),
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.close),
-                          title: const Text('Hủy'),
-                          onTap: () => Navigator.of(ctx).pop(),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-            btnWidth: 70,
-            btnHeight: 70,
-            radius: 35,
-          ),
-        ],
+    final buttons = [
+      CustomButton(
+        icon: Icons.grid_view,
+        iconSize: 28,
+        onPressed: () => context.push('/history'),
+        btnWidth: 70,
+        btnHeight: 70,
+        radius: 35,
       ),
+      CustomButton(
+        icon: Icons.camera_alt,
+        iconSize: 28,
+        onPressed: () {
+          final pageController = context.read<PageControllerProvider>();
+          pageController.goToPage(0);
+        },
+        btnWidth: 70,
+        btnHeight: 70,
+        radius: 35,
+      ),
+      CustomButton(
+        icon: Icons.more_horiz,
+        iconSize: 28,
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            builder: (ctx) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.share),
+                    title: const Text('Chia sẻ'),
+                    onTap: () => Navigator.of(ctx).pop(),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.save_alt),
+                    title: const Text('Lưu ảnh'),
+                    onTap: () => Navigator.of(ctx).pop(),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.close),
+                    title: const Text('Hủy'),
+                    onTap: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+        btnWidth: 70,
+        btnHeight: 70,
+        radius: 35,
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isPortrait =
+            MediaQuery.of(context).orientation == Orientation.portrait;
+        final spacing = isPortrait
+            ? 35.0
+            : 20.0; // khoảng cách khi ngang ít hơn
+
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 8.0,
+            left: isPortrait ? 0 : 16.0,
+            bottom: 15,
+          ),
+          child: Row(
+            mainAxisAlignment: isPortrait
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
+            children: [
+              for (int i = 0; i < buttons.length; i++) ...[
+                buttons[i],
+                if (i != buttons.length - 1) SizedBox(width: spacing),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
