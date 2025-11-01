@@ -1,7 +1,9 @@
 import 'package:locket_clone/app/data/sources/local/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/services/user_service.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/domain/models/plugin.dart'; // Giả định đây là PluginModel
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 
 class ProfileRepoImpl implements ProfileRepository {
   final LocalUserService _localService;
@@ -9,6 +11,36 @@ class ProfileRepoImpl implements ProfileRepository {
 
   ProfileRepoImpl(DriftBase drift, this._currentUserId)
     : _localService = LocalUserService(drift);
+
+  // GIẢ LẬP DỮ LIỆU PLUGIN (Thay thế bằng SharedPrefs/Pocketbase sau)
+  final List<PluginModel> _localInstalledPlugins = [
+    PluginModel(
+      id: 'bg_remove_01',
+      name: 'Background Remover',
+      desc: 'Xóa background tự động',
+      category: 'AI',
+    ),
+  ];
+  final List<PluginModel> _availablePlugins = [
+    PluginModel(
+      id: 'retro_filter',
+      name: 'Retro Filter',
+      desc: 'Tạo màu film cổ điển',
+      category: 'Filter',
+    ),
+    PluginModel(
+      id: 'bg_remove_01',
+      name: 'Background Remover',
+      desc: 'Xóa background tự động',
+      category: 'AI',
+    ),
+    PluginModel(
+      id: 'ai_sticker',
+      name: 'AI Sticker',
+      desc: 'Tạo sticker từ ảnh',
+      category: 'AI',
+    ),
+  ];
 
   @override
   Stream<ProfileItem?> watchUserProfile() {
@@ -26,6 +58,7 @@ class ProfileRepoImpl implements ProfileRepository {
         );
   }
 
+  //profile
   @override
   Future<int> updateUserName({
     required String newFirstName,
@@ -40,21 +73,48 @@ class ProfileRepoImpl implements ProfileRepository {
 
   @override
   Future<void> updateEmail({required String newEmail}) async {
-    // cần có shared preference và pocketbase
+    // Logic cập nhật Email
   }
 
   @override
   Future<void> updateChainSetting({required bool enable}) async {
-    // cần có shared preference và pocketbase
+    // Logic cập nhật Chain Setting
   }
 
   @override
   Future<void> logout() async {
-    // cần có shared preference và pocketbase
+    // Logic Logout
   }
 
   @override
   Future<void> deleteAccount() async {
-    // cần có shared preference và pocketbase
+    // Logic Xóa tài khoản
+  }
+
+  //plugins
+  @override
+  Future<List<PluginModel>> getInstalledPlugins() async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    return List.from(_localInstalledPlugins);
+  }
+
+  @override
+  Future<List<PluginModel>> getAvailablePlugins() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return List.from(_availablePlugins);
+  }
+
+  @override
+  Future<void> installPlugin(String pluginId, PluginModel plugin) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    if (!_localInstalledPlugins.any((element) => element.id == pluginId)) {
+      _localInstalledPlugins.add(plugin);
+    }
+  }
+
+  @override
+  Future<void> uninstallPlugin(String pluginId) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    _localInstalledPlugins.removeWhere((element) => element.id == pluginId);
   }
 }

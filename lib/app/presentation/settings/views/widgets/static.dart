@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
+import 'package:locket_clone/app/presentation/settings/views/widgets/ReviewApptile.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 import 'package:provider/provider.dart';
 
@@ -143,33 +145,37 @@ class AboutSettingsSection extends StatelessWidget {
           ),
           onTap: () {},
         ),
+        const ReviewAppTile(),
 
-        ListTile(
-          leading: Icon(Icons.star_rate, color: color.onSurfaceVariant),
-          title: Text(
-            'Đánh giá Locket',
-            style: AppFonts.style.bodyLarge.normal(context).bold(),
-          ),
-          onTap: () {},
-        ),
+        // ListTile(
+        //   leading: Icon(Icons.star_rate, color: color.onSurfaceVariant),
+        //   title: Text(
+        //     'Đánh giá Locket',
+        //     style: AppFonts.style.bodyLarge.normal(context).bold(),
+        //   ),
+        //   onTap: () {},
+        // ),
         ListTile(
           leading: Icon(Icons.description, color: color.onSurfaceVariant),
           title: Text(
-            'Điều khoản dịch vụ',
+            'Về chúng tôi',
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
-          onTap: () {},
+          onTap: () {
+            context.goNamed('about_us');
+          },
         ),
 
-        ListTile(
-          leading: Icon(Icons.privacy_tip, color: color.onSurfaceVariant),
-          title: Text(
-            'Chính sách quyền riêng tư',
-            style: AppFonts.style.bodyLarge.normal(context).bold(),
-          ),
-          onTap: () {},
-        ),
-
+        // ListTile(
+        //   leading: Icon(Icons.privacy_tip, color: color.onSurfaceVariant),
+        //   title: Text(
+        //     'Chính sách quyền riêng tư',
+        //     style: AppFonts.style.bodyLarge.normal(context).bold(),
+        //   ),
+        //   onTap: () {
+        //     context.goNamed('privacy_policy');
+        //   },
+        // ),
         const SizedBox(height: 10),
         ListTile(
           leading: Icon(Icons.block, color: color.onSurfaceVariant),
@@ -180,14 +186,16 @@ class AboutSettingsSection extends StatelessWidget {
           onTap: () {},
         ),
 
-        ListTile(
-          leading: Icon(Icons.remove_red_eye, color: color.onSurfaceVariant),
-          title: Text(
-            'Hiển thị tài khoản',
-            style: AppFonts.style.bodyLarge.normal(context).bold(),
-          ),
-          onTap: () {},
-        ),
+        // ListTile(
+        //   leading: Icon(Icons.remove_red_eye, color: color.onSurfaceVariant),
+        //   title: Text(
+        //     'Giấy phép mã nguồn mở',
+        //     style: AppFonts.style.bodyLarge.normal(context).bold(),
+        //   ),
+        //   onTap: () {
+        //     context.goNamed('open_source_licenses');
+        //   },
+        // ),
       ],
     );
   }

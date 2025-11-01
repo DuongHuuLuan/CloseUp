@@ -21,7 +21,7 @@ class AboutPage extends StatelessWidget {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.goNamed('home');
+              context.goNamed('setting');
             }
           },
           icon: Icon(Icons.close),

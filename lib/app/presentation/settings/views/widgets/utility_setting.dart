@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
@@ -26,10 +27,12 @@ class UtilitySetting extends StatelessWidget {
           ListTile(
             leading: Icon(Icons.add, color: color.onSurfaceVariant),
             title: Text(
-              'Thêm tiện ích',
+              'Tiện ích đã cài đặt (${vm.installedPlugins.length})',
               style: AppFonts.style.bodyLarge.normal(context).bold(),
             ),
-            onTap: () {},
+            onTap: () {
+              context.goNamed('installed_plugins');
+            },
           ),
 
           ListTile(
@@ -38,7 +41,9 @@ class UtilitySetting extends StatelessWidget {
               'Cách thêm tiện ích',
               style: AppFonts.style.bodyLarge.normal(context).bold(),
             ),
-            onTap: () {},
+            onTap: () {
+              context.goNamed('how_to_add_plugin');
+            },
           ),
 
           SwitchListTile(
@@ -48,8 +53,15 @@ class UtilitySetting extends StatelessWidget {
               'Chuổi trên tiện ích',
               style: AppFonts.style.bodyLarge.normal(context).bold(),
             ),
-            onChanged:
-                (value) {}, // cần cso hàm cập nhật được thiết lập từ viewModel
+            onChanged: (value) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: const Text(
+                    'Chưa hiểu cái chuỗi trên tiện ích là cái gì luôn',
+                  ),
+                ),
+              );
+            }, // cần có hàm cập nhật được thiết lập từ viewModel
           ),
           const SizedBox(height: 10),
         ],

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/presentation/others/about/data/terms.dart';
 import 'package:locket_clone/app/presentation/others/about/viewmodels/terms_vm.dart';
-import 'package:go_router/go_router.dart';
 
 class TermsOfUsePage extends StatelessWidget {
   const TermsOfUsePage({super.key});

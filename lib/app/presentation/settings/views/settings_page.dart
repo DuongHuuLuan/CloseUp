@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/danger_zone.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/general_setting.dart';
@@ -23,7 +24,18 @@ class SettingPage extends StatelessWidget {
         }
         final vm = context.read<SettingsViewModel>();
         return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            leading: IconButton(
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.goNamed('home');
+                }
+              },
+              icon: const Icon(Icons.arrow_back),
+            ),
+          ),
           body: ListView(
             children: [
               if (vm.isUpdating) const LinearProgressIndicator(),

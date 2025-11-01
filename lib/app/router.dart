@@ -6,6 +6,7 @@ import 'package:locket_clone/app/data/repositories/friend_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/message_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/profile_repo_impl.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/domain/models/review.dart';
 import 'package:locket_clone/app/presentation/auth/views/login_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/opening_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/register_page.dart';
@@ -26,9 +27,11 @@ import 'package:locket_clone/app/presentation/others/about/views/widgets/open_so
 import 'package:locket_clone/app/presentation/others/about/views/widgets/privacy_policy_page.dart';
 import 'package:locket_clone/app/presentation/others/about/views/widgets/terms_of_use_page.dart';
 import 'package:locket_clone/app/presentation/others/explore/views/explore_page.dart';
+import 'package:locket_clone/app/presentation/others/explore/views/how_to_addplugin.dart';
 import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
+import 'package:locket_clone/app/presentation/settings/views/installedPlugin_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
 import 'package:provider/provider.dart';
 
@@ -116,6 +119,7 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+
     GoRoute(
       path: '/setting',
       name: 'setting',
@@ -126,14 +130,43 @@ final GoRouter appRouter = GoRouter(
         );
         final currentUserId = Provider.of<String>(context, listen: false);
         final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
-
+        final reviewApp = Review();
         return MaterialPage(
           child: ChangeNotifierProvider(
-            create: (_) => SettingsViewModel(profileRepo),
+            create: (_) => SettingsViewModel(profileRepo, reviewApp),
             child: const SettingPage(),
           ),
         );
       },
+      routes: [
+        GoRoute(
+          path: '/how_to_add_plugin',
+          name: 'how_to_add_plugin',
+          builder: (context, state) => const HowToAddPlugin(),
+        ),
+        GoRoute(
+          path: 'installed_plugins',
+          name: 'installed_plugins',
+          pageBuilder: (context, state) {
+            final localDataSource = Provider.of<LocalDataSource>(
+              context,
+              listen: false,
+            );
+            final currentUserId = Provider.of<String>(context, listen: false);
+            final profileRepo = ProfileRepoImpl(
+              localDataSource.db,
+              currentUserId,
+            );
+            final reviewApp = Review();
+            return MaterialPage(
+              child: ChangeNotifierProvider(
+                create: (_) => SettingsViewModel(profileRepo, reviewApp),
+                child: const InstalledPluginsPage(),
+              ),
+            );
+          },
+        ),
+      ],
     ),
     GoRoute(
       path: '/friend',
@@ -201,7 +234,22 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/explore',
       name: 'explore',
-      builder: (context, state) => const ExplorePage(),
+      pageBuilder: (context, state) {
+        final localDataSource = Provider.of<LocalDataSource>(
+          context,
+          listen: false,
+        );
+        final currentUserId = Provider.of<String>(context, listen: false);
+        final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
+        final reviewApp = Review();
+
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) => SettingsViewModel(profileRepo, reviewApp),
+            child: const ExplorePage(),
+          ),
+        );
+      },
     ),
   ],
 );
