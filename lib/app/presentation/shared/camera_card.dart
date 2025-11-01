@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/domain/models/post.dart';
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -115,6 +117,47 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
                     padding: const EdgeInsets.all(8),
                     child: const Icon(
                       Icons.edit,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 102,
+                child: GestureDetector(
+                  onTap: () async {
+                    final repo = context.read<PostRepository>();
+
+                    final post = Post(
+                      id: DateTime.now().millisecondsSinceEpoch.toString(),
+                      posterId: 'u0',
+                      imageUrl: cameraProvider.lastPicture!.path,
+                      caption: null,
+                      createdAt: DateTime.now(),
+                      updatedAt: DateTime.now(),
+                    );
+
+                    await repo.upsert(post);
+
+                    print('>>> UPSERT DONE');
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Đã lưu bài post thành công!'),
+                      ),
+                    );
+                  },
+
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black45,
+                      shape: BoxShape.circle,
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    child: const Icon(
+                      Icons.save,
                       color: Colors.white,
                       size: 20,
                     ),

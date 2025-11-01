@@ -1,9 +1,13 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/domain/models/post.dart';
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:locket_clone/app/presentation/shared/custom_photo_card.dart';
 import 'package:locket_clone/app/presentation/shared/custom_search.dart';
+import 'package:provider/provider.dart';
 
 class EditPhotoPage extends StatelessWidget {
   final String? imagePath;
@@ -61,7 +65,28 @@ class EditPhotoPage extends StatelessWidget {
                   btnHeight: 40,
                   btnWidth: 40,
                   radius: 20,
-                  onPressed: () {},
+                  onPressed: () async {
+                    final repo = context.read<PostRepository>();
+                    final cameraProvider = context.read<CameraProvider>();
+                    final post = Post(
+                      id: DateTime.now().millisecondsSinceEpoch.toString(),
+                      posterId: 'u0',
+                      imageUrl: cameraProvider.lastPicture!.path,
+                      caption: null,
+                      createdAt: DateTime.now(),
+                      updatedAt: DateTime.now(),
+                    );
+
+                    await repo.upsert(post);
+
+                    print('>>> UPSERT DONE');
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Đã lưu bài post thành công!'),
+                      ),
+                    );
+                  },
                   icon: Icons.save,
                   iconSize: 25,
                 ),
@@ -102,7 +127,6 @@ class EditPhotoPage extends StatelessWidget {
                     child: CustomSearch(
                       hintText: "Nhập tiêu đề....",
                       onChanged: (value) {},
-                      onTap: () {},
                     ),
                   ),
                 ),

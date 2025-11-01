@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/data/repositories/post_repo_impl.dart';
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
@@ -26,7 +28,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    // chờ init xong rồi mới bọc MultiProvider -> MaterialApp.router
     return FutureBuilder<void>(
       future: _initFuture,
       builder: (context, snapshot) {
@@ -46,6 +47,9 @@ class _MyAppState extends State<MyApp> {
             ),
             Provider<LocalDataSource>(create: (_) => LocalDataSource.I),
             Provider<String>(create: (_) => 'u0'),
+            ProxyProvider2<LocalDataSource, String, PostRepository>(
+              update: (_, local, userId, __) => PostRepoImpl(local.db, userId),
+            ),
           ],
           child: MaterialApp.router(
             title: 'Locket Clone',

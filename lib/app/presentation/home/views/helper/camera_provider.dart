@@ -8,6 +8,8 @@ class CameraProvider extends ChangeNotifier {
   XFile? lastPicture;
   CameraController? get controller => _controller;
   bool get isInitialized => _isInitialized;
+  bool _isFlashOn = false;
+  bool get isFlashOn => _isFlashOn;
 
   // Khởi tạo camera
   Future<void> initCamera() async {
@@ -22,9 +24,19 @@ class CameraProvider extends ChangeNotifier {
 
     await _controller!.initialize();
     _isInitialized = true;
-    notifyListeners(); // <-- rất quan trọng
+    notifyListeners();
   }
 
+  Future<void> toggleFlash() async {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+
+    _isFlashOn = !_isFlashOn;
+    await _controller!.setFlashMode(
+      _isFlashOn ? FlashMode.torch : FlashMode.off,
+    );
+
+    notifyListeners();
+  }
 
   Future<void> flipCamera() async {
     if (_cameras == null || _cameras!.length < 2) return;

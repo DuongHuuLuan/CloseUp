@@ -138,12 +138,14 @@ Widget _buildLandscapeLayout(BuildContext context) {
 Widget _buildCameraButtons(BuildContext context) {
   final orientation = MediaQuery.of(context).orientation;
   final isPortrait = orientation == Orientation.portrait;
-
+  final provider = context.watch<CameraProvider>();
   final buttons = [
     CustomButton(
-      icon: Icons.flash_on,
+      icon: provider.isFlashOn ? Icons.flash_on : Icons.flash_off,
       iconSize: 28,
-      onPressed: () {},
+      onPressed: () {
+        provider.toggleFlash();
+      },
       btnWidth: 70,
       btnHeight: 70,
       radius: 25,
@@ -156,6 +158,10 @@ Widget _buildCameraButtons(BuildContext context) {
         final provider = context.read<CameraProvider>();
         final file = await provider.takePicture();
         if (file != null && context.mounted) {
+          if (provider.isFlashOn == true) {
+            provider.toggleFlash();
+          }
+          ;
           context.push('/edit_photo', extra: file.path);
         }
       },
