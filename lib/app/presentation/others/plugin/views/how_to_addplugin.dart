@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/presentation/others/explore/widget/how_to_step_tile.dart';
+import 'package:locket_clone/app/presentation/others/plugin/widget/how_to_step_tile.dart';
 
 class HowToAddPlugin extends StatelessWidget {
   const HowToAddPlugin({super.key});
@@ -14,7 +14,10 @@ class HowToAddPlugin extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Cách thêm tiện ích',
-          style: AppFonts.style.headlineLarge.normal(context).primary(context),
+          style: AppFonts.style.headlineLarge
+              .normal(context)
+              .primary(context)
+              .bold(),
         ),
         elevation: 0,
         centerTitle: true,
@@ -51,7 +54,7 @@ class HowToAddPlugin extends StatelessWidget {
           const SizedBox(height: 20),
           TextButton(
             onPressed: () {
-              context.go('/explore');
+              context.go('/plugin');
             },
             child: Text(
               'Bắt đầu thêm tiện ích ngay',

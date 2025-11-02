@@ -72,14 +72,14 @@ class CustomButton extends StatelessWidget {
   }
 }
 
-class ExplorePage extends StatefulWidget {
-  const ExplorePage({super.key});
+class PluginPage extends StatefulWidget {
+  const PluginPage({super.key});
 
   @override
-  State<ExplorePage> createState() => _ExplorePageState();
+  State<PluginPage> createState() => _PluginPageState();
 }
 
-class _ExplorePageState extends State<ExplorePage> {
+class _PluginPageState extends State<PluginPage> {
   String _searchQuery = '';
   String _selectedCategory = 'Tất cả';
   final Set<String> _installing = {};
@@ -120,7 +120,7 @@ class _ExplorePageState extends State<ExplorePage> {
             if (GoRouter.of(context).canPop()) {
               context.pop();
             } else {
-              // Nếu không có back stack, chuyển về home hoặc đóng màn hình theo ý bạn
+              // chuyển về home
               context.go('/');
             }
           },

@@ -26,8 +26,8 @@ import 'package:locket_clone/app/presentation/others/about/views/about_page.dart
 import 'package:locket_clone/app/presentation/others/about/views/widgets/open_source_licenses_page.dart';
 import 'package:locket_clone/app/presentation/others/about/views/widgets/privacy_policy_page.dart';
 import 'package:locket_clone/app/presentation/others/about/views/widgets/terms_of_use_page.dart';
-import 'package:locket_clone/app/presentation/others/explore/views/explore_page.dart';
-import 'package:locket_clone/app/presentation/others/explore/views/how_to_addplugin.dart';
+import 'package:locket_clone/app/presentation/others/plugin/views/plugin_page.dart';
+import 'package:locket_clone/app/presentation/others/plugin/views/how_to_addplugin.dart';
 import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
@@ -232,8 +232,8 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const HistoryPage(),
     ),
     GoRoute(
-      path: '/explore',
-      name: 'explore',
+      path: '/plugin',
+      name: 'plugin',
       pageBuilder: (context, state) {
         final localDataSource = Provider.of<LocalDataSource>(
           context,
@@ -246,7 +246,7 @@ final GoRouter appRouter = GoRouter(
         return MaterialPage(
           child: ChangeNotifierProvider(
             create: (_) => SettingsViewModel(profileRepo, reviewApp),
-            child: const ExplorePage(),
+            child: const PluginPage(),
           ),
         );
       },

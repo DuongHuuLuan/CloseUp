@@ -4,7 +4,7 @@ import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
-import 'package:locket_clone/app/presentation/settings/views/widgets/ReviewApptile.dart';
+import 'package:locket_clone/app/presentation/settings/views/widgets/review_app_tile.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 import 'package:provider/provider.dart';
 
@@ -177,25 +177,25 @@ class AboutSettingsSection extends StatelessWidget {
         //   },
         // ),
         const SizedBox(height: 10),
-        ListTile(
-          leading: Icon(Icons.block, color: color.onSurfaceVariant),
-          title: Text(
-            'Tài khoản bị chặn',
-            style: AppFonts.style.bodyLarge.normal(context).bold(),
-          ),
-          onTap: () {},
-        ),
 
         // ListTile(
-        //   leading: Icon(Icons.remove_red_eye, color: color.onSurfaceVariant),
+        //   leading: Icon(Icons.block, color: color.onSurfaceVariant),
         //   title: Text(
-        //     'Giấy phép mã nguồn mở',
+        //     'Tài khoản bị chặn',
         //     style: AppFonts.style.bodyLarge.normal(context).bold(),
         //   ),
-        //   onTap: () {
-        //     context.goNamed('open_source_licenses');
-        //   },
+        //   onTap: () {},
         // ),
+        ListTile(
+          leading: Icon(Icons.help_outline, color: color.onSurfaceVariant),
+          title: Text(
+            'Câu hỏi thường gặp',
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
+          ),
+          onTap: () {
+            context.go('/faq');
+          },
+        ),
       ],
     );
   }

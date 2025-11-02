@@ -17,7 +17,10 @@ class InstalledPluginsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tiện ích đã cài đặt'),
+        title: Text(
+          'Tiện ích đã cài đặt',
+          style: AppFonts.style.headline.primary(context).bold(),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),

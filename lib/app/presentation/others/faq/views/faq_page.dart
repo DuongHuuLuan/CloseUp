@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_footer.dart';
@@ -67,6 +68,16 @@ class _FaqViewContentState extends State<_FaqViewContent> {
         ),
         centerTitle: true,
         elevation: 0,
+        leading: IconButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/setting');
+            }
+          },
+          icon: Icon(Icons.arrow_back, color: color.onSurfaceVariant),
+        ),
         backgroundColor: Colors.transparent,
       ),
       backgroundColor: Theme.of(context).brightness == Brightness.dark
