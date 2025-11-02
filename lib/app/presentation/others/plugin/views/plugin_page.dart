@@ -113,15 +113,15 @@ class _PluginPageState extends State<PluginPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thêm tiện ích'),
+        title: Text('Thêm tiện ích'),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: Icon(Icons.close, color: color.onSurfaceVariant),
           onPressed: () {
             if (GoRouter.of(context).canPop()) {
               context.pop();
             } else {
-              // chuyển về home
-              context.go('/');
+              // chuyển về setting
+              context.go('/setting');
             }
           },
         ),
@@ -145,7 +145,7 @@ class _PluginPageState extends State<PluginPage> {
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: color.surfaceVariant.withOpacity(0.3),
+                fillColor: color.onSurfaceVariant.withOpacity(0.3),
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: 0,
                   horizontal: 20,
@@ -175,7 +175,7 @@ class _PluginPageState extends State<PluginPage> {
                       });
                     },
                     selectedColor: color.primary,
-                    backgroundColor: color.surfaceVariant.withOpacity(0.2),
+                    backgroundColor: color.onSurfaceVariant.withOpacity(0.2),
                     labelStyle: TextStyle(
                       color: isSelected ? Colors.white : color.onSurface,
                       fontWeight: FontWeight.bold,
@@ -256,7 +256,7 @@ class _PluginPageState extends State<PluginPage> {
                             }
                           },
                     btnColor: isInstalled
-                        ? color.surfaceVariant
+                        ? color.onSurfaceVariant
                         : color.primary,
                     labelColor: isInstalled ? color.onSurface : Colors.white,
                     radius: 20,

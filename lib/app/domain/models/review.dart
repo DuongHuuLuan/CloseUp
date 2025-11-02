@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Review {
-  final bool isAppPublished = false;
+  final bool isAppPublished = true;
 
-  static const String _androidAppId = '';
+  static const String _androidAppId = 'com.locket.Locket';
   static const String _iosAppId = '';
 
   Future<bool> openStoreReview(TargetPlatform platform) async {

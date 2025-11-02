@@ -120,7 +120,9 @@ class SupportSettingsSection extends StatelessWidget {
             'Báo cáo sự cố',
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
-          onTap: () {},
+          onTap: () {
+            context.goNamed('bug_report');
+          },
         ),
       ],
     );

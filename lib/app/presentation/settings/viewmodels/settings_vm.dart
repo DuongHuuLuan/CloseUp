@@ -121,6 +121,38 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
+  //Báo cáo sự cố
+  Future<void> submitBugReport({
+    required String description,
+    required String module,
+  }) async {
+    if (description.trim().isEmpty) {
+      _errorMessage = 'Mô tả lỗi không được để trống.';
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      print('Đang gửi báo cáo lỗi: $description trên module $module');
+      await Future.delayed(const Duration(seconds: 2));
+
+      if (module == 'Camera') {
+        throw Exception('Lỗi ghi log hệ thống cho module Camera.');
+      }
+    } catch (error) {
+      _errorMessage = 'Lỗi gửi báo cáo: ${error.toString()}';
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearError() async {}
   Future<void> logout() async {
     _isLoading = true;
     notifyListeners();

@@ -31,6 +31,7 @@ import 'package:locket_clone/app/presentation/others/plugin/views/how_to_addplug
 import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
 import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
+import 'package:locket_clone/app/presentation/settings/views/bug_report_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/installedPlugin_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
 import 'package:provider/provider.dart';
@@ -162,6 +163,28 @@ final GoRouter appRouter = GoRouter(
               child: ChangeNotifierProvider(
                 create: (_) => SettingsViewModel(profileRepo, reviewApp),
                 child: const InstalledPluginsPage(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: 'bug_report',
+          name: 'bug_report',
+          pageBuilder: (context, state) {
+            final localDataSource = Provider.of<LocalDataSource>(
+              context,
+              listen: false,
+            );
+            final currentUserId = Provider.of<String>(context, listen: false);
+            final profileRepo = ProfileRepoImpl(
+              localDataSource.db,
+              currentUserId,
+            );
+            final reviewApp = Review();
+            return MaterialPage(
+              child: ChangeNotifierProvider(
+                create: (_) => SettingsViewModel(profileRepo, reviewApp),
+                child: const BugReportPage(),
               ),
             );
           },

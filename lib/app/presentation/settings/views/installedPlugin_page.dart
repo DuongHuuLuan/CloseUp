@@ -22,9 +22,17 @@ class InstalledPluginsPage extends StatelessWidget {
           style: AppFonts.style.headline.primary(context).bold(),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back, color: color.onSurfaceVariant),
           onPressed: () => context.pop(),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              context.go('/plugin');
+            },
+            icon: Icon(Icons.add, color: color.onSurfaceVariant),
+          ),
+        ],
       ),
       body: installedPlugins.isEmpty
           ? Center(
