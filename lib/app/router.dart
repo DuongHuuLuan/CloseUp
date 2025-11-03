@@ -34,7 +34,7 @@ import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart'
 import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/bug_report_page.dart';
-import 'package:locket_clone/app/presentation/settings/views/installedPlugin_page.dart';
+import 'package:locket_clone/app/presentation/settings/views/installed_plugin_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
 import 'package:provider/provider.dart';
 

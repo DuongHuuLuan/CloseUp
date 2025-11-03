@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
-import 'package:locket_clone/app/presentation/settings/views/widgets/installedPlugin_tile.dart';
+import 'package:locket_clone/app/presentation/settings/views/widgets/installed_plugin_tile.dart';
 
 class InstalledPluginsPage extends StatelessWidget {
   const InstalledPluginsPage({super.key});
