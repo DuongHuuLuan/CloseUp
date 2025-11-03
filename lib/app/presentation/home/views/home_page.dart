@@ -156,6 +156,7 @@ Widget _buildCameraButtons(BuildContext context) {
       iconSize: 28,
       onPressed: () async {
         final provider = context.read<CameraProvider>();
+
         final file = await provider.takePicture();
         if (file != null && context.mounted) {
           if (provider.isFlashOn == true) {
