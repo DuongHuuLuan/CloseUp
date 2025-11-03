@@ -19,7 +19,7 @@ class FaqPage extends StatelessWidget {
 }
 
 class _FaqViewContent extends StatefulWidget {
-  const _FaqViewContent({super.key});
+  const _FaqViewContent();
 
   @override
   State<_FaqViewContent> createState() => _FaqViewContentState();

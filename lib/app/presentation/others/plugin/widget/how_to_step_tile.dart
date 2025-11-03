@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 
 class HowToStepTile extends StatelessWidget {
   const HowToStepTile({

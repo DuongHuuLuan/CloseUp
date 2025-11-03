@@ -55,8 +55,8 @@ class UtilitySetting extends StatelessWidget {
             ),
             onChanged: (value) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: const Text(
+                SnackBar(
+                  content: Text(
                     'Chưa hiểu cái chuỗi trên tiện ích là cái gì luôn',
                   ),
                 ),
