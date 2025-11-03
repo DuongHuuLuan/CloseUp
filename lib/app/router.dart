@@ -17,6 +17,8 @@ import 'package:locket_clone/app/presentation/chat/views/chat_room_page.dart';
 import 'package:locket_clone/app/presentation/friends/views/friend_page.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/edit_photo_page.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
 import 'package:locket_clone/app/presentation/others/about/viewmodels/open_source_vm.dart';
@@ -49,10 +51,31 @@ final GoRouter appRouter = GoRouter(
           listen: false,
         );
         final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
+
         return MaterialPage(
-          child: ChangeNotifierProvider(
-            create: (_) => HomeViewModel(postRepo),
-            child: HomePage(),
+          child: FutureBuilder(
+            future: CameraProvider().initCamera(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              // Khi init xong -> build HomePage
+              return MultiProvider(
+                providers: [
+                  ChangeNotifierProvider(create: (_) => CameraProvider()),
+                  ChangeNotifierProvider<PageControllerProvider>(
+                    create: (_) => PageControllerProvider(),
+                  ),
+                  ChangeNotifierProvider(
+                    create: (_) => HomeViewModel(postRepo),
+                  ),
+                ],
+                child: const HomePage(),
+              );
+            },
           ),
         );
       },
