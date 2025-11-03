@@ -105,7 +105,6 @@ class _BugReportPageState extends State<BugReportPage> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Khu vực bị ảnh hưởng (Module Selection)
                   Text(
                     'Khu vực bị ảnh hưởng',
                     style: AppFonts.style.bodyLarge.normal(context).bold(),
