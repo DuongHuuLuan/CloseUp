@@ -3,7 +3,6 @@ import 'package:locket_clone/app/data/sources/local/services/user_service.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/domain/models/plugin.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
-import 'package:locket_clone/app/domain/models/profile.dart';
 
 class ProfileRepoImpl implements ProfileRepository {
   final LocalUserService _localService;
