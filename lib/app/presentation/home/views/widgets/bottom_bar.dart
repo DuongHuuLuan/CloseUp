@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +14,12 @@ class BottomBar extends StatelessWidget {
       CustomButton(
         icon: Icons.grid_view,
         iconSize: 28,
-        onPressed: () => context.push('/history'),
+        onPressed: () {
+          context.pushNamed(
+            'history',
+            extra: Provider.of<HomeViewModel>(context, listen: false),
+          );
+        },
         btnWidth: 70,
         btnHeight: 70,
         radius: 35,

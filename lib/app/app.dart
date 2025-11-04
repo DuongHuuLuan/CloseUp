@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/data/repositories/post_repo_impl.dart';
-import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:provider/provider.dart';
-
-import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/router.dart';

@@ -1,3 +1,5 @@
+// lib/app/presentation/shared/custom_search.dart
+
 import 'package:flutter/material.dart';
 
 class CustomSearch extends StatelessWidget {
@@ -5,6 +7,7 @@ class CustomSearch extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
   final FocusNode? focusNode;
+  final TextEditingController? controller; // THÊM DÒNG NÀY
 
   const CustomSearch({
     super.key,
@@ -12,6 +15,7 @@ class CustomSearch extends StatelessWidget {
     this.onChanged,
     this.onTap,
     this.focusNode,
+    this.controller, // THÊM VÀO CONSTRUCTOR
   });
 
   @override
@@ -34,6 +38,7 @@ class CustomSearch extends StatelessWidget {
         children: [
           Expanded(
             child: TextField(
+              controller: controller, // DÙNG CONTROLLER
               focusNode: focusNode,
               onChanged: onChanged,
               onTap: onTap,
@@ -54,51 +59,6 @@ class CustomSearch extends StatelessWidget {
               ),
             ),
           ),
-          // Row(
-          //   mainAxisSize: MainAxisSize.min,
-          //   children: [
-          //     IconButton(
-          //       icon: Icon(
-          //         Icons.favorite,
-          //         size: 20,
-          //         color: theme.brightness == Brightness.dark
-          //             ? Colors.greenAccent
-          //             : colorScheme.primary,
-          //       ),
-          //       onPressed: () {},
-          //     ),
-          //     IconButton(
-          //       icon: Icon(
-          //         Icons.thumb_up,
-          //         size: 20,
-          //         color: theme.brightness == Brightness.dark
-          //             ? Colors.greenAccent
-          //             : colorScheme.primary,
-          //       ),
-          //       onPressed: () {},
-          //     ),
-          //     IconButton(
-          //       icon: Icon(
-          //         Icons.fire_extinguisher,
-          //         size: 20,
-          //         color: theme.brightness == Brightness.dark
-          //             ? Colors.greenAccent
-          //             : colorScheme.primary,
-          //       ),
-          //       onPressed: () {},
-          //     ),
-          //     IconButton(
-          //       icon: Icon(
-          //         Icons.more,
-          //         size: 20,
-          //         color: theme.brightness == Brightness.dark
-          //             ? Colors.greenAccent
-          //             : colorScheme.primary,
-          //       ),
-          //       onPressed: () {},
-          //     ),
-          //   ],
-          // ),
         ],
       ),
     );
