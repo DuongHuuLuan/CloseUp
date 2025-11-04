@@ -23,6 +23,7 @@ import 'package:locket_clone/app/presentation/friends/views/friend_page.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
+import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
@@ -59,7 +60,7 @@ final GoRouter appRouter = GoRouter(
           listen: false,
         );
         final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
-
+        final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
         return MaterialPage(
           child: FutureBuilder(
             future: CameraProvider().initCamera(),
@@ -73,12 +74,19 @@ final GoRouter appRouter = GoRouter(
               // Khi init xong -> build HomePage
               return MultiProvider(
                 providers: [
+                  ChangeNotifierProvider(create: (_) => NewPostsNotifier()),
                   ChangeNotifierProvider(create: (_) => CameraProvider()),
                   ChangeNotifierProvider<PageControllerProvider>(
                     create: (_) => PageControllerProvider(),
                   ),
                   ChangeNotifierProvider(
-                    create: (_) => HomeViewModel(postRepo),
+                    create: (context) => HomeViewModel(
+                      postRepo,
+                      Provider.of<NewPostsNotifier>(context, listen: false),
+                    ),
+                  ),
+                  ChangeNotifierProvider(
+                    create: (_) => FriendViewModel(friendRepo),
                   ),
                 ],
                 child: const HomePage(),
