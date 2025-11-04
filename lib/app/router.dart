@@ -18,6 +18,7 @@ import 'package:locket_clone/app/presentation/chat/viewmodels/conversation_vm.da
 import 'package:locket_clone/app/presentation/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/chat_page.dart';
 import 'package:locket_clone/app/presentation/chat/views/chat_room_page.dart';
+import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/friends/views/friend_page.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 
@@ -267,11 +268,24 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-
     GoRoute(
       path: '/friend',
       name: 'friend',
-      builder: (context, state) => const FriendPage(),
+      pageBuilder: (context, state) {
+        final currentUserId = Provider.of<String>(context, listen: false);
+        final localDataSource = Provider.of<LocalDataSource>(
+          context,
+          listen: false,
+        );
+        final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
+
+        return MaterialPage(
+          child: ChangeNotifierProvider(
+            create: (_) => FriendViewModel(friendRepo),
+            child: const FriendPage(),
+          ),
+        );
+      },
     ),
     GoRoute(
       path: '/edit_photo',

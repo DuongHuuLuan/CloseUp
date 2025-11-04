@@ -100,9 +100,14 @@ class HistoryPage extends StatelessWidget {
                                 final post = monthPosts[idx];
                                 return GestureDetector(
                                   onTap: () {
+                                    final sentRecord = vm.sentPosts.firstWhere(
+                                      (r) => r.post.id == post.id,
+                                    );
+
                                     context.pushNamed(
                                       'post_detail',
-                                      extra: post,
+                                      extra:
+                                          sentRecord, // ĐÚNG: truyền cả post + user + shares
                                     );
                                   },
                                   child: CustomPhotoCard(
