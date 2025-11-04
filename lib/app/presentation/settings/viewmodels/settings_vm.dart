@@ -124,10 +124,10 @@ class SettingsViewModel extends ChangeNotifier {
   //Báo cáo sự cố
   Future<void> submitBugReport({
     required String description,
-    required String module,
+    required String email,
   }) async {
     if (description.trim().isEmpty) {
-      _errorMessage = 'Mô tả lỗi không được để trống.';
+      _errorMessage = 'Mô tả không được để trống.';
       notifyListeners();
       return;
     }
@@ -137,14 +137,10 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      print('Đang gửi báo cáo lỗi: $description trên module $module');
+      print('Đang gửi : $description');
       await Future.delayed(const Duration(seconds: 2));
-
-      if (module == 'Camera') {
-        throw Exception('Lỗi ghi log hệ thống cho module Camera.');
-      }
     } catch (error) {
-      _errorMessage = 'Lỗi gửi báo cáo: ${error.toString()}';
+      _errorMessage = 'Lỗi: ${error.toString()}';
       rethrow;
     } finally {
       _isLoading = false;
@@ -152,7 +148,11 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> clearError() async {}
+  Future<void> clearError() async {
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     _isLoading = true;
     notifyListeners();

@@ -102,7 +102,7 @@ class SupportSettingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 10),
+        const SizedBox(height: 20),
         Text('Hỗ trợ', style: AppFonts.style.titleLarge.normal(context).bold()),
 
         ListTile(
@@ -111,7 +111,9 @@ class SupportSettingsSection extends StatelessWidget {
             'Gửi đề xuất',
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
-          onTap: () {},
+          onTap: () {
+            context.goNamed('proposal');
+          },
         ),
 
         ListTile(
@@ -138,6 +140,11 @@ class AboutSettingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 20),
+        Text(
+          'Giới thiệu',
+          style: AppFonts.style.titleLarge.normal(context).bold(),
+        ),
         const SizedBox(height: 10),
         ListTile(
           leading: Icon(Icons.share, color: color.onSurfaceVariant),
@@ -149,14 +156,6 @@ class AboutSettingsSection extends StatelessWidget {
         ),
         const ReviewAppTile(),
 
-        // ListTile(
-        //   leading: Icon(Icons.star_rate, color: color.onSurfaceVariant),
-        //   title: Text(
-        //     'Đánh giá Locket',
-        //     style: AppFonts.style.bodyLarge.normal(context).bold(),
-        //   ),
-        //   onTap: () {},
-        // ),
         ListTile(
           leading: Icon(Icons.description, color: color.onSurfaceVariant),
           title: Text(
