@@ -40,11 +40,41 @@ class DangerZoneSection extends StatelessWidget {
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () async {
-            final navigator = GoRouter.of(context);
+            final bool confirmLogout =
+                await showDialog<bool>(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      title: Text('Xác nhận Đăng xuất'),
+                      content: Text(
+                        'Bạn có chắc chắn muốn đăng xuất khỏi ứng dụng không?',
+                      ),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            return Navigator.of(context).pop(false);
+                          },
+                          child: Text('Hủy'),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: color.primary,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pop(true);
+                          },
+                          child: Text('Đăng xuất'),
+                        ),
+                      ],
+                    );
+                  },
+                ) ??
+                false;
 
-            await vm.logout();
-
-            navigator.go('/opening');
+            if (confirmLogout) {
+              await vm.logout();
+              context.go('/opening');
+            }
           },
         ),
       ],
