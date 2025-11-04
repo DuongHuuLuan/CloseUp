@@ -49,6 +49,23 @@ class SettingsViewModel extends ChangeNotifier {
     );
   }
 
+  //cập nhật ảnh hồ sơ
+  Future<void> updateProfilePicture(String imagePath) async {
+    _isUpdating = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await repo.updateProfilePicture(imagePath);
+
+      _isUpdating = false;
+    } catch (error) {
+      _errorMessage = 'Cập nhật ảnh thất bại: ${error.toString()}';
+      _isUpdating = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> _loadPluginData() async {
     _isLoading = true;
     notifyListeners();

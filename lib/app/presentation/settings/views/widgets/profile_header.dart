@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/core/helpers/edit_photo_options.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 import 'package:provider/provider.dart';
@@ -32,7 +33,9 @@ class ProfileHeader extends StatelessWidget {
           Text(fullName, style: AppFonts.style.headlineSmall.normal(context)),
           const SizedBox(height: 2),
           TextButton(
-            onPressed: () => context.push('/edit_photo'),
+            onPressed: () {
+              showEditPhotoOptions(context);
+            },
             child: Text(
               'Chỉnh ảnh',
               style: AppFonts.style.bodyLarge.primary(context),

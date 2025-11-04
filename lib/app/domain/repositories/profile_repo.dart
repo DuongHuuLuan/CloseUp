@@ -26,4 +26,6 @@ abstract class ProfileRepository {
   Future<List<PluginModel>> getAvailablePlugins();
   Future<void> installPlugin(String pluginId, PluginModel plugin);
   Future<void> uninstallPlugin(String pluginId);
+  //logic cập nhật ảnh hồ sơ
+  Future<void> updateProfilePicture(String imagePath);
 }

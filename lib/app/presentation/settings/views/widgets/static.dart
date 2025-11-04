@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/core/helpers/share_link.dart';
 import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
@@ -79,14 +80,19 @@ class InviteFriendsSection extends StatelessWidget {
                     style: AppFonts.style.bodyLarge.normal(context).bold(),
                   ),
                   Text(
-                    'link locket',
+                    'https://locket.app/invite',
                     style: AppFonts.style.body.primary(context).bold(),
                   ),
                 ],
               ),
             ],
           ),
-          IconButton(onPressed: () {}, icon: Icon(Icons.share)),
+          IconButton(
+            onPressed: () {
+              shareToApp('Locket App', context: context);
+            },
+            icon: Icon(Icons.share),
+          ),
         ],
       ),
     );
@@ -152,7 +158,9 @@ class AboutSettingsSection extends StatelessWidget {
             'Chia sẻ Locket',
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
-          onTap: () {},
+          onTap: () {
+            shareToApp('Locket App', context: context);
+          },
         ),
         const ReviewAppTile(),
 

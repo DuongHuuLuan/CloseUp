@@ -57,6 +57,19 @@ class ProfileRepoImpl implements ProfileRepository {
         );
   }
 
+  //Cập nhật ảnh profile
+  Future<void> updateProfilePicture(String imagePath) async {
+    await Future.delayed(const Duration(seconds: 1));
+
+    const String newPhotoUrl = '';
+
+    // cần thêm hàm updatePhotoUrl vào LocalUserService
+    // await _localService.updatePhotoUrl(
+    //   id: _currentUserId,
+    //   newPhotoUrl: newPhotoUrl,
+    // );
+  }
+
   //profile
   @override
   Future<int> updateUserName({
