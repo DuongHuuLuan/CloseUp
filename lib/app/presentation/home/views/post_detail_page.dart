@@ -1,5 +1,7 @@
 // lib/app/presentation/home/views/post_detail_page.dart
 
+// ignore_for_file: deprecated_member_use
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +37,6 @@ class PostDetailPage extends StatelessWidget {
 
     final bool hasCaption =
         post.caption != null && post.caption!.trim().isNotEmpty;
-    print('Post ID: ${post.id}');
-    print('Post caption: "${post.caption}"');
-    print('Post imageUrl: ${post.imageUrl}');
-    print(
-      'Has caption: ${post.caption != null && post.caption!.trim().isNotEmpty}',
-    );
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -111,6 +107,9 @@ class PostDetailPage extends StatelessWidget {
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: Colors.white24,
+                    backgroundImage: user.avatarUrl != null
+                        ? NetworkImage(user.avatarUrl!)
+                        : null,
                     child: user.avatarUrl == null
                         ? Text(
                             user.firstName.isNotEmpty
@@ -122,9 +121,6 @@ class PostDetailPage extends StatelessWidget {
                               fontSize: 16,
                             ),
                           )
-                        : null,
-                    backgroundImage: user.avatarUrl != null
-                        ? NetworkImage(user.avatarUrl!)
                         : null,
                   ),
                   const SizedBox(width: 12),

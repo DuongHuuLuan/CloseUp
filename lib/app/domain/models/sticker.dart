@@ -1,6 +1,3 @@
-// lib/app/domain/models/sticker.dart
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 class Sticker {

@@ -24,11 +24,7 @@ class FriendPage extends StatelessWidget {
                 // ---------- TIÊU ĐỀ CĂN TRÁI ----------
                 const Text(
                   'Your Friends',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                    color: Colors.black,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
                 ),
 
                 const Spacer(), // Đẩy nút X sang phải
