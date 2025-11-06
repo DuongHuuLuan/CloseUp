@@ -4,6 +4,7 @@ import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/others/plugin/views/plugin_page.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
+import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:provider/provider.dart';
 
 class BugReportPage extends StatefulWidget {
@@ -199,7 +200,7 @@ class _BugReportPageState extends State<BugReportPage> {
                         : const Color(0xFFE0E0E0),
                     labelColor: _isFormValid ? Colors.black : color.primary,
                     radius: 50,
-                    isLoading: vm.isLoading,
+                    // isLoading: vm.isLoading,
                   ),
                 ),
               ),

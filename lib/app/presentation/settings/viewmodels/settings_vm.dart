@@ -99,7 +99,7 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
-  // logic quản lý plugin
+  // // logic quản lý plugin
   Future<void> installPlugin(PluginModel plugin) async {
     _errorMessage = null;
     try {

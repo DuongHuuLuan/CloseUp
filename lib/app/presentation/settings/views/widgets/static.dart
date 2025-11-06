@@ -111,6 +111,7 @@ class SupportSettingsSection extends StatelessWidget {
         const SizedBox(height: 20),
         Text('Hỗ trợ', style: AppFonts.style.titleLarge.normal(context).bold()),
 
+        const SizedBox(height: 10),
         ListTile(
           leading: Icon(Icons.add_comment, color: color.onSurfaceVariant),
           title: Text(
@@ -162,8 +163,10 @@ class AboutSettingsSection extends StatelessWidget {
             shareToApp('Locket App', context: context);
           },
         ),
+        const SizedBox(height: 10),
         const ReviewAppTile(),
 
+        const SizedBox(height: 10),
         ListTile(
           leading: Icon(Icons.description, color: color.onSurfaceVariant),
           title: Text(
@@ -187,14 +190,6 @@ class AboutSettingsSection extends StatelessWidget {
         // ),
         const SizedBox(height: 10),
 
-        // ListTile(
-        //   leading: Icon(Icons.block, color: color.onSurfaceVariant),
-        //   title: Text(
-        //     'Tài khoản bị chặn',
-        //     style: AppFonts.style.bodyLarge.normal(context).bold(),
-        //   ),
-        //   onTap: () {},
-        // ),
         ListTile(
           leading: Icon(Icons.help_outline, color: color.onSurfaceVariant),
           title: Text(
@@ -203,6 +198,18 @@ class AboutSettingsSection extends StatelessWidget {
           ),
           onTap: () {
             context.go('/faq');
+          },
+        ),
+
+        const SizedBox(height: 10),
+        ListTile(
+          leading: Icon(Icons.timeline, color: color.onSurfaceVariant),
+          title: Text(
+            'Lịch sử cập nhật',
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
+          ),
+          onTap: () {
+            context.goNamed('log');
           },
         ),
       ],

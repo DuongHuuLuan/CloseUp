@@ -22,6 +22,8 @@ class DangerZoneSection extends StatelessWidget {
           style: AppFonts.style.titleLarge.normal(context).bold(),
         ),
 
+        const SizedBox(height: 10),
+
         ListTile(
           leading: Icon(Icons.delete, color: color.error),
           title: Text(

@@ -1,8 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:locket_clone/app/data/sources/local/mappers.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:locket_clone/app/data/sources/local/services/user_service.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/domain/models/log.dart';
 import 'package:locket_clone/app/domain/models/plugin.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'dart:convert';
 
 class ProfileRepoImpl implements ProfileRepository {
   final LocalUserService _localService;
@@ -11,7 +15,7 @@ class ProfileRepoImpl implements ProfileRepository {
   ProfileRepoImpl(DriftBase drift, this._currentUserId)
     : _localService = LocalUserService(drift);
 
-  // GIẢ LẬP DỮ LIỆU PLUGIN (Thay thế bằng SharedPrefs/Pocketbase sau)
+  // // GIẢ LẬP DỮ LIỆU PLUGIN (Thay thế bằng SharedPrefs/Pocketbase sau)
   final List<PluginModel> _localInstalledPlugins = [
     PluginModel(
       id: 'bg_remove_01',
@@ -128,5 +132,61 @@ class ProfileRepoImpl implements ProfileRepository {
   Future<void> uninstallPlugin(String pluginId) async {
     await Future.delayed(const Duration(milliseconds: 100));
     _localInstalledPlugins.removeWhere((element) => element.id == pluginId);
+  }
+
+  // logic hiển thị phiên bản cập nhật
+  static const String _indexAssetPath = 'assets/logs/index.json';
+  static const String _logsDirPath = 'assets/logs/';
+  @override
+  Future<List<Log>> loadLogs() async {
+    final List<Log> allLogs = [];
+
+    try {
+      final String indexContent = await rootBundle.loadString(_indexAssetPath);
+      final List<dynamic> indexList = json.decode(indexContent);
+
+      for (var item in indexList) {
+        final filename = item['filename'] as String;
+        final version = item['version'] as String;
+
+        try {
+          final String fileContent = await rootBundle.loadString(
+            '$_logsDirPath$filename',
+          );
+
+          final log = _parseSingleFile(version, fileContent);
+          allLogs.add(log);
+        } catch (error) {
+          print('Lỗi khi tải file log $filename: $error');
+        }
+      }
+    } catch (error) {
+      print('Lỗi khi tải file index $_indexAssetPath: $error');
+    }
+    allLogs.sort((a, b) => b.version.compareTo(a.version));
+    return allLogs;
+  }
+
+  Log _parseSingleFile(String version, String content) {
+    final lines = content
+        .split('\n')
+        .map((e) => e.trim())
+        .where((element) => element.isNotEmpty)
+        .toList();
+
+    if (lines.isEmpty) {
+      return Log(
+        version: version,
+        date: 'Unknow',
+        changes: ['Không có nội dung.'],
+      );
+    }
+    final String date = lines[0];
+    final List<String> changes = lines
+        .sublist(1)
+        .map((e) => e.startsWith('_') ? e.substring(1).trim() : e)
+        .toList();
+
+    return Log(version: version, date: date, changes: changes);
   }
 }

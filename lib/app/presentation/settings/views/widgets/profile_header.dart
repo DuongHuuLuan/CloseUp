@@ -3,7 +3,6 @@ import 'package:locket_clone/app/core/helpers/edit_photo_options.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 
 class ProfileHeader extends StatelessWidget {

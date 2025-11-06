@@ -99,6 +99,7 @@ class GeneralSetting extends StatelessWidget {
           style: AppFonts.style.titleLarge.normal(context).bold(),
         ),
 
+        const SizedBox(height: 10),
         ListTile(
           leading: Icon(Icons.person, color: color.onSurfaceVariant),
           title: Text(

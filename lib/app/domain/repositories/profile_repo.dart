@@ -1,5 +1,6 @@
 import 'package:locket_clone/app/domain/models/plugin.dart'; // Giả định là PluginModel
 import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/log.dart';
 
 typedef ProfileItem = ({
   User user,
@@ -28,4 +29,6 @@ abstract class ProfileRepository {
   Future<void> uninstallPlugin(String pluginId);
   //logic cập nhật ảnh hồ sơ
   Future<void> updateProfilePicture(String imagePath);
+  // logic hiển thị phiên bản cập nhật
+  Future<List<Log>> loadLogs();
 }

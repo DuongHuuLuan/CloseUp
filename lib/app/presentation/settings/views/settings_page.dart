@@ -5,7 +5,7 @@ import 'package:locket_clone/app/presentation/settings/views/widgets/danger_zone
 import 'package:locket_clone/app/presentation/settings/views/widgets/general_setting.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/profile_header.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/static.dart';
-import 'package:locket_clone/app/presentation/settings/views/widgets/utility_setting.dart';
+// import 'package:locket_clone/app/presentation/settings/views/widgets/utility_setting.dart';
 import 'package:provider/provider.dart';
 
 class SettingPage extends StatelessWidget {
@@ -56,7 +56,7 @@ class SettingPage extends StatelessWidget {
                       const GoldSubscriptionButton(),
                       const SizedBox(height: 10),
                       const InviteFriendsSection(),
-                      const UtilitySetting(),
+                      // const UtilitySetting(),
                       const GeneralSetting(),
                       const SupportSettingsSection(),
                       const AboutSettingsSection(),

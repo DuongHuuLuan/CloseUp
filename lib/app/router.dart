@@ -36,6 +36,8 @@ import 'package:locket_clone/app/presentation/others/about/views/about_page.dart
 import 'package:locket_clone/app/presentation/others/about/views/widgets/open_source_licenses_page.dart';
 import 'package:locket_clone/app/presentation/others/about/views/widgets/privacy_policy_page.dart';
 import 'package:locket_clone/app/presentation/others/about/views/widgets/terms_of_use_page.dart';
+import 'package:locket_clone/app/presentation/others/logs/viewmodels/log_vm.dart';
+import 'package:locket_clone/app/presentation/others/logs/views/log_page.dart';
 import 'package:locket_clone/app/presentation/others/plugin/views/plugin_page.dart';
 import 'package:locket_clone/app/presentation/others/plugin/views/how_to_addplugin.dart';
 import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
@@ -204,7 +206,7 @@ final GoRouter appRouter = GoRouter(
       },
       routes: [
         GoRoute(
-          path: '/how_to_add_plugin',
+          path: 'how_to_add_plugin',
           name: 'how_to_add_plugin',
           builder: (context, state) => const HowToAddPlugin(),
         ),
@@ -270,6 +272,27 @@ final GoRouter appRouter = GoRouter(
               child: ChangeNotifierProvider(
                 create: (_) => SettingsViewModel(profileRepo, reviewApp),
                 child: const ProposalPage(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: 'log',
+          name: 'log',
+          pageBuilder: (context, state) {
+            final localDataSource = Provider.of<LocalDataSource>(
+              context,
+              listen: false,
+            );
+            final currentUserId = Provider.of<String>(context, listen: false);
+            final profileRepo = ProfileRepoImpl(
+              localDataSource.db,
+              currentUserId,
+            );
+            return MaterialPage(
+              child: ChangeNotifierProvider(
+                create: (_) => LogsViewModel(profileRepo)..loadLogs(),
+                child: const LogPage(),
               ),
             );
           },

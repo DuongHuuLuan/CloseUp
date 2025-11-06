@@ -1,0 +1,3 @@
+[Version 1.0.0 - 2025-11-26]
+- Sửa lỗi đăng nhập thất bại.
+- Thêm tính năng tùy chỉnh giao diện.

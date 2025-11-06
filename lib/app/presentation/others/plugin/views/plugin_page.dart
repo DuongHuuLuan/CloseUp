@@ -1,76 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 
-class CustomButton extends StatelessWidget {
-  final double btnWidth;
-  final double btnHeight;
-  final String label;
-  final VoidCallback? onPressed;
-  final Color btnColor;
-  final Color labelColor;
-  final double radius;
-  final bool isLoading;
+// class CustomButton extends StatelessWidget {
+//   final double btnWidth;
+//   final double btnHeight;
+//   final String label;
+//   final VoidCallback? onPressed;
+//   final Color btnColor;
+//   final Color labelColor;
+//   final double radius;
+//   final bool isLoading;
 
-  const CustomButton({
-    super.key,
-    required this.btnWidth,
-    required this.btnHeight,
-    required this.label,
-    this.onPressed,
-    required this.btnColor,
-    required this.labelColor,
-    this.radius = 8.0,
-    this.isLoading = false,
-  });
+//   const CustomButton({
+//     super.key,
+//     required this.btnWidth,
+//     required this.btnHeight,
+//     required this.label,
+//     this.onPressed,
+//     required this.btnColor,
+//     required this.labelColor,
+//     this.radius = 8.0,
+//     this.isLoading = false,
+//   });
 
-  @override
-  Widget build(BuildContext context) {
-    final bool isDisabled = onPressed == null || isLoading;
-    final Color buttonBackgroundColor = isDisabled
-        ? Theme.of(context).disabledColor
-        : btnColor;
-    final Color buttonLabelColor = isDisabled && onPressed == null
-        ? Colors.white
-        : labelColor;
+//   @override
+//   Widget build(BuildContext context) {
+//     final bool isDisabled = onPressed == null || isLoading;
+//     final Color buttonBackgroundColor = isDisabled
+//         ? Theme.of(context).disabledColor
+//         : btnColor;
+//     final Color buttonLabelColor = isDisabled && onPressed == null
+//         ? Colors.white
+//         : labelColor;
 
-    return SizedBox(
-      width: btnWidth,
-      height: btnHeight,
-      child: ElevatedButton(
-        onPressed: isDisabled ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: buttonBackgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radius),
-          ),
-          padding: EdgeInsets.zero,
-          elevation: 0,
-        ),
-        child: isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: buttonLabelColor,
-                ),
-              )
-            : Text(
-                label,
-                style: TextStyle(
-                  color: buttonLabelColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppFonts.size.sm,
-                ),
-              ),
-      ),
-    );
-  }
-}
+//     return SizedBox(
+//       width: btnWidth,
+//       height: btnHeight,
+//       child: ElevatedButton(
+//         onPressed: isDisabled ? null : onPressed,
+//         style: ElevatedButton.styleFrom(
+//           backgroundColor: buttonBackgroundColor,
+//           shape: RoundedRectangleBorder(
+//             borderRadius: BorderRadius.circular(radius),
+//           ),
+//           padding: EdgeInsets.zero,
+//           elevation: 0,
+//         ),
+//         child: isLoading
+//             ? SizedBox(
+//                 width: 20,
+//                 height: 20,
+//                 child: CircularProgressIndicator(
+//                   strokeWidth: 2,
+//                   color: buttonLabelColor,
+//                 ),
+//               )
+//             : Text(
+//                 label,
+//                 style: TextStyle(
+//                   color: buttonLabelColor,
+//                   fontWeight: FontWeight.bold,
+//                   fontSize: AppFonts.size.sm,
+//                 ),
+//               ),
+//       ),
+//     );
+//   }
+// }
 
 class PluginPage extends StatefulWidget {
   const PluginPage({super.key});
@@ -226,7 +227,7 @@ class _PluginPageState extends State<PluginPage> {
                     label: isInstalled
                         ? 'Đã cài đặt'
                         : (isInstalling ? 'Đang cài...' : 'Cài đặt'),
-                    isLoading: isInstalling,
+                    // isLoading: isInstalling,
                     onPressed: (isInstalled || isInstalling)
                         ? null
                         : () async {
