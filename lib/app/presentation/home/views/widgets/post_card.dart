@@ -191,9 +191,9 @@ class _PostCardState extends State<PostCard> {
                 child: orientation == Orientation.portrait
                     ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [BottomBar()],
+                        children: [BottomBar(imageUrl: post.imageUrl)],
                       ) // giữa hoàn toàn theo chiều ngang
-                    : BottomBar(),
+                    : BottomBar(imageUrl: post.imageUrl),
               ),
             ),
           ],
