@@ -21,7 +21,6 @@ class CustomSearch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final backgroundColor = theme.brightness == Brightness.dark
         ? Color(0xFF1E1E1E)

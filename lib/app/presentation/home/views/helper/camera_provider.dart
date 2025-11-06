@@ -64,13 +64,14 @@ class CameraProvider extends ChangeNotifier {
 
   // Chụp ảnh và trả về file path
   Future<XFile?> takePicture() async {
-    if (!_controller!.value.isInitialized || _controller!.value.isTakingPicture)
+    if (!_controller!.value.isInitialized ||
+        _controller!.value.isTakingPicture) {
       return null;
+    }
 
     try {
       final file = await _controller!.takePicture();
       lastPicture = file;
-      print('Picture saved at: ${lastPicture?.path}');
 
       notifyListeners();
       return file;

@@ -1,4 +1,6 @@
 // home_page.dart
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
@@ -146,21 +148,24 @@ class Home extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
+          // color: Colors.white.withOpacity(0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withOpacity(0.3), width: 0.5),
+          border: Border.all(
+            color: const Color.fromARGB(255, 128, 117, 117).withOpacity(0.3),
+            width: 0.5,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.close, size: 18, color: Colors.white),
+            const Icon(Icons.close, size: 18),
             const SizedBox(width: 6),
             Text(
               newPosts.newCount > 0
                   ? '${newPosts.newCount} New Post${newPosts.newCount > 1 ? 's' : ''}'
                   : 'History',
               style: const TextStyle(
-                color: Colors.white,
+                // color: Colors.white,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
