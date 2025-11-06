@@ -6,7 +6,9 @@ enum LogsState { initial, loading, loaded, error }
 
 class LogsViewModel extends ChangeNotifier {
   final ProfileRepository _repository;
-  LogsViewModel(this._repository);
+  LogsViewModel(this._repository) {
+    loadLogs();
+  }
 
   List<Log> _notes = [];
   LogsState _state = LogsState.initial;

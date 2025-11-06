@@ -20,7 +20,7 @@ abstract class ProfileRepository {
   Future<void> updateEmail({required String newEmail});
   Future<void> updateChainSetting({required bool enable});
   Future<void> logout();
-  Future<void> deleteAccount();
+  Future<int> deleteAccount();
 
   // Logic plugins
   Future<List<PluginModel>> getInstalledPlugins();

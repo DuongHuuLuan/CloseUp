@@ -123,6 +123,7 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
+  //chức năng đánh giá ứng dụng
   void reviewApp(BuildContext context) async {
     final platform = Theme.of(context).platform;
     final success = await _appReview!.openStoreReview(platform);
@@ -178,6 +179,19 @@ class SettingsViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (error) {
       _errorMessage = 'Đăng xuất thất bại: ${error.toString()}';
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await repo.deleteAccount();
+    } catch (error) {
+      _errorMessage = 'Xóa tài khoản thất bại: ${error.toString()}';
       _isLoading = false;
       notifyListeners();
     }

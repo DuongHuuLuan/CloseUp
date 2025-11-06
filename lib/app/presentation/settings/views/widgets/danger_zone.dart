@@ -30,8 +30,41 @@ class DangerZoneSection extends StatelessWidget {
             'Xóa tài khoản',
             style: AppFonts.style.bodyLarge.apply(color: color.error).bold(),
           ),
-          onTap: () {
-            // Mở dialog xác nhận, sau đó gọi vm.deleteAccount()
+          onTap: () async {
+            final bool confirmDelete =
+                await showDialog<bool>(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      title: Text('Xác nhận Xóa Tài Khoản'),
+                      content: Text(
+                        'Bạn có chắc chắn muốn xóa tài khoản khỏi ứng dụng không?. Hành động này không thể hoàn tác!.',
+                      ),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            return Navigator.of(context).pop(false);
+                          },
+                          child: Text('Hủy'),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: color.primary,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pop(true);
+                          },
+                          child: Text('Xóa tài khoản'),
+                        ),
+                      ],
+                    );
+                  },
+                ) ??
+                false;
+
+            if (confirmDelete) {
+              await vm.deleteAccount();
+            }
           },
         ),
 

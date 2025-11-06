@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/danger_zone.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/general_setting.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/profile_header.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/static.dart';
-// import 'package:locket_clone/app/presentation/settings/views/widgets/utility_setting.dart';
 import 'package:provider/provider.dart';
 
 class SettingPage extends StatelessWidget {
@@ -13,16 +14,80 @@ class SettingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Selector<SettingsViewModel, bool>(
-      selector: (context, vm) => vm.isLoading,
-      builder: (context, isLoading, child) {
+    return Selector<SettingsViewModel, List<dynamic>>(
+      selector: (context, vm) => [vm.isLoading, vm.profile],
+
+      builder: (context, data, child) {
+        final bool isLoading = data[0];
+        final profile = data[1]; // profile sẽ là null sau khi xóa tài khoản
+
         if (isLoading) {
           return Scaffold(
             appBar: AppBar(),
-            body: Center(child: CircularProgressIndicator()),
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
+
+        if (profile == null) {
+          return Scaffold(
+            appBar: AppBar(
+              // Vẫn giữ lại nút back/goHome
+              leading: IconButton(
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.goNamed('home');
+                  }
+                },
+                icon: const Icon(Icons.arrow_back),
+              ),
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black,
+              elevation: 0,
+            ),
+            body: Center(
+              child: Padding(
+                padding: EdgeInsets.all(32.0),
+                child: Column(
+                  children: [
+                    Text(
+                      'Thông tin tài khoản không khả dụng. Vui lòng thử đăng nhập lại.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 10),
+                    ElevatedButton(
+                      onPressed: () {
+                        context.go('/opening');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        elevation: 2,
+
+                        backgroundColor: AppThemes.colors(context).primary,
+                      ),
+                      child: Text(
+                        'Đăng nhập',
+                        style: AppFonts.style.bodyLarge.normal(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        //thoát khỏi điều kiện if profile != null
+
         final vm = context.read<SettingsViewModel>();
+
         return Scaffold(
           appBar: AppBar(
             leading: IconButton(
@@ -35,10 +100,14 @@ class SettingPage extends StatelessWidget {
               },
               icon: const Icon(Icons.arrow_back),
             ),
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            elevation: 0,
           ),
           body: ListView(
             children: [
               if (vm.isUpdating) const LinearProgressIndicator(),
+
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 child: ProfileHeader(),
@@ -49,21 +118,20 @@ class SettingPage extends StatelessWidget {
                   horizontal: 16,
                   vertical: 5,
                 ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const GoldSubscriptionButton(),
-                      const SizedBox(height: 10),
-                      const InviteFriendsSection(),
-                      // const UtilitySetting(),
-                      const GeneralSetting(),
-                      const SupportSettingsSection(),
-                      const AboutSettingsSection(),
-                      const DangerZoneSection(),
-                      const SizedBox(height: 40),
-                    ],
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: const [
+                    GoldSubscriptionButton(),
+                    SizedBox(height: 10),
+                    InviteFriendsSection(),
+
+                    GeneralSetting(),
+                    SupportSettingsSection(),
+                    AboutSettingsSection(),
+                    DangerZoneSection(),
+
+                    SizedBox(height: 40),
+                  ],
                 ),
               ),
             ],

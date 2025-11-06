@@ -103,8 +103,9 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
-    // Logic Xóa tài khoản
+  Future<int> deleteAccount() async {
+    final result = _localService.deleteById(_currentUserId);
+    return result;
   }
 
   //plugins

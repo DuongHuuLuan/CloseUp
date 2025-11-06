@@ -8,7 +8,7 @@ class Profile {
 
   Profile({
     required this.user,
-    this.email = 'u0@gmail.com',
+    this.email,
     this.isLocketGold = true,
     this.enableChain = false,
   });
