@@ -2,13 +2,13 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:provider/provider.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class BottomBar extends StatelessWidget {
   final String? imageUrl;
@@ -36,13 +36,10 @@ class BottomBar extends StatelessWidget {
         ),
       );
 
-      // ✅ Xử lý đường dẫn local: bỏ tiền tố "file://"
       final filePath = imageUrl!.replaceFirst('file://', '');
 
-      // ✅ Đọc dữ liệu ảnh dạng byte
       final bytes = await File(filePath).readAsBytes();
 
-      // ✅ Lưu vào thư viện
       final result = await SaverGallery.saveImage(
         Uint8List.fromList(bytes),
         quality: 100,
@@ -123,8 +120,9 @@ class BottomBar extends StatelessWidget {
             context: context,
             backgroundColor: Colors.transparent,
             builder: (_) => Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppThemes.colors(context).surface,
+
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: SafeArea(
@@ -136,13 +134,21 @@ class BottomBar extends StatelessWidget {
                       width: 40,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     ListTile(
-                      leading: Icon(Icons.share, color: Colors.blue),
-                      title: Text('Chia sẻ'),
+                      leading: Icon(
+                        Icons.share,
+                        color: AppThemes.colors(context).primary,
+                      ),
+                      title: Text(
+                        'Chia sẻ',
+                        style: TextStyle(
+                          color: AppThemes.colors(context).onSurface,
+                        ),
+                      ),
+
                       onTap: () async {
                         Navigator.pop(context);
                         if (imageUrl == null || imageUrl!.isEmpty) {
@@ -188,7 +194,10 @@ class BottomBar extends StatelessWidget {
                     ),
 
                     ListTile(
-                      leading: Icon(Icons.download, color: Colors.green),
+                      leading: Icon(
+                        Icons.download,
+                        color: AppThemes.colors(context).tertiary,
+                      ),
                       title: Text('Lưu ảnh'),
                       onTap: () {
                         Navigator.pop(context);
@@ -196,7 +205,10 @@ class BottomBar extends StatelessWidget {
                       },
                     ),
                     ListTile(
-                      leading: const Icon(Icons.flag, color: Colors.orange),
+                      leading: Icon(
+                        Icons.flag,
+                        color: AppThemes.colors(context).secondary,
+                      ),
                       title: const Text('Báo cáo'),
                       onTap: () async {
                         Navigator.pop(context);
