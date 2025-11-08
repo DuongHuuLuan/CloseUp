@@ -34,7 +34,9 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
   final List<Sticker> _stickers = [];
   Sticker? _selectedSticker;
 
+  // ignore: unused_field
   double _previewWidth = 300;
+  // ignore: unused_field
   double _previewHeight = 300;
 
   @override

@@ -72,21 +72,22 @@ class _PostCardState extends State<PostCard> {
                           width: cardWidth,
                           height: cardHeight,
                           borderRadius: 50,
-                          overlay: CustomButton(
-                            label: post.caption,
-                            icon: Icons.favorite,
-                            btnWidth: 200,
-                            btnHeight: 30,
-                            btnColor: AppColors.secondary,
-                            onPressed: () {},
-                          ),
+                          overlay: post.caption != null
+                              ? CustomButton(
+                                  label: post.caption,
+                                  btnWidth: 200,
+                                  btnHeight: 40,
+                                  onPressed: () {},
+                                )
+                              : null, // nếu rỗng thì không hiện gì
                         ),
+
                         const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             CustomButton(
-                              imagePath: post.imageUrl,
+                              imagePath: user.avatarUrl,
                               btnHeight: 30,
                               btnWidth: 30,
                               radius: 30,
@@ -129,7 +130,7 @@ class _PostCardState extends State<PostCard> {
                                     child: Row(
                                       children: [
                                         CustomButton(
-                                          imagePath: post.imageUrl,
+                                          imagePath: user.avatarUrl,
                                           btnHeight: 40,
                                           btnWidth: 40,
                                           radius: 40,
@@ -168,9 +169,17 @@ class _PostCardState extends State<PostCard> {
                                 alignment: Alignment.centerLeft,
                                 child: CustomPhotoCard(
                                   imagePath: post.imageUrl,
-                                  height: 300,
-                                  width: 320,
+                                  width: cardWidth,
+                                  height: cardHeight,
                                   borderRadius: 40,
+                                  overlay: post.caption != null
+                                      ? CustomButton(
+                                          label: post.caption,
+                                          btnWidth: 200,
+                                          btnHeight: 40,
+                                          onPressed: () {},
+                                        )
+                                      : null,
                                 ),
                               ),
                             ),
