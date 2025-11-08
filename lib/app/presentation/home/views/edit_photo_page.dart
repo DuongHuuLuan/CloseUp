@@ -178,17 +178,8 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
 
       body: LayoutBuilder(
         builder: (context, constraints) {
-          double width, height;
-          final maxRatio = constraints.maxHeight / constraints.maxWidth;
-          if (maxRatio > 1.3) {
-            height = constraints.maxHeight * 0.6;
-            width = height;
-          } else {
-            width = constraints.maxWidth * 0.9;
-            height = width * (5 / 4);
-            if (height > constraints.maxHeight * 0.7)
-              height = constraints.maxHeight * 0.7;
-          }
+          double width = constraints.maxWidth * 0.9;
+          double height = constraints.maxHeight * 0.7;
 
           _previewWidth = width;
           _previewHeight = height;
@@ -199,7 +190,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // RepaintBoundary chứa ảnh + sticker (phần sẽ được save)
                   RepaintBoundary(
                     key: _previewKey,
                     child: _PhotoPreviewCard(
@@ -223,8 +213,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                       },
                     ),
                   ),
-
-                  // Overlay nút xóa (KHÔNG nằm trong RepaintBoundary -> sẽ không bị lưu vào ảnh)
                   if (_selectedSticker != null)
                     Positioned(
                       top: 12,
@@ -248,8 +236,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                         ),
                       ),
                     ),
-
-                  // caption bar
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -480,8 +466,41 @@ class _PhotoPreviewCard extends StatefulWidget {
 }
 
 class _PhotoPreviewCardState extends State<_PhotoPreviewCard> {
+  ui.Image? _imageInfo;
+  @override
+  void initState() {
+    super.initState();
+    _loadImage();
+  }
+
+  Future<void> _loadImage() async {
+    if (widget.imagePath == null) return;
+    final bytes = await File(widget.imagePath!).readAsBytes();
+    final codec = await ui.instantiateImageCodec(bytes);
+    final frame = await codec.getNextFrame();
+    setState(() {
+      _imageInfo = frame.image;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final orientation = MediaQuery.of(context).orientation;
+    final screenSize = MediaQuery.of(context).size;
+
+    double containerWidth;
+    double containerHeight;
+
+    if (orientation == Orientation.portrait) {
+      containerWidth = screenSize.width * 0.9;
+      containerHeight = screenSize.height * 0.6;
+    } else {
+      containerWidth = screenSize.width * 0.5;
+      containerHeight = screenSize.height * 0.8;
+    }
+    if (_imageInfo == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     final file = (widget.imagePath != null && widget.imagePath!.isNotEmpty)
         ? File(widget.imagePath!)
         : null;
@@ -489,8 +508,8 @@ class _PhotoPreviewCardState extends State<_PhotoPreviewCard> {
     final double offset = widget.brightness * 255;
 
     return Container(
-      width: widget.width,
-      height: widget.height,
+      width: containerWidth,
+      height: containerHeight,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(widget.borderRadius),
         boxShadow: [
@@ -536,7 +555,7 @@ class _PhotoPreviewCardState extends State<_PhotoPreviewCard> {
                         opacity: widget.opacity,
                         child: Transform.rotate(
                           angle: widget.rotation,
-                          child: Image.file(file, fit: BoxFit.cover),
+                          child: Image.file(file, fit: BoxFit.fill),
                         ),
                       ),
                     ),

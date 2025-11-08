@@ -44,6 +44,17 @@ class _PostCardState extends State<PostCard> {
     final post = widget.postItem.post;
     final user = widget.postItem.user;
     final orientation = MediaQuery.of(context).orientation;
+    final screenSize = MediaQuery.of(context).size;
+    double cardWidth;
+    double cardHeight;
+
+    if (orientation == Orientation.portrait) {
+      cardWidth = screenSize.width * 0.9; // 90% chiều ngang
+      cardHeight = screenSize.height * 0.45; // 45% chiều cao màn hình
+    } else {
+      cardWidth = screenSize.width * 0.45; // 45% chiều ngang
+      cardHeight = screenSize.height * 0.8; // 80% chiều cao màn hình
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -58,8 +69,8 @@ class _PostCardState extends State<PostCard> {
                       children: [
                         CustomPhotoCard(
                           imagePath: post.imageUrl,
-                          height: 370,
-                          width: 370,
+                          width: cardWidth,
+                          height: cardHeight,
                           borderRadius: 50,
                           overlay: CustomButton(
                             label: post.caption,

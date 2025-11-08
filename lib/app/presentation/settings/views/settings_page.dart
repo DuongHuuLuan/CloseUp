@@ -42,8 +42,7 @@ class SettingPage extends StatelessWidget {
                 },
                 icon: const Icon(Icons.arrow_back),
               ),
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.black,
+
               elevation: 0,
             ),
             body: Center(
@@ -100,8 +99,7 @@ class SettingPage extends StatelessWidget {
               },
               icon: const Icon(Icons.arrow_back),
             ),
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.black,
+
             elevation: 0,
           ),
           body: ListView(

@@ -46,153 +46,166 @@ class FriendPage extends StatelessWidget {
 
       // ---------- BODY ----------
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Số lượng bạn bè (giữ nguyên)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Consumer<FriendViewModel>(
-                builder: (context, vm, child) {
-                  final count = vm.friends.length;
-                  return Text(
-                    '$count out of 20 friends added',
-                    style: const TextStyle(fontSize: 16, color: Colors.grey),
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Tìm bạn từ app khác
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Find friends from other apps',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildSocialButton(
-                    Icons.chat,
-                    'Messenger',
-                    () => shareToApp('Messenger', context: context),
-                  ),
-                  _buildSocialButton(
-                    Icons.sms,
-                    'Zalo',
-                    () => shareToApp('Zalo', context: context),
-                  ),
-                  _buildSocialButton(
-                    Icons.camera_alt,
-                    'Instagram',
-                    () => shareToApp('Instagram', context: context),
-                  ),
-                  _buildSocialButton(
-                    Icons.more_horiz,
-                    'Others',
-                    () => shareToApp('Others', context: context),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // Tiêu đề danh sách bạn bè (giữ nguyên)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Your Friends',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // ---------- DANH SÁCH BẠN BÈ ----------
-            Expanded(
-              child: Consumer<FriendViewModel>(
-                builder: (context, vm, child) {
-                  if (vm.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  if (vm.friends.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'Chưa có bạn bè nào',
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
-                      ),
-                    );
-                  }
-
-                  return RefreshIndicator(
-                    onRefresh: vm.refresh,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: vm.friends.length,
-                      itemBuilder: (context, index) {
-                        final friendItem = vm.friends[index];
-                        final user = friendItem.user;
-
-                        final displayName = '${user.firstName} ${user.lastName}'
-                            .trim();
-                        final initial = displayName.isNotEmpty
-                            ? displayName[0].toUpperCase()
-                            : '?';
-
-                        return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 6),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+        child: Consumer<FriendViewModel>(
+          builder: (context, vm, child) {
+            return RefreshIndicator(
+              onRefresh: vm.refresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: 24,
+                  ), // thêm khoảng trống cuối
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Số lượng bạn bè
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          '${vm.friends.length} out of 20 friends added',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
                           ),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage:
-                                  user.avatarUrl != null &&
-                                      user.avatarUrl!.isNotEmpty
-                                  ? NetworkImage(user.avatarUrl!)
-                                  : null,
-                              child:
-                                  user.avatarUrl == null ||
-                                      user.avatarUrl!.isEmpty
-                                  ? Text(initial)
-                                  : null,
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'Find friends from other apps',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            _buildSocialButton(
+                              Icons.chat,
+                              'Messenger',
+                              () => shareToApp('Messenger', context: context),
                             ),
-                            title: Text(
-                              displayName,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                            _buildSocialButton(
+                              Icons.sms,
+                              'Zalo',
+                              () => shareToApp('Zalo', context: context),
+                            ),
+                            _buildSocialButton(
+                              Icons.camera_alt,
+                              'Instagram',
+                              () => shareToApp('Instagram', context: context),
+                            ),
+                            _buildSocialButton(
+                              Icons.more_horiz,
+                              'Others',
+                              () => shareToApp('Others', context: context),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'Your Friends',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // Danh sách bạn bè
+                      if (vm.isLoading)
+                        const Center(child: CircularProgressIndicator())
+                      else if (vm.friends.isEmpty)
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40),
+                            child: Text(
+                              'Chưa có bạn bè nào',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
                               ),
                             ),
-                            subtitle: const Text('Đã kết bạn'),
-                            trailing: const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 16,
-                            ),
-                            onTap: () {
-                              context.pushNamed(
-                                'chatRoom',
-                                pathParameters: {'partnerId': user.id},
-                              );
-                            },
                           ),
-                        );
-                      },
-                    ),
-                  );
-                },
+                        )
+                      else
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: vm.friends.length,
+                          itemBuilder: (context, index) {
+                            final friendItem = vm.friends[index];
+                            final user = friendItem.user;
+                            final displayName =
+                                '${user.firstName} ${user.lastName}'.trim();
+                            final initial = displayName.isNotEmpty
+                                ? displayName[0].toUpperCase()
+                                : '?';
+
+                            return Card(
+                              margin: const EdgeInsets.symmetric(vertical: 6),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundImage:
+                                      (user.avatarUrl != null &&
+                                          user.avatarUrl!.isNotEmpty)
+                                      ? NetworkImage(user.avatarUrl!)
+                                      : null,
+                                  child:
+                                      (user.avatarUrl == null ||
+                                          user.avatarUrl!.isEmpty)
+                                      ? Text(initial)
+                                      : null,
+                                ),
+                                title: Text(
+                                  displayName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: const Text('Đã kết bạn'),
+                                trailing: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 16,
+                                ),
+                                onTap: () {
+                                  context.pushNamed(
+                                    'chatRoom',
+                                    pathParameters: {'partnerId': user.id},
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
