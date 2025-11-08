@@ -47,6 +47,7 @@ import 'package:locket_clone/app/presentation/settings/views/bug_report_page.dar
 import 'package:locket_clone/app/presentation/settings/views/installed_plugin_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/proposal_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/settings_page.dart';
+import 'package:locket_clone/app/presentation/shared/custom_transitions.dart';
 import 'package:provider/provider.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -63,7 +64,10 @@ final GoRouter appRouter = GoRouter(
         );
         final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
         final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
-        return MaterialPage(
+        return buildPageWithTransition(
+          // hiệu ứng mặc định
+          context: context,
+          state: state,
           child: FutureBuilder(
             future: CameraProvider().initCamera(),
             builder: (context, snapshot) {
@@ -73,7 +77,6 @@ final GoRouter appRouter = GoRouter(
                 );
               }
 
-              // Khi init xong -> build HomePage
               return MultiProvider(
                 providers: [
                   ChangeNotifierProvider(create: (_) => NewPostsNotifier()),
@@ -98,46 +101,70 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+
     GoRoute(
       path: '/history',
       name: 'history',
       pageBuilder: (context, state) {
-        // Lấy HomeViewModel từ extra (được truyền từ HomePage)
         final homeVm = state.extra as HomeViewModel;
 
-        return MaterialPage(
+        return buildPageWithTransition(
+          context: context,
+          state: state,
+          type: TransitionType.fade, // hiệu ứng mờ dần
+          transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider.value(
             value: homeVm,
             child: const HistoryPage(),
           ),
         );
       },
-    ), // lib/app/router.dart
-    // lib/app/router.dart
+    ),
+
     GoRoute(
       path: '/post_detail',
       name: 'post_detail',
       pageBuilder: (context, state) {
         final sentPost =
             state.extra as ({Post post, User user, List<Share> shares});
-        return MaterialPage(child: PostDetailPage(sentPost: sentPost));
+        return buildPageWithTransition(
+          context: context,
+          state: state,
+          type: TransitionType.fade, // hiệu ứng mờ dần
+          transitionDuration: const Duration(milliseconds: 500),
+          child: PostDetailPage(sentPost: sentPost),
+        );
       },
     ),
+
     GoRoute(
       path: '/opening',
       name: 'opening',
-      builder: (context, state) => const OpeningPage(),
+      pageBuilder: (context, state) => buildPageWithTransition(
+        context: context,
+        state: state,
+        child: const OpeningPage(),
+      ),
     ),
     GoRoute(
       path: '/login',
       name: 'login',
-      builder: (context, state) => const LoginPage(),
+      pageBuilder: (context, state) => buildPageWithTransition(
+        context: context,
+        state: state,
+        child: const LoginPage(),
+      ),
     ),
     GoRoute(
       path: '/register',
       name: 'register',
-      builder: (context, state) => const RegisterPage(),
+      pageBuilder: (context, state) => buildPageWithTransition(
+        context: context,
+        state: state,
+        child: const RegisterPage(),
+      ),
     ),
+
     GoRoute(
       path: '/chat',
       name: 'chat',
@@ -151,7 +178,11 @@ final GoRouter appRouter = GoRouter(
           localDataSource.db,
           currentUserId,
         );
-        return MaterialPage(
+        return buildPageWithTransition(
+          context: context,
+          state: state,
+          type: TransitionType.scale, // hiệu ứng phóng to
+          transitionDuration: const Duration(milliseconds: 400),
           child: ChangeNotifierProvider(
             create: (_) => ConversationViewModel(conversationRepo)..load(),
             child: const ChatPage(),
@@ -176,7 +207,11 @@ final GoRouter appRouter = GoRouter(
           return const MaterialPage(child: SizedBox.shrink());
         }
 
-        return MaterialPage(
+        return buildPageWithTransition(
+          context: context,
+          state: state,
+          type: TransitionType.scale,
+          transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider(
             create: (_) =>
                 MessageViewModel(friendRepo, messageRepo, partnerId)..load(),
@@ -186,6 +221,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
+    //
     GoRoute(
       path: '/setting',
       name: 'setting',
@@ -197,7 +233,11 @@ final GoRouter appRouter = GoRouter(
         final currentUserId = Provider.of<String>(context, listen: false);
         final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
         final reviewApp = Review();
-        return MaterialPage(
+        return buildPageWithTransition(
+          context: context,
+          state: state,
+          type: TransitionType.slide, // Sử dụng hiệu ứng mặc định
+          transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider(
             create: (_) => SettingsViewModel(profileRepo, reviewApp),
             child: const SettingPage(),
@@ -208,7 +248,12 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: 'how_to_add_plugin',
           name: 'how_to_add_plugin',
-          builder: (context, state) => const HowToAddPlugin(),
+          // từ phải sang trái
+          pageBuilder: (context, state) => buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const HowToAddPlugin(),
+          ),
         ),
         GoRoute(
           path: 'installed_plugins',
@@ -224,7 +269,11 @@ final GoRouter appRouter = GoRouter(
               currentUserId,
             );
             final reviewApp = Review();
-            return MaterialPage(
+            // hiệu ứng slide từ phải sang trái
+            return buildPageWithTransition(
+              context: context,
+              state: state,
+              type: TransitionType.slide,
               child: ChangeNotifierProvider(
                 create: (_) => SettingsViewModel(profileRepo, reviewApp),
                 child: const InstalledPluginsPage(),
@@ -246,7 +295,12 @@ final GoRouter appRouter = GoRouter(
               currentUserId,
             );
             final reviewApp = Review();
-            return MaterialPage(
+            // hiệu ứng phóng to
+            return buildPageWithTransition(
+              context: context,
+              state: state,
+              type: TransitionType.scale,
+              transitionDuration: const Duration(milliseconds: 500),
               child: ChangeNotifierProvider(
                 create: (_) => SettingsViewModel(profileRepo, reviewApp),
                 child: const BugReportPage(),
@@ -268,7 +322,11 @@ final GoRouter appRouter = GoRouter(
               currentUserId,
             );
             final reviewApp = Review();
-            return MaterialPage(
+            return buildPageWithTransition(
+              context: context,
+              state: state,
+              type: TransitionType.scale, // hiệu ứng phóng to
+              transitionDuration: const Duration(milliseconds: 500),
               child: ChangeNotifierProvider(
                 create: (_) => SettingsViewModel(profileRepo, reviewApp),
                 child: const ProposalPage(),
@@ -289,7 +347,10 @@ final GoRouter appRouter = GoRouter(
               localDataSource.db,
               currentUserId,
             );
-            return MaterialPage(
+            // hiệu ứng slide từ phải qua trái
+            return buildPageWithTransition(
+              context: context,
+              state: state,
               child: ChangeNotifierProvider(
                 create: (_) => LogsViewModel(profileRepo)..loadLogs(),
                 child: const LogPage(),
@@ -299,6 +360,7 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
+
     GoRoute(
       path: '/friend',
       name: 'friend',
@@ -309,8 +371,10 @@ final GoRouter appRouter = GoRouter(
           listen: false,
         );
         final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
-
-        return MaterialPage(
+        // hiệu ứng từ phải qua trái
+        return buildPageWithTransition(
+          context: context,
+          state: state,
           child: ChangeNotifierProvider(
             create: (_) => FriendViewModel(friendRepo),
             child: const FriendPage(),
@@ -318,6 +382,7 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+
     GoRoute(
       path: '/edit_photo',
       name: 'edit_photo',
@@ -329,8 +394,10 @@ final GoRouter appRouter = GoRouter(
         );
         final currentUserId = Provider.of<String>(context, listen: false);
         final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
-
-        return MaterialPage(
+        // hiệu ứng từ phải qua trái
+        return buildPageWithTransition(
+          context: context,
+          state: state,
           child: Provider<PostRepository>.value(
             value: postRepo,
             child: EditPhotoPage(imagePath: imagePath),
@@ -342,39 +409,69 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/about_us',
       name: 'about_us',
-      builder: (context, state) => const AboutPage(),
+
+      // hiệu ứng phóng to
+      pageBuilder: (context, state) => buildPageWithTransition(
+        context: context,
+        state: state,
+        type: TransitionType.scale,
+        transitionDuration: const Duration(milliseconds: 500),
+        child: const AboutPage(),
+      ),
       routes: [
         GoRoute(
           path: 'privacy',
           name: 'privacy_policy',
-          builder: (context, state) => ChangeNotifierProvider(
-            create: (_) => PrivacyViewModel(),
-            child: const PrivacyPolicyPage(),
+          pageBuilder: (context, state) => buildPageWithTransition(
+            context: context,
+            state: state,
+            type: TransitionType.rotate, // hiệu ứng xoay
+            transitionDuration: const Duration(milliseconds: 500),
+            child: ChangeNotifierProvider(
+              create: (_) => PrivacyViewModel(),
+              child: const PrivacyPolicyPage(),
+            ),
           ),
         ),
         GoRoute(
           path: 'terms',
           name: 'terms_of_use',
-          builder: (context, state) => ChangeNotifierProvider(
-            create: (_) => TermsViewModel(),
-            child: const TermsOfUsePage(),
+          pageBuilder: (context, state) => buildPageWithTransition(
+            context: context,
+            state: state,
+            type: TransitionType.size, // thay đổi kích thước
+            transitionDuration: const Duration(milliseconds: 500),
+            child: ChangeNotifierProvider(
+              create: (_) => TermsViewModel(),
+              child: const TermsOfUsePage(),
+            ),
           ),
         ),
         GoRoute(
           path: 'licenses',
           name: 'open_source_licenses',
-          builder: (context, state) => ChangeNotifierProvider(
-            create: (_) => OpenSourceViewModel(),
-            child: const OpenSourceLicensesPage(),
+          // hieu ung mac dinh
+          pageBuilder: (context, state) => buildPageWithTransition(
+            context: context,
+            state: state,
+            child: ChangeNotifierProvider(
+              create: (_) => OpenSourceViewModel(),
+              child: const OpenSourceLicensesPage(),
+            ),
           ),
         ),
       ],
     ),
+
     GoRoute(
       path: '/faq',
       name: 'faq',
       pageBuilder: (context, state) {
-        return MaterialPage(
+        return buildPageWithTransition(
+          context: context,
+          state: state,
+          type: TransitionType.size, // Sử dụng hiệu ứng SIZE
+          transitionDuration: const Duration(milliseconds: 400),
           child: ChangeNotifierProvider(
             create: (_) => FaqViewModel(),
             child: const FaqPage(),
@@ -394,8 +491,10 @@ final GoRouter appRouter = GoRouter(
         final currentUserId = Provider.of<String>(context, listen: false);
         final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
         final reviewApp = Review();
-
-        return MaterialPage(
+        // hieu ung mac dinh
+        return buildPageWithTransition(
+          context: context,
+          state: state,
           child: ChangeNotifierProvider(
             create: (_) => SettingsViewModel(profileRepo, reviewApp),
             child: const PluginPage(),
