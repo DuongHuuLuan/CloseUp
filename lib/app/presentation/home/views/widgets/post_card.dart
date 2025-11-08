@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';

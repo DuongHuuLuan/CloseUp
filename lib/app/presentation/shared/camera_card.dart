@@ -11,8 +11,8 @@ import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.
 import 'package:provider/provider.dart';
 
 class CameraCard extends StatefulWidget {
-  final double height;
-  final double width;
+  final double? height;
+  final double? width;
   final double borderRadius;
   final Widget? overlay;
 
@@ -52,9 +52,9 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
     if (!cameraProvider.isInitialized) return;
 
     if (state == AppLifecycleState.inactive) {
-      cameraProvider.controller?.dispose();
+      cameraProvider.controller?.pausePreview();
     } else if (state == AppLifecycleState.resumed) {
-      cameraProvider.resetCamera();
+      cameraProvider.controller?.resumePreview();
     }
   }
 
@@ -181,8 +181,12 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
           childWidget = ClipRRect(
             borderRadius: BorderRadius.circular(widget.borderRadius),
             child: SizedBox(
-              height: widget.height,
-              width: widget.width,
+              height: (widget.height != null && widget.height! > 0)
+                  ? widget.height
+                  : null,
+              width: (widget.width != null && widget.width! > 0)
+                  ? widget.width
+                  : null,
               child: CameraPreview(cameraProvider.controller!),
             ),
           );

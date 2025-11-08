@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ^16.2.1
+  native_device_orientation:
   path: ^1.9.1
   provider: ^6.0.5
   path_provider: ^2.1.5
