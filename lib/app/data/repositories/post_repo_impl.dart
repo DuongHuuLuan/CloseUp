@@ -1,32 +1,39 @@
-import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
-import 'package:locket_clone/app/data/sources/local/drift/services/post_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/data/sources/remote/remote.dart';
+import 'package:locket_clone/app/data/sources/source.dart';
+import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
 class PostRepoImpl implements PostRepository {
-  final DriftPostService _localService;
-  final String _currentProfileId;
+  final LocalDataSource _local;
+  final RemoteDataSource _remote;
 
-  PostRepoImpl(DriftBase localDb, this._currentProfileId)
-    : _localService = DriftPostService(localDb);
+  PostRepoImpl(DataSource source)
+    : _local = source.local,
+      _remote = source.remote;
+
+  String? get _userId => _remote.userId;
 
   @override
   Future<void> upsert(Post post) {
-    return _localService.upsert(post.toData());
+    return _local.postService.upsertPost(post.toRow());
   }
 
   @override
   Stream<List<PostSentItem>> watchPostsSent() {
-    return _localService
-        .watchPostsSent(_currentProfileId)
+    if (_userId == null) return Stream.value([]);
+    return _local.postService
+        .watchPostsSent(_userId!)
         .map(
           (rows) => rows
               .map(
                 (r) => (
-                  post: r.post.toDomain(),
-                  profile: r.profile.toDomain(),
-                  shares: r.shares.map((s) => s.toDomain()).toList(),
+                  post: r.post.toPostModel(),
+                  user: r.user.toProfileModel(),
+                  shares: r.shares.map((s) => s.toShareModel()).toList(),
                 ),
               )
               .toList(),
@@ -40,15 +47,16 @@ class PostRepoImpl implements PostRepository {
 
   @override
   Stream<List<PostReceivedItem>> watchPostReceived() {
-    return _localService
-        .watchPostsReceived(_currentProfileId)
+    if (_userId == null) return Stream.value([]);
+    return _local.postService
+        .watchPostsReceived(_userId!)
         .map(
           (rows) => rows
               .map(
                 (r) => (
-                  post: r.post.toDomain(),
-                  profile: r.profile.toDomain(),
-                  share: r.share.toDomain(),
+                  post: r.post.toPostModel(),
+                  user: r.user.toProfileModel(),
+                  share: r.share.toShareModel(),
                 ),
               )
               .toList(),
@@ -58,5 +66,27 @@ class PostRepoImpl implements PostRepository {
   @override
   Future<List<PostReceivedItem>> getPostReceived() {
     return watchPostReceived().first;
+  }
+
+  @override
+  Future<void> replyPostReceived(
+    String posterId,
+    String shareId,
+    String content,
+  ) {
+    if (_userId == null) return Future.value();
+    final replyMessage = Message(
+      id: '',
+      senderId: _userId!,
+      receiverId: posterId,
+      content: content,
+      seen: false,
+      emoji: null,
+      shareId: shareId,
+      available: true,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    return _remote.messageService.createMessage(replyMessage.toJson());
   }
 }

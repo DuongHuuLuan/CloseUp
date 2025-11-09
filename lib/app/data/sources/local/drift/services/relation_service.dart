@@ -1,72 +1,64 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 
 class DriftRelationService extends DriftService {
   DriftRelationService(super.db);
 
-  Future<int> removeById(String id) =>
-      (db.delete(relations)..where((t) => t.id.equals(id))).go();
-
-  Stream<List<({RelationData relation, ProfileData profile})>> watchRelationsOf(
-    String currentUserId,
-    int relationStatus,
-  ) {
-    final q =
-        (db.select(relations)..where(
-              (f) =>
-                  (f.aUserId.equals(currentUserId) |
-                      f.bUserId.equals(currentUserId)) &
-                  f.status.equals(relationStatus),
-            ))
-            .join([
-              innerJoin(
-                profiles,
-                (profiles.id.equalsExp(relations.aUserId) |
-                        profiles.id.equalsExp(relations.bUserId)) &
-                    profiles.id.equals(currentUserId).not(),
-              ),
-            ])
-          ..orderBy([OrderingTerm.asc(relations.createdAt)]);
-
-    return q.watch().map((rows) {
-      return rows.map((r) {
-        final relation = r.readTable(relations);
-        final profile = r.readTable(profiles);
-        return (relation: relation, profile: profile);
-      }).toList();
-    });
+  Future<void> upsert(RelationsCompanion f) async {
+    logd('DriftRelationService', 'Upserting friend: ${f.id.value}');
+    try {
+      await db.into(relations).insertOnConflictUpdate(f);
+    } catch (_) {}
   }
 
-  Stream<({RelationData relation, ProfileData profile})?> watchRelationByUser(
-    String currentUserId,
-    String partnerId,
-    int relationStatus,
-  ) {
-    final q =
-        (db.select(relations)..where(
-              (f) =>
-                  (((f.aUserId.equals(currentUserId) &
-                          f.bUserId.equals(partnerId)) |
-                      (f.bUserId.equals(currentUserId) &
-                          f.aUserId.equals(partnerId)))) &
-                  f.status.equals(relationStatus),
-            ))
-            .join([
-              innerJoin(
-                profiles,
-                (profiles.id.equalsExp(relations.aUserId) |
-                        profiles.id.equalsExp(relations.bUserId)) &
-                    profiles.id.equals(currentUserId).not(),
-              ),
-            ])
-          ..orderBy([OrderingTerm.asc(relations.createdAt)]);
+  Future<int> deleteById(String id) {
+    logd('DriftRelationService', 'Deleting friend: $id');
+    try {
+      (db.delete(relations)..where((t) => t.id.equals(id))).go();
+    } catch (_) {}
+    return Future.value(0);
+  }
 
-    return q.watchSingleOrNull().map((data) {
-      if (data == null) return null;
-      final relation = data.readTable(relations);
-      final profile = data.readTable(profiles);
-      return (relation: relation, profile: profile);
-    });
+  Stream<List<({RelationData relation, ProfileData user})>> watchRelations(
+    String currentUserId,
+  ) {
+    logd('DriftRelationService', 'Watching friends of: $currentUserId');
+    try {
+      final q =
+          (db.select(relations)..where(
+                (f) =>
+                    (f.aUserId.equals(currentUserId) |
+                    f.bUserId.equals(currentUserId)),
+              ))
+              .join([
+                innerJoin(
+                  profiles,
+                  (profiles.id.equalsExp(relations.aUserId) |
+                          profiles.id.equalsExp(relations.bUserId)) &
+                      profiles.id.equals(currentUserId).not(),
+                ),
+              ])
+            ..orderBy([OrderingTerm.asc(relations.createdAt)]);
+
+      return q.watch().map((rows) {
+        return rows.map((r) {
+          final relation = r.readTable(relations);
+          final user = r.readTable(profiles);
+          return (relation: relation, user: user);
+        }).toList();
+      });
+    } catch (_) {}
+    return Stream.value([]);
+  }
+
+  Future<List<String>> getIdList() async {
+    logd('DriftRelationService', 'Getting friend IDs');
+    try {
+      final query = db.select(relations).map((row) => row.id);
+      return query.get();
+    } catch (_) {}
+    return [];
   }
 }

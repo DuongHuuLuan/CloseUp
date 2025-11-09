@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 class Profiles extends Table {
   TextColumn get id => text()();
 
+  TextColumn get profileId => text().named('profile_id').unique()();
+
   TextColumn get username => text().named('username').unique()();
 
   TextColumn get firstName => text().named('first_name')();
@@ -11,6 +13,8 @@ class Profiles extends Table {
   TextColumn get lastName => text().named('last_name')();
 
   TextColumn get avatarUrl => text().named('avatar_url').nullable()();
+
+  BoolColumn get visible => boolean().named('visible')();
 
   IntColumn get createdAt => integer().named('created_at')();
 
@@ -32,7 +36,7 @@ class Relations extends Table {
       .named('b_user_id')
       .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
-  IntColumn get status => integer().named('status')();
+  TextColumn get status => text().named('status')();
 
   IntColumn get createdAt => integer().named('created_at')();
 
@@ -108,7 +112,9 @@ class Messages extends Table {
 
   TextColumn get emoji => text().named('emoji').nullable()();
 
-  IntColumn get status => integer().named('status')();
+  BoolColumn get seen => boolean().named('seen')();
+
+  BoolColumn get available => boolean().named('available')();
 
   IntColumn get createdAt => integer().named('created_at')();
 

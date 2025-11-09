@@ -1,45 +1,43 @@
-import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 
 class DriftProfileService extends DriftService {
   DriftProfileService(super.db);
 
+  Stream<ProfileData?> watchProfile(String id) {
+    logd('DriftProfileService', 'Watching profile by id: $id');
+    try {
+      return (db.select(
+        profiles,
+      )..where((t) => t.id.equals(id))).watchSingleOrNull();
+    } catch (_) {
+      return Stream.value(null);
+    }
+  }
+
   Future<void> upsertProfile(ProfilesCompanion u) async {
-    await db.into(profiles).insert(u, mode: InsertMode.insertOrReplace);
+    logd('DriftProfileService', 'Upserting profile: ${u.id.value}');
+    try {
+      await db.into(profiles).insertOnConflictUpdate(u);
+    } catch (_) {}
   }
 
-  Stream<ProfileData?> watchById(String id) {
-    return (db.select(
-      profiles,
-    )..where((t) => t.id.equals(id))).watchSingleOrNull();
-  }
-
-  Stream<ProfileData?> watchByProfilename(String profilename) {
-    return (db.select(
-      profiles,
-    )..where((t) => t.username.equals(profilename))).watchSingleOrNull();
-  }
-
-  Future<int> updateName({
-    required String id,
-    required String newFirstName,
-    required String newLastName,
-  }) async {
-    return (db.update(profiles)..where((t) => t.id.equals(id))).write(
-      ProfilesCompanion(
-        firstName: Value(newFirstName),
-        lastName: Value(newLastName),
-      ),
-    );
-  }
-
-  Future<int> updateProfilename(String id, String newProfilename) async {
-    return (db.update(profiles)..where((t) => t.id.equals(id))).write(
-      ProfilesCompanion(username: Value(newProfilename)),
-    );
-  }
-
-  Future<int> deleteById(String id) =>
+  Future<int> deleteById(String id) async {
+    logd('DriftProfileService', 'Deleting profile: $id');
+    try {
       (db.delete(profiles)..where((t) => t.id.equals(id))).go();
+    } catch (_) {}
+    return 0;
+  }
+
+  Future<List<String>> getIdList() async {
+    logd('DriftProfileService', 'Getting profile id list');
+    try {
+      final query = db.select(profiles);
+      final result = await query.get();
+      return result.map((e) => e.id).toList();
+    } catch (_) {}
+    return [];
+  }
 }

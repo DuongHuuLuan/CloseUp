@@ -1,86 +1,122 @@
-import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/drift/base/converters.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
-import 'package:locket_clone/app/data/sources/local/drift/services/message_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/data/sources/remote/remote.dart';
+import 'package:locket_clone/app/data/sources/source.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
-import 'package:uuid/uuid.dart';
 
 class MessageRepoImpl implements MessageRepository {
-  final DriftMessageService _localService;
-  final String _currentUserId;
-  final Uuid uuid = const Uuid();
+  final LocalDataSource _local;
+  final RemoteDataSource _remote;
 
-  MessageRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = DriftMessageService(drift);
+  MessageRepoImpl(DataSource source)
+    : _local = source.local,
+      _remote = source.remote;
+
+  String? get _userId => _remote.userId;
 
   @override
   Stream<List<MessageItem>> watchMessages(String partnerId) {
-    return _localService.watchMessages(_currentUserId, partnerId).map((
-      dataList,
-    ) {
-      return dataList.map((data) {
-        return (message: data.message.toDomain(), post: data.post?.toDomain());
-      }).toList();
-    });
+    if (_userId == null) return Stream.value([]);
+
+    return _local.messageService
+        .watchMessages(_userId!, partnerId)
+        .map(
+          (dataList) => dataList
+              .map(
+                (data) => (
+                  message: data.message.toMessageModel(),
+                  post: data.post?.toPostModel(),
+                ),
+              )
+              .toList(),
+        );
   }
 
   @override
-  Future<List<MessageItem>> getMessages(String partnerId) {
-    return watchMessages(partnerId).first;
-  }
-
-  @override
-  Future<bool> sendMessage(String partnerId, String content) async {
-    final id = uuid.v4();
-    final status = MessageStatus.pending;
-    final now = DateTime.now();
+  Future<void> sendMessage(String partnerId, String content) {
+    if (_userId == null) return Future.value();
 
     final message = Message(
-      id: id,
-      senderId: _currentUserId,
+      id: '',
+      senderId: _userId!,
       receiverId: partnerId,
       content: content,
-      status: status,
-      createdAt: now,
-      updatedAt: now,
-      emoji: null,
       shareId: null,
+      emoji: null,
+      seen: false,
+      available: true,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
     );
 
-    try {
-      await _localService.insertMessage(message.toData());
-      return true;
-    } catch (_) {
-      return false;
+    return _remote.messageService.createMessage(message.toJson());
+  }
+
+  @override
+  Future<void> sendEmoji(Message message, String emoji) {
+    if (_userId == null) return Future.value();
+
+    final messageUpdate = message.copyWith(emoji: emoji);
+
+    return _remote.messageService.updateMessage(
+      message.id,
+      messageUpdate.toJson(),
+    );
+  }
+
+  @override
+  Future<void> revokeMessage(Message message) async {
+    if (_userId == null) return Future.value();
+
+    final messageRevoke = message.copyWith(available: false);
+
+    await _remote.messageService.updateMessage(
+      message.id,
+      messageRevoke.toJson(),
+    );
+  }
+
+  @override
+  Future<void> seenMessages(List<MessageItem> messages) async {
+    if (_userId == null || messages.isEmpty) return Future.value();
+
+    for (final item in messages) {
+      final message = item.message;
+      if (!message.seen && message.receiverId == _userId) {
+        final updatedMessage = message.copyWith(seen: true);
+        await _remote.messageService.updateMessage(
+          message.id,
+          updatedMessage.toJson(),
+        );
+      }
     }
   }
 
   @override
-  Future<bool> sendEmoji(String messageId, String emoji) async {
-    try {
-      final changed = await _localService.setEmoji(
-        _currentUserId,
-        messageId,
-        emoji,
-        DateTime.now().toInt(),
-      );
-      return changed > 0;
-    } catch (_) {
-      return false;
-    }
+  Stream<List<({Profile profile, Message? message})>> watchConversations() {
+    if (_userId == null) return Stream.value([]);
+
+    final status = RelationStatus.accepted;
+    return _local.messageService
+        .watchConversationsOf(_userId!, status)
+        .map(
+          (rows) => rows
+              .map(
+                (row) => (
+                  profile: row.profile.toProfileModel(),
+                  message: row.message?.toMessageModel(),
+                ),
+              )
+              .toList(),
+        );
   }
 
   @override
-  Future<bool> revokeMessage(String messageId) async {
-    try {
-      final deleted = await _localService.deleteById(_currentUserId, messageId);
-      return deleted > 0;
-    } catch (_) {
-      return false;
-    }
+  Future<List<({Profile profile, Message? message})>> getConversations() async {
+    return watchConversations().first;
   }
-
-  @override
-  void dispose() {}
 }

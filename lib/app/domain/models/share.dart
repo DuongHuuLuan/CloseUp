@@ -14,4 +14,22 @@ class Share {
     required this.createdAt,
     required this.updatedAt,
   });
+
+  Share copyWith({
+    String? id,
+    String? postId,
+    String? receiverId,
+    String? emoji,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return Share(
+      id: id ?? this.id,
+      postId: postId ?? this.postId,
+      receiverId: receiverId ?? this.receiverId,
+      emoji: emoji ?? this.emoji,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }

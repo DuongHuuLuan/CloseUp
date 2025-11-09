@@ -1,120 +1,125 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/drift/base/converters.dart';
+import 'package:locket_clone/app/core/extensions/datetime_ext.dart';
+import 'package:locket_clone/app/core/extensions/int_ext.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 
-extension LocalProfileMapper on Profile {
-  ProfilesCompanion toData() {
+extension ProfileToLocal on Profile {
+  ProfilesCompanion toRow() {
     return ProfilesCompanion(
       id: Value(id),
+      profileId: Value(profileId),
       username: Value(username),
       firstName: Value(firstName),
       lastName: Value(lastName),
       avatarUrl: Value(avatarUrl),
-      createdAt: Value(createdAt.toInt()),
-      updatedAt: Value(updatedAt.toInt()),
+      visible: Value(visible),
+      createdAt: Value(createdAt.toUtcEpoch()),
+      updatedAt: Value(updatedAt.toUtcEpoch()),
     );
   }
 }
 
-extension LocalProfileDataMapper on ProfileData {
-  Profile toDomain() {
+extension LocalToProfile on ProfileData {
+  Profile toProfileModel() {
     return Profile(
       id: id,
+      profileId: profileId,
       username: username,
       firstName: firstName,
       lastName: lastName,
       avatarUrl: avatarUrl,
-      createdAt: createdAt.toDateTime(),
-      updatedAt: updatedAt.toDateTime(),
+      visible: visible,
+      createdAt: createdAt.toLocalDateTime(),
+      updatedAt: updatedAt.toLocalDateTime(),
     );
   }
 }
 
-extension LocalRelationMapper on Relation {
-  RelationsCompanion toData() {
+extension FriendToLocal on Relation {
+  RelationsCompanion toRow() {
     return RelationsCompanion(
       id: Value(id),
       aUserId: Value(aUserId),
       bUserId: Value(bUserId),
-      status: Value(status.toInt()),
-      createdAt: Value(createdAt.toInt()),
-      updatedAt: Value(updatedAt.toInt()),
+      status: Value(status),
+      createdAt: Value(createdAt.toUtcEpoch()),
+      updatedAt: Value(updatedAt.toUtcEpoch()),
     );
   }
 }
 
-extension LocalRelationDataMapper on RelationData {
-  Relation toDomain() {
+extension LocalToFriend on RelationData {
+  Relation toRelationModel() {
     return Relation(
       id: id,
       aUserId: aUserId,
       bUserId: bUserId,
-      status: status.toRelationStatus(),
-      createdAt: createdAt.toDateTime(),
-      updatedAt: updatedAt.toDateTime(),
+      status: status,
+      createdAt: createdAt.toLocalDateTime(),
+      updatedAt: updatedAt.toLocalDateTime(),
     );
   }
 }
 
-extension LocalPostMapper on Post {
-  PostsCompanion toData() {
+extension PostToLocal on Post {
+  PostsCompanion toRow() {
     return PostsCompanion(
       id: Value(id),
       posterId: Value(posterId),
       imageUrl: Value(imageUrl),
       caption: Value(caption),
-      createdAt: Value(createdAt.toInt()),
-      updatedAt: Value(updatedAt.toInt()),
+      createdAt: Value(createdAt.toUtcEpoch()),
+      updatedAt: Value(updatedAt.toUtcEpoch()),
     );
   }
 }
 
-extension LocalPostDataMapper on PostData {
-  Post toDomain() {
+extension LocalToPost on PostData {
+  Post toPostModel() {
     return Post(
       id: id,
       posterId: posterId,
       imageUrl: imageUrl,
       caption: caption,
-      createdAt: createdAt.toDateTime(),
-      updatedAt: updatedAt.toDateTime(),
+      createdAt: createdAt.toLocalDateTime(),
+      updatedAt: updatedAt.toLocalDateTime(),
     );
   }
 }
 
-extension LocalShareMapper on Share {
-  SharesCompanion toData() {
+extension ShareToLocal on Share {
+  SharesCompanion toRow() {
     return SharesCompanion(
       id: Value(id),
       postId: Value(postId),
       receiverId: Value(receiverId),
       emoji: Value(emoji),
-      createdAt: Value(createdAt.toInt()),
-      updatedAt: Value(updatedAt.toInt()),
+      createdAt: Value(createdAt.toUtcEpoch()),
+      updatedAt: Value(updatedAt.toUtcEpoch()),
     );
   }
 }
 
-extension LocalShareDataMapper on ShareData {
-  Share toDomain() {
+extension LocalToShare on ShareData {
+  Share toShareModel() {
     return Share(
       id: id,
       postId: postId,
       receiverId: receiverId,
       emoji: emoji,
-      createdAt: createdAt.toDateTime(),
-      updatedAt: updatedAt.toDateTime(),
+      createdAt: createdAt.toLocalDateTime(),
+      updatedAt: updatedAt.toLocalDateTime(),
     );
   }
 }
 
-extension LocalMessageMapper on Message {
-  MessagesCompanion toData() {
+extension MessageToLocal on Message {
+  MessagesCompanion toRow() {
     return MessagesCompanion(
       id: Value(id),
       senderId: Value(senderId),
@@ -122,15 +127,16 @@ extension LocalMessageMapper on Message {
       content: Value(content),
       shareId: Value(shareId),
       emoji: Value(emoji),
-      status: Value(status.toInt()),
-      createdAt: Value(createdAt.toInt()),
-      updatedAt: Value(updatedAt.toInt()),
+      seen: Value(seen),
+      available: Value(available),
+      createdAt: Value(createdAt.toUtcEpoch()),
+      updatedAt: Value(updatedAt.toUtcEpoch()),
     );
   }
 }
 
-extension LocalMessageDataMapper on MessageData {
-  Message toDomain() {
+extension LocalToMessage on MessageData {
+  Message toMessageModel() {
     return Message(
       id: id,
       senderId: senderId,
@@ -138,9 +144,10 @@ extension LocalMessageDataMapper on MessageData {
       content: content,
       shareId: shareId,
       emoji: emoji,
-      status: status.toMessageStatus(),
-      createdAt: createdAt.toDateTime(),
-      updatedAt: updatedAt.toDateTime(),
+      seen: seen,
+      available: available,
+      createdAt: createdAt.toLocalDateTime(),
+      updatedAt: updatedAt.toLocalDateTime(),
     );
   }
 }

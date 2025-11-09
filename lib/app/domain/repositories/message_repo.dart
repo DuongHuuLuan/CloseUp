@@ -1,13 +1,16 @@
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 
+typedef ConversationItem = ({Profile profile, Message? message});
 typedef MessageItem = ({Message message, Post? post});
 
 abstract class MessageRepository {
   Stream<List<MessageItem>> watchMessages(String partnerId);
-  Future<List<MessageItem>> getMessages(String partnerId);
-  Future<bool> sendMessage(String partnerId, String content);
-  Future<bool> sendEmoji(String messageId, String emoji);
-  Future<bool> revokeMessage(String messageId);
-  void dispose();
+  Future<void> sendMessage(String partnerId, String content);
+  Future<void> sendEmoji(Message message, String emoji);
+  Future<void> revokeMessage(Message message);
+  Future<void> seenMessages(List<MessageItem> messages);
+  Stream<List<ConversationItem>> watchConversations();
+  Future<List<ConversationItem>> getConversations();
 }

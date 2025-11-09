@@ -1,13 +1,13 @@
-import 'package:locket_clone/app/domain/models/session.dart';
-import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/user.dart';
 
 abstract class AuthRepository {
-  Future<Session> login(
-    String email,
-    String password, {
-    required String deviceId,
-  });
-  Future<Profile> me();
-  Future<void> logout({bool allDevices = false});
-  Future<void> refreshIfPossible();
+  void autoRefreshAuth(Duration interval, Function(Object) onError);
+  void subscribeAuthStore(Function(User?) onAuthStoreChange);
+  Future<User> signup(String email, String password);
+  Future<User> login(String email, String password);
+  Future<void> logout();
+  User? getUserFromStore();
+  Future<void> changeEmail(User user, String newEmail);
+  Future<void> deleteAccount(User user);
+  void dispose();
 }

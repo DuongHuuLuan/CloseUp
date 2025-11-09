@@ -18,6 +18,18 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
   static const VerificationMeta _usernameMeta = const VerificationMeta(
     'username',
   );
@@ -63,6 +75,20 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _visibleMeta = const VerificationMeta(
+    'visible',
+  );
+  @override
+  late final GeneratedColumn<bool> visible = GeneratedColumn<bool>(
+    'visible',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("visible" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -88,10 +114,12 @@ class $ProfilesTable extends Profiles
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    profileId,
     username,
     firstName,
     lastName,
     avatarUrl,
+    visible,
     createdAt,
     updatedAt,
   ];
@@ -111,6 +139,14 @@ class $ProfilesTable extends Profiles
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
     }
     if (data.containsKey('username')) {
       context.handle(
@@ -142,6 +178,14 @@ class $ProfilesTable extends Profiles
         avatarUrl.isAcceptableOrUnknown(data['avatar_url']!, _avatarUrlMeta),
       );
     }
+    if (data.containsKey('visible')) {
+      context.handle(
+        _visibleMeta,
+        visible.isAcceptableOrUnknown(data['visible']!, _visibleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_visibleMeta);
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -171,6 +215,10 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
       username: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}username'],
@@ -187,6 +235,10 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}avatar_url'],
       ),
+      visible: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}visible'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -206,18 +258,22 @@ class $ProfilesTable extends Profiles
 
 class ProfileData extends DataClass implements Insertable<ProfileData> {
   final String id;
+  final String profileId;
   final String username;
   final String firstName;
   final String lastName;
   final String? avatarUrl;
+  final bool visible;
   final int createdAt;
   final int updatedAt;
   const ProfileData({
     required this.id,
+    required this.profileId,
     required this.username,
     required this.firstName,
     required this.lastName,
     this.avatarUrl,
+    required this.visible,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -225,12 +281,14 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['profile_id'] = Variable<String>(profileId);
     map['username'] = Variable<String>(username);
     map['first_name'] = Variable<String>(firstName);
     map['last_name'] = Variable<String>(lastName);
     if (!nullToAbsent || avatarUrl != null) {
       map['avatar_url'] = Variable<String>(avatarUrl);
     }
+    map['visible'] = Variable<bool>(visible);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -239,12 +297,14 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
   ProfilesCompanion toCompanion(bool nullToAbsent) {
     return ProfilesCompanion(
       id: Value(id),
+      profileId: Value(profileId),
       username: Value(username),
       firstName: Value(firstName),
       lastName: Value(lastName),
       avatarUrl: avatarUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(avatarUrl),
+      visible: Value(visible),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -257,10 +317,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ProfileData(
       id: serializer.fromJson<String>(json['id']),
+      profileId: serializer.fromJson<String>(json['profileId']),
       username: serializer.fromJson<String>(json['username']),
       firstName: serializer.fromJson<String>(json['firstName']),
       lastName: serializer.fromJson<String>(json['lastName']),
       avatarUrl: serializer.fromJson<String?>(json['avatarUrl']),
+      visible: serializer.fromJson<bool>(json['visible']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -270,10 +332,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'profileId': serializer.toJson<String>(profileId),
       'username': serializer.toJson<String>(username),
       'firstName': serializer.toJson<String>(firstName),
       'lastName': serializer.toJson<String>(lastName),
       'avatarUrl': serializer.toJson<String?>(avatarUrl),
+      'visible': serializer.toJson<bool>(visible),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -281,28 +345,34 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
 
   ProfileData copyWith({
     String? id,
+    String? profileId,
     String? username,
     String? firstName,
     String? lastName,
     Value<String?> avatarUrl = const Value.absent(),
+    bool? visible,
     int? createdAt,
     int? updatedAt,
   }) => ProfileData(
     id: id ?? this.id,
+    profileId: profileId ?? this.profileId,
     username: username ?? this.username,
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
     avatarUrl: avatarUrl.present ? avatarUrl.value : this.avatarUrl,
+    visible: visible ?? this.visible,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   ProfileData copyWithCompanion(ProfilesCompanion data) {
     return ProfileData(
       id: data.id.present ? data.id.value : this.id,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
       username: data.username.present ? data.username.value : this.username,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
       lastName: data.lastName.present ? data.lastName.value : this.lastName,
       avatarUrl: data.avatarUrl.present ? data.avatarUrl.value : this.avatarUrl,
+      visible: data.visible.present ? data.visible.value : this.visible,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -312,10 +382,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
   String toString() {
     return (StringBuffer('ProfileData(')
           ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
           ..write('username: $username, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
           ..write('avatarUrl: $avatarUrl, ')
+          ..write('visible: $visible, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -325,10 +397,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
   @override
   int get hashCode => Object.hash(
     id,
+    profileId,
     username,
     firstName,
     lastName,
     avatarUrl,
+    visible,
     createdAt,
     updatedAt,
   );
@@ -337,64 +411,78 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       identical(this, other) ||
       (other is ProfileData &&
           other.id == this.id &&
+          other.profileId == this.profileId &&
           other.username == this.username &&
           other.firstName == this.firstName &&
           other.lastName == this.lastName &&
           other.avatarUrl == this.avatarUrl &&
+          other.visible == this.visible &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
 
 class ProfilesCompanion extends UpdateCompanion<ProfileData> {
   final Value<String> id;
+  final Value<String> profileId;
   final Value<String> username;
   final Value<String> firstName;
   final Value<String> lastName;
   final Value<String?> avatarUrl;
+  final Value<bool> visible;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
   const ProfilesCompanion({
     this.id = const Value.absent(),
+    this.profileId = const Value.absent(),
     this.username = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
     this.avatarUrl = const Value.absent(),
+    this.visible = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProfilesCompanion.insert({
     required String id,
+    required String profileId,
     required String username,
     required String firstName,
     required String lastName,
     this.avatarUrl = const Value.absent(),
+    required bool visible,
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       profileId = Value(profileId),
        username = Value(username),
        firstName = Value(firstName),
        lastName = Value(lastName),
+       visible = Value(visible),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<ProfileData> custom({
     Expression<String>? id,
+    Expression<String>? profileId,
     Expression<String>? username,
     Expression<String>? firstName,
     Expression<String>? lastName,
     Expression<String>? avatarUrl,
+    Expression<bool>? visible,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (profileId != null) 'profile_id': profileId,
       if (username != null) 'username': username,
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
       if (avatarUrl != null) 'avatar_url': avatarUrl,
+      if (visible != null) 'visible': visible,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -403,20 +491,24 @@ class ProfilesCompanion extends UpdateCompanion<ProfileData> {
 
   ProfilesCompanion copyWith({
     Value<String>? id,
+    Value<String>? profileId,
     Value<String>? username,
     Value<String>? firstName,
     Value<String>? lastName,
     Value<String?>? avatarUrl,
+    Value<bool>? visible,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
     return ProfilesCompanion(
       id: id ?? this.id,
+      profileId: profileId ?? this.profileId,
       username: username ?? this.username,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       avatarUrl: avatarUrl ?? this.avatarUrl,
+      visible: visible ?? this.visible,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -429,6 +521,9 @@ class ProfilesCompanion extends UpdateCompanion<ProfileData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (username.present) {
       map['username'] = Variable<String>(username.value);
     }
@@ -440,6 +535,9 @@ class ProfilesCompanion extends UpdateCompanion<ProfileData> {
     }
     if (avatarUrl.present) {
       map['avatar_url'] = Variable<String>(avatarUrl.value);
+    }
+    if (visible.present) {
+      map['visible'] = Variable<bool>(visible.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -457,10 +555,12 @@ class ProfilesCompanion extends UpdateCompanion<ProfileData> {
   String toString() {
     return (StringBuffer('ProfilesCompanion(')
           ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
           ..write('username: $username, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
           ..write('avatarUrl: $avatarUrl, ')
+          ..write('visible: $visible, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -514,11 +614,11 @@ class $RelationsTable extends Relations
   );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumn<int> status = GeneratedColumn<int>(
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
     'status',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
@@ -631,7 +731,7 @@ class $RelationsTable extends Relations
         data['${effectivePrefix}b_user_id'],
       )!,
       status: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
@@ -655,7 +755,7 @@ class RelationData extends DataClass implements Insertable<RelationData> {
   final String id;
   final String aUserId;
   final String bUserId;
-  final int status;
+  final String status;
   final int createdAt;
   final int updatedAt;
   const RelationData({
@@ -672,7 +772,7 @@ class RelationData extends DataClass implements Insertable<RelationData> {
     map['id'] = Variable<String>(id);
     map['a_user_id'] = Variable<String>(aUserId);
     map['b_user_id'] = Variable<String>(bUserId);
-    map['status'] = Variable<int>(status);
+    map['status'] = Variable<String>(status);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -698,7 +798,7 @@ class RelationData extends DataClass implements Insertable<RelationData> {
       id: serializer.fromJson<String>(json['id']),
       aUserId: serializer.fromJson<String>(json['aUserId']),
       bUserId: serializer.fromJson<String>(json['bUserId']),
-      status: serializer.fromJson<int>(json['status']),
+      status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -710,7 +810,7 @@ class RelationData extends DataClass implements Insertable<RelationData> {
       'id': serializer.toJson<String>(id),
       'aUserId': serializer.toJson<String>(aUserId),
       'bUserId': serializer.toJson<String>(bUserId),
-      'status': serializer.toJson<int>(status),
+      'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -720,7 +820,7 @@ class RelationData extends DataClass implements Insertable<RelationData> {
     String? id,
     String? aUserId,
     String? bUserId,
-    int? status,
+    String? status,
     int? createdAt,
     int? updatedAt,
   }) => RelationData(
@@ -774,7 +874,7 @@ class RelationsCompanion extends UpdateCompanion<RelationData> {
   final Value<String> id;
   final Value<String> aUserId;
   final Value<String> bUserId;
-  final Value<int> status;
+  final Value<String> status;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -791,7 +891,7 @@ class RelationsCompanion extends UpdateCompanion<RelationData> {
     required String id,
     required String aUserId,
     required String bUserId,
-    required int status,
+    required String status,
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -805,7 +905,7 @@ class RelationsCompanion extends UpdateCompanion<RelationData> {
     Expression<String>? id,
     Expression<String>? aUserId,
     Expression<String>? bUserId,
-    Expression<int>? status,
+    Expression<String>? status,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -825,7 +925,7 @@ class RelationsCompanion extends UpdateCompanion<RelationData> {
     Value<String>? id,
     Value<String>? aUserId,
     Value<String>? bUserId,
-    Value<int>? status,
+    Value<String>? status,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -854,7 +954,7 @@ class RelationsCompanion extends UpdateCompanion<RelationData> {
       map['b_user_id'] = Variable<String>(bUserId.value);
     }
     if (status.present) {
-      map['status'] = Variable<int>(status.value);
+      map['status'] = Variable<String>(status.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -1787,14 +1887,31 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  static const VerificationMeta _seenMeta = const VerificationMeta('seen');
   @override
-  late final GeneratedColumn<int> status = GeneratedColumn<int>(
-    'status',
+  late final GeneratedColumn<bool> seen = GeneratedColumn<bool>(
+    'seen',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.bool,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("seen" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _availableMeta = const VerificationMeta(
+    'available',
+  );
+  @override
+  late final GeneratedColumn<bool> available = GeneratedColumn<bool>(
+    'available',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("available" IN (0, 1))',
+    ),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -1826,7 +1943,8 @@ class $MessagesTable extends Messages
     content,
     shareId,
     emoji,
-    status,
+    seen,
+    available,
     createdAt,
     updatedAt,
   ];
@@ -1883,13 +2001,21 @@ class $MessagesTable extends Messages
         emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
       );
     }
-    if (data.containsKey('status')) {
+    if (data.containsKey('seen')) {
       context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+        _seenMeta,
+        seen.isAcceptableOrUnknown(data['seen']!, _seenMeta),
       );
     } else if (isInserting) {
-      context.missing(_statusMeta);
+      context.missing(_seenMeta);
+    }
+    if (data.containsKey('available')) {
+      context.handle(
+        _availableMeta,
+        available.isAcceptableOrUnknown(data['available']!, _availableMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_availableMeta);
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -1940,9 +2066,13 @@ class $MessagesTable extends Messages
         DriftSqlType.string,
         data['${effectivePrefix}emoji'],
       ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}status'],
+      seen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}seen'],
+      )!,
+      available: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}available'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -1968,7 +2098,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
   final String content;
   final String? shareId;
   final String? emoji;
-  final int status;
+  final bool seen;
+  final bool available;
   final int createdAt;
   final int updatedAt;
   const MessageData({
@@ -1978,7 +2109,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     required this.content,
     this.shareId,
     this.emoji,
-    required this.status,
+    required this.seen,
+    required this.available,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -1995,7 +2127,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     if (!nullToAbsent || emoji != null) {
       map['emoji'] = Variable<String>(emoji);
     }
-    map['status'] = Variable<int>(status);
+    map['seen'] = Variable<bool>(seen);
+    map['available'] = Variable<bool>(available);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -2013,7 +2146,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       emoji: emoji == null && nullToAbsent
           ? const Value.absent()
           : Value(emoji),
-      status: Value(status),
+      seen: Value(seen),
+      available: Value(available),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -2031,7 +2165,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       content: serializer.fromJson<String>(json['content']),
       shareId: serializer.fromJson<String?>(json['shareId']),
       emoji: serializer.fromJson<String?>(json['emoji']),
-      status: serializer.fromJson<int>(json['status']),
+      seen: serializer.fromJson<bool>(json['seen']),
+      available: serializer.fromJson<bool>(json['available']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -2046,7 +2181,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       'content': serializer.toJson<String>(content),
       'shareId': serializer.toJson<String?>(shareId),
       'emoji': serializer.toJson<String?>(emoji),
-      'status': serializer.toJson<int>(status),
+      'seen': serializer.toJson<bool>(seen),
+      'available': serializer.toJson<bool>(available),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -2059,7 +2195,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     String? content,
     Value<String?> shareId = const Value.absent(),
     Value<String?> emoji = const Value.absent(),
-    int? status,
+    bool? seen,
+    bool? available,
     int? createdAt,
     int? updatedAt,
   }) => MessageData(
@@ -2069,7 +2206,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     content: content ?? this.content,
     shareId: shareId.present ? shareId.value : this.shareId,
     emoji: emoji.present ? emoji.value : this.emoji,
-    status: status ?? this.status,
+    seen: seen ?? this.seen,
+    available: available ?? this.available,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -2083,7 +2221,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       content: data.content.present ? data.content.value : this.content,
       shareId: data.shareId.present ? data.shareId.value : this.shareId,
       emoji: data.emoji.present ? data.emoji.value : this.emoji,
-      status: data.status.present ? data.status.value : this.status,
+      seen: data.seen.present ? data.seen.value : this.seen,
+      available: data.available.present ? data.available.value : this.available,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -2098,7 +2237,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           ..write('content: $content, ')
           ..write('shareId: $shareId, ')
           ..write('emoji: $emoji, ')
-          ..write('status: $status, ')
+          ..write('seen: $seen, ')
+          ..write('available: $available, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -2113,7 +2253,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     content,
     shareId,
     emoji,
-    status,
+    seen,
+    available,
     createdAt,
     updatedAt,
   );
@@ -2127,7 +2268,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           other.content == this.content &&
           other.shareId == this.shareId &&
           other.emoji == this.emoji &&
-          other.status == this.status &&
+          other.seen == this.seen &&
+          other.available == this.available &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -2139,7 +2281,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
   final Value<String> content;
   final Value<String?> shareId;
   final Value<String?> emoji;
-  final Value<int> status;
+  final Value<bool> seen;
+  final Value<bool> available;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -2150,7 +2293,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     this.content = const Value.absent(),
     this.shareId = const Value.absent(),
     this.emoji = const Value.absent(),
-    this.status = const Value.absent(),
+    this.seen = const Value.absent(),
+    this.available = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2162,7 +2306,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     required String content,
     this.shareId = const Value.absent(),
     this.emoji = const Value.absent(),
-    required int status,
+    required bool seen,
+    required bool available,
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -2170,7 +2315,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
        senderId = Value(senderId),
        receiverId = Value(receiverId),
        content = Value(content),
-       status = Value(status),
+       seen = Value(seen),
+       available = Value(available),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<MessageData> custom({
@@ -2180,7 +2326,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     Expression<String>? content,
     Expression<String>? shareId,
     Expression<String>? emoji,
-    Expression<int>? status,
+    Expression<bool>? seen,
+    Expression<bool>? available,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -2192,7 +2339,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
       if (content != null) 'content': content,
       if (shareId != null) 'share_id': shareId,
       if (emoji != null) 'emoji': emoji,
-      if (status != null) 'status': status,
+      if (seen != null) 'seen': seen,
+      if (available != null) 'available': available,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2206,7 +2354,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     Value<String>? content,
     Value<String?>? shareId,
     Value<String?>? emoji,
-    Value<int>? status,
+    Value<bool>? seen,
+    Value<bool>? available,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -2218,7 +2367,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
       content: content ?? this.content,
       shareId: shareId ?? this.shareId,
       emoji: emoji ?? this.emoji,
-      status: status ?? this.status,
+      seen: seen ?? this.seen,
+      available: available ?? this.available,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -2246,8 +2396,11 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     if (emoji.present) {
       map['emoji'] = Variable<String>(emoji.value);
     }
-    if (status.present) {
-      map['status'] = Variable<int>(status.value);
+    if (seen.present) {
+      map['seen'] = Variable<bool>(seen.value);
+    }
+    if (available.present) {
+      map['available'] = Variable<bool>(available.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -2270,7 +2423,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
           ..write('content: $content, ')
           ..write('shareId: $shareId, ')
           ..write('emoji: $emoji, ')
-          ..write('status: $status, ')
+          ..write('seen: $seen, ')
+          ..write('available: $available, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -2362,10 +2516,12 @@ abstract class _$DriftBase extends GeneratedDatabase {
 typedef $$ProfilesTableCreateCompanionBuilder =
     ProfilesCompanion Function({
       required String id,
+      required String profileId,
       required String username,
       required String firstName,
       required String lastName,
       Value<String?> avatarUrl,
+      required bool visible,
       required int createdAt,
       required int updatedAt,
       Value<int> rowid,
@@ -2373,10 +2529,12 @@ typedef $$ProfilesTableCreateCompanionBuilder =
 typedef $$ProfilesTableUpdateCompanionBuilder =
     ProfilesCompanion Function({
       Value<String> id,
+      Value<String> profileId,
       Value<String> username,
       Value<String> firstName,
       Value<String> lastName,
       Value<String?> avatarUrl,
+      Value<bool> visible,
       Value<int> createdAt,
       Value<int> updatedAt,
       Value<int> rowid,
@@ -2439,6 +2597,11 @@ class $$ProfilesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get username => $composableBuilder(
     column: $table.username,
     builder: (column) => ColumnFilters(column),
@@ -2456,6 +2619,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get avatarUrl => $composableBuilder(
     column: $table.avatarUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get visible => $composableBuilder(
+    column: $table.visible,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2534,6 +2702,11 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get username => $composableBuilder(
     column: $table.username,
     builder: (column) => ColumnOrderings(column),
@@ -2551,6 +2724,11 @@ class $$ProfilesTableOrderingComposer
 
   ColumnOrderings<String> get avatarUrl => $composableBuilder(
     column: $table.avatarUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get visible => $composableBuilder(
+    column: $table.visible,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2577,6 +2755,9 @@ class $$ProfilesTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
   GeneratedColumn<String> get username =>
       $composableBuilder(column: $table.username, builder: (column) => column);
 
@@ -2588,6 +2769,9 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get avatarUrl =>
       $composableBuilder(column: $table.avatarUrl, builder: (column) => column);
+
+  GeneratedColumn<bool> get visible =>
+      $composableBuilder(column: $table.visible, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -2675,19 +2859,23 @@ class $$ProfilesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
                 Value<String> username = const Value.absent(),
                 Value<String> firstName = const Value.absent(),
                 Value<String> lastName = const Value.absent(),
                 Value<String?> avatarUrl = const Value.absent(),
+                Value<bool> visible = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
+                profileId: profileId,
                 username: username,
                 firstName: firstName,
                 lastName: lastName,
                 avatarUrl: avatarUrl,
+                visible: visible,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -2695,19 +2883,23 @@ class $$ProfilesTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                required String profileId,
                 required String username,
                 required String firstName,
                 required String lastName,
                 Value<String?> avatarUrl = const Value.absent(),
+                required bool visible,
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => ProfilesCompanion.insert(
                 id: id,
+                profileId: profileId,
                 username: username,
                 firstName: firstName,
                 lastName: lastName,
                 avatarUrl: avatarUrl,
+                visible: visible,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -2787,7 +2979,7 @@ typedef $$RelationsTableCreateCompanionBuilder =
       required String id,
       required String aUserId,
       required String bUserId,
-      required int status,
+      required String status,
       required int createdAt,
       required int updatedAt,
       Value<int> rowid,
@@ -2797,7 +2989,7 @@ typedef $$RelationsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> aUserId,
       Value<String> bUserId,
-      Value<int> status,
+      Value<String> status,
       Value<int> createdAt,
       Value<int> updatedAt,
       Value<int> rowid,
@@ -2856,7 +3048,7 @@ class $$RelationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get status => $composableBuilder(
+  ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnFilters(column),
   );
@@ -2932,7 +3124,7 @@ class $$RelationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get status => $composableBuilder(
+  ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
@@ -3006,7 +3198,7 @@ class $$RelationsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get status =>
+  GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
@@ -3093,7 +3285,7 @@ class $$RelationsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> aUserId = const Value.absent(),
                 Value<String> bUserId = const Value.absent(),
-                Value<int> status = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -3111,7 +3303,7 @@ class $$RelationsTableTableManager
                 required String id,
                 required String aUserId,
                 required String bUserId,
-                required int status,
+                required String status,
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -4140,7 +4332,8 @@ typedef $$MessagesTableCreateCompanionBuilder =
       required String content,
       Value<String?> shareId,
       Value<String?> emoji,
-      required int status,
+      required bool seen,
+      required bool available,
       required int createdAt,
       required int updatedAt,
       Value<int> rowid,
@@ -4153,7 +4346,8 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<String> content,
       Value<String?> shareId,
       Value<String?> emoji,
-      Value<int> status,
+      Value<bool> seen,
+      Value<bool> available,
       Value<int> createdAt,
       Value<int> updatedAt,
       Value<int> rowid,
@@ -4242,8 +4436,13 @@ class $$MessagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get status => $composableBuilder(
-    column: $table.status,
+  ColumnFilters<bool> get seen => $composableBuilder(
+    column: $table.seen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get available => $composableBuilder(
+    column: $table.available,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4351,8 +4550,13 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get status => $composableBuilder(
-    column: $table.status,
+  ColumnOrderings<bool> get seen => $composableBuilder(
+    column: $table.seen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get available => $composableBuilder(
+    column: $table.available,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4454,8 +4658,11 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<String> get emoji =>
       $composableBuilder(column: $table.emoji, builder: (column) => column);
 
-  GeneratedColumn<int> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<bool> get seen =>
+      $composableBuilder(column: $table.seen, builder: (column) => column);
+
+  GeneratedColumn<bool> get available =>
+      $composableBuilder(column: $table.available, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4567,7 +4774,8 @@ class $$MessagesTableTableManager
                 Value<String> content = const Value.absent(),
                 Value<String?> shareId = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
-                Value<int> status = const Value.absent(),
+                Value<bool> seen = const Value.absent(),
+                Value<bool> available = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4578,7 +4786,8 @@ class $$MessagesTableTableManager
                 content: content,
                 shareId: shareId,
                 emoji: emoji,
-                status: status,
+                seen: seen,
+                available: available,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4591,7 +4800,8 @@ class $$MessagesTableTableManager
                 required String content,
                 Value<String?> shareId = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
-                required int status,
+                required bool seen,
+                required bool available,
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -4602,7 +4812,8 @@ class $$MessagesTableTableManager
                 content: content,
                 shareId: shareId,
                 emoji: emoji,
-                status: status,
+                seen: seen,
+                available: available,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

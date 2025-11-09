@@ -1,62 +1,102 @@
-import 'package:locket_clone/app/domain/models/session.dart';
-import 'package:locket_clone/app/domain/models/profile.dart';
+import 'dart:async';
+import 'package:locket_clone/app/core/utils/debug.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/data/sources/remote/remote.dart';
+import 'package:locket_clone/app/data/sources/source.dart';
+import 'package:locket_clone/app/domain/models/user.dart';
 import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
 import 'package:pocketbase/pocketbase.dart';
 
-class AuthRepositoryImpl implements AuthRepository {
-  final PocketBase pb;
-  AuthRepositoryImpl(this.pb);
+class AuthRepoImpl implements AuthRepository {
+  final LocalDataSource local;
+  final RemoteDataSource remote;
+
+  AuthRepoImpl(DataSource source)
+    : local = source.local,
+      remote = source.remote;
+
+  Timer? _refreshTimer;
+  Function(AuthStoreEvent)? _onAuthStoreChange;
+
+  bool _isRefreshing = false;
+  bool get isRefreshing => _isRefreshing;
 
   @override
-  Future<Session> login(
-    String email,
-    String password, {
-    required String deviceId,
-  }) async {
-    final authData = await pb
-        .collection('accounts')
-        .authWithPassword(email, password);
-    final record = authData.record;
-
-    final user = Profile(
-      id: record.id,
-      username: record.getStringValue('username'),
-      firstName: record.getStringValue('firstName'),
-      lastName: record.getStringValue('lastName'),
-      avatarUrl: record.getStringValue('avatar'),
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-
-    return Session(user: user, deviceId: deviceId);
+  void subscribeAuthStore(void Function(User?) onAuthStoreChange) {
+    _onAuthStoreChange = (event) {
+      onAuthStoreChange(event.record?.toUser());
+    };
+    remote.authService.subscribeAuthStore((event) {
+      _onAuthStoreChange?.call(event);
+    });
   }
 
   @override
-  Future<Profile> me() async {
-    final m = pb.authStore.record;
-    if (m == null) throw StateError('Not authenticated');
-    return Profile(
-      id: m.id,
-      username: m.getStringValue('username'),
-      firstName: m.getStringValue('firstName'),
-      lastName: m.getStringValue('lastName'),
-      avatarUrl: m.getStringValue('avatar'),
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
+  void autoRefreshAuth(Duration interval, Function(Object) onError) {
+    _refreshAuth(onError);
+    _refreshTimer = Timer.periodic(interval, (timer) async {
+      await _refreshAuth(onError);
+    });
   }
 
-  @override
-  Future<void> logout({bool allDevices = false}) async {
-    pb.authStore.clear();
-  }
-
-  @override
-  Future<void> refreshIfPossible() async {
+  Future<void> _refreshAuth(Function(Object) onError) async {
+    if (_isRefreshing) return;
+    _isRefreshing = true;
     try {
-      if (pb.authStore.isValid) {
-        await pb.collection('users').authRefresh();
+      if (remote.authService.getUserFromStore() != null) {
+        logd('AuthRepoImpl', 'Refreshing auth');
+        await remote.authService.refreshAuth();
       }
-    } catch (_) {}
+    } catch (error) {
+      onError(error);
+    }
+    _isRefreshing = false;
+  }
+
+  @override
+  User? getUserFromStore() {
+    return remote.authService.getUserFromStore()?.toUser();
+  }
+
+  @override
+  Future<User> signup(String email, String password) {
+    return remote.authService.signup(email, password).then((record) {
+      return record.toUser();
+    });
+  }
+
+  @override
+  Future<User> login(String email, String password) {
+    return remote.authService.login(email, password).then((record) {
+      return record.toUser();
+    });
+  }
+
+  @override
+  Future<void> logout() async {
+    await local.authService.clearUserData();
+    remote.authService.clearAuthStore();
+  }
+
+  @override
+  Future<void> changeEmail(User user, String newEmail) async {
+    final userUpdate = user.copyWith(email: newEmail);
+    await remote.authService.updateUser(user.id, userUpdate.toJson());
+  }
+
+  @override
+  Future<void> deleteAccount(User user) async {
+    final currentUser = remote.authService.getUserFromStore();
+    if (currentUser != null) {
+      await remote.authService.deleteUser(user.id);
+      await logout();
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    remote.authService.unsubscribeAuthStore(_onAuthStoreChange);
   }
 }

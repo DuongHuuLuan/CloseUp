@@ -1,27 +1,34 @@
-import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'dart:async';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
-import 'package:locket_clone/app/data/sources/local/drift/services/relation_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/data/sources/remote/remote.dart';
+import 'package:locket_clone/app/data/sources/source.dart';
 import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 
 class RelationRepoImpl implements RelationRepository {
-  final DriftRelationService _localService;
-  final String _currentUserId;
+  final LocalDataSource _local;
+  final RemoteDataSource _remote;
 
-  RelationRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = DriftRelationService(drift);
+  RelationRepoImpl(DataSource source)
+    : _local = source.local,
+      _remote = source.remote;
+
+  String? get _userId => _remote.userId;
 
   @override
   Stream<List<RelationItem>> watchRelations() {
-    final relationStatus = RelationStatus.accepted;
-    return _localService
-        .watchRelationsOf(_currentUserId, relationStatus.index)
+    if (_userId == null) return Stream.value([]);
+
+    return _local.relationService
+        .watchRelations(_userId!)
         .map(
           (rows) => rows
               .map(
                 (r) => (
-                  relation: r.relation.toDomain(),
-                  user: r.profile.toDomain(),
+                  relation: r.relation.toRelationModel(),
+                  profile: r.user.toProfileModel(),
                 ),
               )
               .toList(),
@@ -34,32 +41,91 @@ class RelationRepoImpl implements RelationRepository {
   }
 
   @override
-  Stream<RelationItem?> watchRelationByUser(String partnerId) {
-    final relationStatus = RelationStatus.accepted;
-    return _localService
-        .watchRelationByUser(_currentUserId, partnerId, relationStatus.index)
-        .map(
-          (data) => data == null
-              ? null
-              : (
-                  relation: data.relation.toDomain(),
-                  user: data.profile.toDomain(),
-                ),
-        );
+  Future<void> sendFriendRequest(String partnerId) {
+    if (_userId == null) return Future.value();
+    final aUserId = _userId!.compareTo(partnerId) < 0 ? _userId : partnerId;
+    final bUserId = _userId!.compareTo(partnerId) < 0 ? partnerId : _userId;
+
+    final status = (_userId == aUserId)
+        ? RelationStatus.aRequest
+        : RelationStatus.bRequest;
+
+    final relation = Relation(
+      id: '',
+      aUserId: aUserId!,
+      bUserId: bUserId!,
+      status: status,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    return _remote.relationService.createRelation(relation.toJson());
   }
 
   @override
-  Future<RelationItem?> getRelationByUser(String partnerId) {
-    return watchRelationByUser(partnerId).first;
+  Future<void> removeFriend(String relationId) {
+    return _remote.relationService.deleteRelation(relationId);
   }
 
   @override
-  Future<bool> addRelation(String relationId) {
-    return Future.value(false);
+  Future<void> respondToRequest(Relation relation, bool accept) {
+    if (accept) {
+      final relationUpdate = relation.copyWith(status: RelationStatus.accepted);
+
+      return _remote.relationService.updateRelation(
+        relation.id,
+        relationUpdate.toJson(),
+      );
+    } else {
+      return _remote.relationService.deleteRelation(relation.id);
+    }
   }
 
   @override
-  Future<bool> removeRelation(String relationId) {
-    return Future.value(false);
+  Future<void> cancelRequest(String relationId) {
+    return _remote.relationService.deleteRelation(relationId);
+  }
+
+  @override
+  Future<void> blockFriend(Relation relation) {
+    if (_userId == null) return Future.value();
+
+    final status = (_userId == relation.aUserId)
+        ? RelationStatus.aBlock
+        : RelationStatus.bBlock;
+
+    final relationUpdate = relation.copyWith(status: status);
+
+    return _remote.relationService.updateRelation(
+      relation.id,
+      relationUpdate.toJson(),
+    );
+  }
+
+  @override
+  Future<void> blockUser(String partnerId) {
+    if (_userId == null) return Future.value();
+    final aUserId = _userId!.compareTo(partnerId) < 0 ? _userId : partnerId;
+    final bUserId = _userId!.compareTo(partnerId) < 0 ? partnerId : _userId;
+
+    final status = (_userId == aUserId)
+        ? RelationStatus.aBlock
+        : RelationStatus.bBlock;
+
+    final relation = Relation(
+      id: '',
+      aUserId: aUserId!,
+      bUserId: bUserId!,
+      status: status,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    return _remote.relationService.createRelation(relation.toJson());
+  }
+
+  @override
+  Future<void> unblockUser(String partnerId) {
+    return _remote.relationService.deleteRelation(partnerId);
   }
 }

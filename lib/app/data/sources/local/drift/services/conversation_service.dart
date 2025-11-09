@@ -55,9 +55,11 @@ class DriftConversationService extends DriftService {
       return rows.map((row) {
         final profile = ProfileData(
           id: row.read<String>('partner_id'),
+          profileId: row.read<String>('partner_profile_id'),
           username: row.read<String>('partner_username'),
           firstName: row.read<String>('partner_first_name'),
           lastName: row.read<String>('partner_last_name'),
+          visible: row.read<bool>('partner_visible'),
           avatarUrl: row.readNullable<String>('partner_avatar_url'),
           createdAt: row.read<int>('partner_created_at'),
           updatedAt: row.read<int>('partner_updated_at'),
@@ -73,7 +75,8 @@ class DriftConversationService extends DriftService {
             content: row.read<String>('message_content'),
             shareId: row.readNullable<String>('message_share_id'),
             emoji: row.readNullable<String>('message_emoji'),
-            status: row.read<int>('message_status'),
+            seen: row.read<bool>('message_seen'),
+            available: row.read<bool>('message_available'),
             createdAt: row.read<int>('message_created_at'),
             updatedAt: row.read<int>('message_updated_at'),
           );
