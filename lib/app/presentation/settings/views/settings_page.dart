@@ -119,8 +119,8 @@ class SettingPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: const [
-                    GoldSubscriptionButton(),
-                    SizedBox(height: 10),
+                    // GoldSubscriptionButton(),
+                    // SizedBox(height: 10),
                     InviteFriendsSection(),
 
                     GeneralSetting(),

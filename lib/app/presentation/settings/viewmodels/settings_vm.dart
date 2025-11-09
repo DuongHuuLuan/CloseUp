@@ -76,10 +76,27 @@ class SettingsViewModel extends ChangeNotifier {
 
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    // notifyListeners();
 
     try {
       await profileRepo.updateName(_profile!, firstName, lastName);
+    } catch (error) {
+      _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> changeEmail({required String email}) async {
+    if (_user == null) return;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await authRepo.changeEmail(_user!, email);
     } catch (error) {
       _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
     }

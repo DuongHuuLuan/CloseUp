@@ -5,6 +5,7 @@ import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/data/sources/remote/remote.dart';
 import 'package:locket_clone/app/data/sources/source.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/user.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 
 class ProfileRepoImpl implements ProfileRepository {

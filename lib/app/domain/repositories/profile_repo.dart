@@ -1,4 +1,5 @@
 import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/user.dart';
 
 abstract class ProfileRepository {
   Future<Profile?> getMyProfile();

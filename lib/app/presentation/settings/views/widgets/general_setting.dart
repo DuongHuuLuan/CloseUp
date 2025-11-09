@@ -47,9 +47,7 @@ class GeneralSetting extends StatelessWidget {
           ),
           actions: [
             IconButton(
-              onPressed: context.read<SettingsViewModel>().isLoading
-                  ? null
-                  : () => context.pop(),
+              onPressed: vm.isLoading ? null : () => dialogContent.pop(),
               icon: Text(
                 'Hủy',
                 style: AppFonts.style.bodyLarge.normal(context),
@@ -60,9 +58,12 @@ class GeneralSetting extends StatelessWidget {
                   ? null
                   : () async {
                       await vm.updateUserName(
-                        firstName: firstName,
-                        lastName: lastName,
+                        firstName: firstController.text,
+                        lastName: lastController.text,
                       );
+                      if (dialogContent.mounted) {
+                        dialogContent.pop();
+                      }
                     },
               child: Text(
                 vm.isLoading ? 'Đang lưu...' : 'Lưu',
@@ -71,33 +72,61 @@ class GeneralSetting extends StatelessWidget {
                     : AppFonts.style.bodyLarge.normal(context).primary(context),
               ),
             ),
-            // Consumer<SettingsViewModel>(
-            //   builder: (context, vm, child) {
-            //     return TextButton(
-            //       onPressed: vm.isUpdating
-            //           ? null
-            //           : () async {
-            //               await vm.updateUserName(
-            //                 firstName: firstName,
-            //                 lastName: lastName,
-            //               );
-            //               if (context.mounted) {
-            //                 context.pop();
-            //               }
-            //             },
-            //       child: Text(
-            //         vm.isUpdating ? 'Đang lưu...' : 'Lưu',
-            //         style: vm.isUpdating
-            //             ? AppFonts.style.bodyLarge
-            //                   .normal(context)
-            //                   .variant(context)
-            //             : AppFonts.style.bodyLarge
-            //                   .normal(context)
-            //                   .primary(context),
-            //       ),
-            //     );
-            //   },
-            // ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showEditEmailDialog(BuildContext context, SettingsViewModel vm) {
+    final email = vm.user?.email ?? '';
+
+    final emailController = TextEditingController(text: email);
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Sửa email', style: AppFonts.style.title.normal(context)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: emailController,
+                decoration: InputDecoration(
+                  labelText: 'Email',
+                  labelStyle: AppFonts.style.bodyLarge
+                      .normal(context)
+                      .variant(context),
+                ),
+                style: AppFonts.style.bodyLarge.normal(context),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              onPressed: vm.isLoading ? null : () => context.pop(),
+              icon: Text(
+                'Hủy',
+                style: AppFonts.style.bodyLarge.normal(context),
+              ),
+            ),
+            TextButton(
+              onPressed: vm.isLoading
+                  ? null
+                  : () async {
+                      await vm.changeEmail(email: emailController.text);
+                      if (context.mounted) {
+                        context.pop();
+                      }
+                    },
+              child: Text(
+                vm.isLoading ? 'Đang lưu...' : 'Lưu',
+                style: vm.isLoading
+                    ? AppFonts.style.bodyLarge.normal(context).variant(context)
+                    : AppFonts.style.bodyLarge.normal(context).primary(context),
+              ),
+            ),
           ],
         );
       },
@@ -136,7 +165,9 @@ class GeneralSetting extends StatelessWidget {
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           subtitle: Text(email, style: AppFonts.style.body.variant(context)),
-          onTap: () {},
+          onTap: () {
+            _showEditEmailDialog(context, vm);
+          },
         ),
       ],
     );
