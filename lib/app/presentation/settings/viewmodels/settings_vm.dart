@@ -1,77 +1,129 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/domain/models/plugin.dart';
-import 'package:locket_clone/app/domain/models/review.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
+import 'package:locket_clone/app/domain/repositories/other_repo.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 
 class SettingsViewModel extends ChangeNotifier {
-  final ProfileRepository repo;
-  final Review? _appReview;
+  final AuthRepository authRepo;
+  final ProfileRepository profileRepo;
+  final OtherRepository otherRepo;
 
-  StreamSubscription<ProfileItem?>? _profileSubscription;
+  StreamSubscription<Profile?>? _profileSubscription;
 
-  ProfileItem? _profile;
-  ProfileItem? get profile => _profile;
-  List<PluginModel> _installedPlugins = [];
-  List<PluginModel> _availablePlugin = [];
-  List<PluginModel> get installedPlugins => _installedPlugins;
-  List<PluginModel> get availablePlugins => _availablePlugin;
+  User? _user;
+  User? get user => _user;
 
-  bool _isLoading = true;
+  Profile? _profile;
+  Profile? get profile => _profile;
+
+  bool _isLoading = false;
   bool get isLoading => _isLoading;
 
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  bool _isUpdating = false;
-  bool get isUpdating => _isUpdating;
+  List<PluginModel> _installedPlugins = [];
+  List<PluginModel> get installedPlugins => _installedPlugins;
 
-  SettingsViewModel(this.repo, this._appReview) {
-    _watchProfile();
-    _loadPluginData();
+  List<PluginModel> _availablePlugin = [];
+  List<PluginModel> get availablePlugins => _availablePlugin;
+
+  SettingsViewModel(this.authRepo, this.profileRepo, this.otherRepo) {
+    _profileSubscription = profileRepo.watchMyProfile().listen((data) {
+      logd('SettingsViewModel', 'Profile updated: ${data?.id}');
+      _profile = data;
+      notifyListeners();
+    });
+    load();
   }
 
-  void _watchProfile() {
-    _profileSubscription = repo.watchUserProfile().listen(
-      (profileData) {
-        _profile = profileData;
-        _isLoading = false;
-        _errorMessage = null;
-        notifyListeners();
-      },
-      onError: (error, stackTrace) {
-        _profile = null;
-        _isLoading = false;
-        _isUpdating = false;
-        _errorMessage = 'Lỗi tải Profile: ${error.toString()}';
-        notifyListeners();
-      },
-    );
+  Future<void> load() async {
+    _isLoading = true;
+    _user = authRepo.getUserFromStore();
+    _profile = await profileRepo.getMyProfile();
+    _isLoading = false;
+    notifyListeners();
   }
 
-  //cập nhật ảnh hồ sơ
-  Future<void> updateProfilePicture(String imagePath) async {
-    _isUpdating = true;
+  Future<void> changeAvatar(String imagePath) async {
+    if (_profile == null) return;
+
+    _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      await repo.updateProfilePicture(imagePath);
+      await profileRepo.changeAvatar(_profile!, imagePath);
 
-      _isUpdating = false;
+      _isLoading = false;
     } catch (error) {
       _errorMessage = 'Cập nhật ảnh thất bại: ${error.toString()}';
-      _isUpdating = false;
+      _isLoading = false;
       notifyListeners();
     }
   }
 
+  Future<void> updateUserName({
+    required String firstName,
+    required String lastName,
+  }) async {
+    if (_profile == null) return;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await profileRepo.updateName(_profile!, firstName, lastName);
+    } catch (error) {
+      _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await authRepo.logout();
+      notifyListeners();
+    } catch (error) {
+      _errorMessage = 'Đăng xuất thất bại: ${error.toString()}';
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    if (_user == null) return;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await authRepo.deleteAccount(_user!);
+    } catch (error) {
+      _errorMessage = 'Xóa tài khoản thất bại: ${error.toString()}';
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // logic quản lý plugin
   Future<void> _loadPluginData() async {
     _isLoading = true;
     notifyListeners();
     try {
-      _installedPlugins = await repo.getInstalledPlugins();
-      _availablePlugin = await repo.getAvailablePlugins();
+      _installedPlugins = await otherRepo.getInstalledPlugins();
+      _availablePlugin = await otherRepo.getAvailablePlugins();
       _isLoading = false;
     } catch (error) {
       _errorMessage = 'Lỗi tải Tiện ích: ${error.toString()}';
@@ -80,30 +132,10 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateUserName({
-    required String firstName,
-    required String lastName,
-  }) async {
-    _isUpdating = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      await repo.updateUserName(newFirstName: firstName, newLastName: lastName);
-      _isUpdating = false;
-      notifyListeners();
-    } catch (error) {
-      _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
-      _isUpdating = false;
-      notifyListeners();
-    }
-  }
-
-  // // logic quản lý plugin
   Future<void> installPlugin(PluginModel plugin) async {
     _errorMessage = null;
     try {
-      await repo.installPlugin(plugin.id, plugin);
+      await otherRepo.installPlugin(plugin.id, plugin);
       await _loadPluginData();
     } catch (error) {
       _errorMessage = 'Cài đặt thất bại: ${error.toString()}';
@@ -114,7 +146,7 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> uninstallPlugin(String pluginId) async {
     _errorMessage = null;
     try {
-      await repo.uninstallPlugin(pluginId);
+      await otherRepo.uninstallPlugin(pluginId);
       //Sau khi gỡ cài đặt, tải lại danh sách
       await _loadPluginData();
     } catch (error) {
@@ -126,7 +158,7 @@ class SettingsViewModel extends ChangeNotifier {
   //chức năng đánh giá ứng dụng
   void reviewApp(BuildContext context) async {
     final platform = Theme.of(context).platform;
-    final success = await _appReview!.openStoreReview(platform);
+    final success = await otherRepo.openStoreReview(platform);
 
     if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -169,32 +201,6 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> clearError() async {
     _errorMessage = null;
     notifyListeners();
-  }
-
-  Future<void> logout() async {
-    _isLoading = true;
-    notifyListeners();
-    try {
-      await repo.logout();
-      notifyListeners();
-    } catch (error) {
-      _errorMessage = 'Đăng xuất thất bại: ${error.toString()}';
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> deleteAccount() async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-    try {
-      await repo.deleteAccount();
-    } catch (error) {
-      _errorMessage = 'Xóa tài khoản thất bại: ${error.toString()}';
-      _isLoading = false;
-      notifyListeners();
-    }
   }
 
   @override

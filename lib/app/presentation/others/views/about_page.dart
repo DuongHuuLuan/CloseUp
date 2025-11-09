@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 // import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/about_Item.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/about_Item.dart';
 // import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 // import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 

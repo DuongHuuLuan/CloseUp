@@ -1,20 +1,21 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/domain/models/message.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
-import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
+import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 
 class ConversationViewModel extends ChangeNotifier {
-  final RelationRepository friendRepo;
+  final ProfileRepository profileRepo;
   final MessageRepository messageRepo;
 
   final String partnerId;
 
-  StreamSubscription<RelationItem?>? _friendSubscription;
+  StreamSubscription<Profile?>? _profileSubscription;
   StreamSubscription<List<MessageItem>>? _messageSubscription;
 
-  RelationItem? _friend;
-  RelationItem? get friend => _friend;
+  Profile? _partner;
+  Profile? get partner => _partner;
 
   List<MessageItem> _messages = [];
   List<MessageItem> get messages => _messages;
@@ -22,15 +23,15 @@ class ConversationViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  ConversationViewModel(this.friendRepo, this.messageRepo, this.partnerId) {
-    _friendSubscription = friendRepo.watchRelationByUser(partnerId).listen((
-      event,
-    ) {
-      _friend = event;
+  ConversationViewModel(this.profileRepo, this.messageRepo, this.partnerId) {
+    _profileSubscription = profileRepo.watchProfile(partnerId).listen((data) {
+      if (_partner == null) _messages = [];
+      _partner = data;
       notifyListeners();
     });
-    _messageSubscription = messageRepo.watchMessages(partnerId).listen((event) {
-      _messages = event;
+    _messageSubscription = messageRepo.watchMessages(partnerId).listen((data) {
+      messageRepo.seenMessages(data);
+      _messages = data;
       notifyListeners();
     });
   }
@@ -39,8 +40,8 @@ class ConversationViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _friend = await friendRepo.getRelationByUser(partnerId);
-    _messages = await messageRepo.getMessages(partnerId);
+    _partner = await profileRepo.watchProfile(partnerId).first;
+    _messages = await messageRepo.watchMessages(partnerId).first;
 
     _isLoading = false;
     notifyListeners();
@@ -52,9 +53,17 @@ class ConversationViewModel extends ChangeNotifier {
     await load();
   }
 
+  Future<void> sendEmoji(Message message, String emoji) async {
+    await messageRepo.sendEmoji(message, emoji);
+  }
+
+  Future<void> revokeMessage(Message message) async {
+    await messageRepo.revokeMessage(message);
+  }
+
   @override
   void dispose() {
-    _friendSubscription?.cancel();
+    _profileSubscription?.cancel();
     _messageSubscription?.cancel();
     super.dispose();
   }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/conversation_info.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/conversation_input.dart';
@@ -30,8 +30,8 @@ class _ConversationPageState extends State<ConversationPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: Selector<ConversationViewModel, RelationItem?>(
-          selector: (context, vm) => vm.friend,
+        title: Selector<ConversationViewModel, Profile?>(
+          selector: (context, vm) => vm.partner,
           builder: (context, partner, child) {
             return partner == null
                 ? const SizedBox.shrink()
@@ -39,8 +39,8 @@ class _ConversationPageState extends State<ConversationPage> {
           },
         ),
       ),
-      body: Selector<ConversationViewModel, (RelationItem?, List<MessageItem>)>(
-        selector: (context, vm) => (vm.friend, vm.messages),
+      body: Selector<ConversationViewModel, (Profile?, List<MessageItem>)>(
+        selector: (context, vm) => (vm.partner, vm.messages),
         builder: (context, data, child) {
           final partner = data.$1;
           final messages = data.$2;
@@ -52,11 +52,12 @@ class _ConversationPageState extends State<ConversationPage> {
       bottomNavigationBar: Selector<ConversationViewModel, List<MessageItem>>(
         selector: (context, vm) => vm.messages,
         builder: (context, messages, child) {
-          return messages.isEmpty
-              ? const SizedBox.shrink()
-              : ConversationInput(
-                  onSend: (text) async => await vm.sendMessage(text),
-                );
+          // return messages.isEmpty
+          //     ? const SizedBox.shrink()
+          //     : ChatInput(onSend: (text) async => await vm.sendMessage(text));
+          return ConversationInput(
+            onSend: (text) async => await vm.sendMessage(text),
+          );
         },
       ),
     );

@@ -2,8 +2,8 @@ import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 
-typedef PostSentItem = ({Post post, Profile user, List<Share> shares});
-typedef PostReceivedItem = ({Post post, Profile user, Share share});
+typedef PostSentItem = ({Post post, Profile profile, List<Share> shares});
+typedef PostReceivedItem = ({Post post, Profile profile, Share share});
 
 abstract class PostRepository {
   Future<void> upsert(Post post);

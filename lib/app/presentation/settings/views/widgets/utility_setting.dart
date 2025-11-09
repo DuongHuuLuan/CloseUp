@@ -12,7 +12,7 @@ class UtilitySetting extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppThemes.colors(context);
     final vm = context.watch<SettingsViewModel>();
-    final profile = vm.profile;
+    final user = vm.user;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 20),
@@ -47,7 +47,7 @@ class UtilitySetting extends StatelessWidget {
           ),
 
           SwitchListTile(
-            value: profile?.enableChain ?? false,
+            value: user?.enableChain ?? false,
             secondary: Icon(Icons.local_fire_department),
             title: Text(
               'Chuổi trên tiện ích',

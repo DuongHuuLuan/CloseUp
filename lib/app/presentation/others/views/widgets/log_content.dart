@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/presentation/others/logs/viewmodels/log_vm.dart';
-import 'package:locket_clone/app/presentation/others/logs/views/widget/log_card.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/log_vm.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/log_card.dart';
 import 'package:provider/provider.dart';
 
 class LogContent extends StatelessWidget {

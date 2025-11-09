@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/core/helpers/string_helper.dart';
 import 'package:locket_clone/app/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/message_emoji.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
@@ -10,7 +11,7 @@ import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 class MessageTile extends StatelessWidget {
   final List<MessageItem> messages;
   final int index;
-  final RelationItem partner;
+  final Profile partner;
 
   const MessageTile({
     super.key,
@@ -26,7 +27,7 @@ class MessageTile extends StatelessWidget {
     final msg = msgItem.message;
     final post = msgItem.post;
     final lastMsg = (index == messages.length - 1) ? null : messages[index + 1];
-    final isPartner = msg.senderId == partner.user.id;
+    final isPartner = msg.senderId == partner.id;
     final time = msg.createdAt;
     final lastTime = lastMsg?.message.createdAt;
     final difference = lastTime?.difference(time).inMinutes;
@@ -80,9 +81,8 @@ class MessageTile extends StatelessWidget {
                 isPartner
                     ? CustomAvatar(
                         context: context,
-                        name:
-                            '${partner.user.firstName} ${partner.user.lastName}',
-                        imageUrl: partner.user.avatarUrl,
+                        name: getFullName(partner.firstName, partner.lastName),
+                        imageUrl: partner.avatarUrl,
                         diameter: 40,
                         statusThick: 0,
                       )

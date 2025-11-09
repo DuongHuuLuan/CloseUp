@@ -6,7 +6,7 @@ import 'package:locket_clone/app/domain/models/message.dart';
 class ChatList extends StatelessWidget {
   const ChatList({super.key, required this.chats});
 
-  final List<({Profile user, Message? message})> chats;
+  final List<({Profile profile, Message? message})> chats;
 
   @override
   Widget build(BuildContext context) {

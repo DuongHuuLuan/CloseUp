@@ -7,6 +7,7 @@ abstract class ProfileRepository {
   Stream<Profile?> watchProfile(String partnerId);
   Future<Profile?> searchProfiles(String username);
   Future<void> updateName(Profile profile, String frstName, String lastName);
+  Future<void> changeAvatar(Profile profile, String avatarPath);
   Future<void> changeVisible(Profile profile, bool isVisible);
   Future<void> deleteProfile(Profile profile);
 }

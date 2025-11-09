@@ -32,7 +32,7 @@ class PostRepoImpl implements PostRepository {
               .map(
                 (r) => (
                   post: r.post.toPostModel(),
-                  user: r.user.toProfileModel(),
+                  profile: r.user.toProfileModel(),
                   shares: r.shares.map((s) => s.toShareModel()).toList(),
                 ),
               )
@@ -55,7 +55,7 @@ class PostRepoImpl implements PostRepository {
               .map(
                 (r) => (
                   post: r.post.toPostModel(),
-                  user: r.user.toProfileModel(),
+                  profile: r.user.toProfileModel(),
                   share: r.share.toShareModel(),
                 ),
               )

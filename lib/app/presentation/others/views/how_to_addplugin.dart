@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/presentation/others/plugin/widget/how_to_step_tile.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/how_to_step_tile.dart';
 
 class HowToAddPlugin extends StatelessWidget {
   const HowToAddPlugin({super.key});

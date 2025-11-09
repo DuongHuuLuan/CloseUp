@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/presentation/others/logs/views/widget/log_content.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/log_content.dart';
 
 class LogPage extends StatelessWidget {
   const LogPage({super.key});

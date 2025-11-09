@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/core/helpers/string_helper.dart';
 import 'package:locket_clone/app/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/domain/models/message.dart';
-import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
+import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 
 class ChatTile extends StatelessWidget {
@@ -22,17 +22,18 @@ class ChatTile extends StatelessWidget {
         ? TimeAgoHelper.formatShort(chat.message!.createdAt)
         : "";
     final bool status = (chat.message != null)
-        ? (chat.message!.senderId == chat.user.id &&
-              chat.message!.status == MessageStatus.unread)
+        ? (chat.message!.senderId == chat.profile.id &&
+              chat.message!.seen == false)
         : false;
     return ListTile(
       leading: CustomAvatar(
         context: context,
-        name: "${chat.user.firstName} ${chat.user.lastName}",
+        name: getFullName(chat.profile.firstName, chat.profile.lastName),
+        imageUrl: chat.profile.avatarUrl,
         activated: status,
       ),
       title: Text(
-        "${chat.user.firstName} ${chat.user.lastName}",
+        "${chat.profile.firstName} ${chat.profile.lastName}",
         style: AppFonts.style.titleLarge.normal(context),
       ),
       subtitle: Text(
@@ -61,7 +62,7 @@ class ChatTile extends StatelessWidget {
       ),
       onTap: () => context.pushNamed(
         'conversation',
-        pathParameters: {'partnerId': chat.user.id},
+        pathParameters: {'partnerId': chat.profile.id},
       ),
     );
   }

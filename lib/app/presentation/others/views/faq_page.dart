@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_footer.dart';
-import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_search.dart';
-import 'package:locket_clone/app/presentation/others/faq/views/widgets/faq_title.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/faq_footer.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/faq_search.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/faq_title.dart';
 import 'package:provider/provider.dart';
-import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/faq_vm.dart';
 
 class FaqPage extends StatelessWidget {
   const FaqPage({super.key});

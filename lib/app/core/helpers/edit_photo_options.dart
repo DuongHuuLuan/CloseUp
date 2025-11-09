@@ -114,7 +114,7 @@ Future<void> _pickImage(
       imageQuality: 80,
     );
     if (pickedFile != null) {
-      await vm.updateProfilePicture(pickedFile.path);
+      await vm.changeAvatar(pickedFile.path);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Ảnh hồ sơ đã được cập nhật!')),

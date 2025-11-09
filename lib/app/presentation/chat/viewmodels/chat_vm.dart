@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
+import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 
 class ChatViewModel extends ChangeNotifier {
-  final ConversationRepository repo;
+  final MessageRepository messageRepo;
 
   StreamSubscription<List<ConversationItem>>? _conversationSubscription;
 
@@ -14,18 +14,18 @@ class ChatViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  ChatViewModel(this.repo) {
-    _conversationSubscription = repo.watchConversations().listen((event) {
+  ChatViewModel(this.messageRepo) {
+    _conversationSubscription = messageRepo.watchConversations().listen((
+      event,
+    ) {
       _chats = event;
       notifyListeners();
     });
   }
 
-  Future<void> load() async {
+  Future<void> refresh() async {
     _isLoading = true;
     notifyListeners();
-
-    _chats = await repo.getConversations();
 
     _isLoading = false;
     notifyListeners();

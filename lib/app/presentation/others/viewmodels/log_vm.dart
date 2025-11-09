@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/domain/models/log.dart';
-import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/domain/repositories/other_repo.dart';
 
 enum LogsState { initial, loading, loaded, error }
 
 class LogsViewModel extends ChangeNotifier {
-  final ProfileRepository _repository;
+  final OtherRepository _repository;
   LogsViewModel(this._repository) {
     loadLogs();
   }

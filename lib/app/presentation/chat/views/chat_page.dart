@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
+import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/chat_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/chat_list.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';

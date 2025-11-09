@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:locket_clone/app/presentation/others/about/data/licenses.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/data/licenses.dart';
 
 class OpenSourceViewModel extends ChangeNotifier {
   final ScrollController scrollController = ScrollController();

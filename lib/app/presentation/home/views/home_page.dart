@@ -4,10 +4,7 @@ import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:native_device_orientation/native_device_orientation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
-import 'package:locket_clone/app/domain/models/profile.dart';
-import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
@@ -259,7 +256,6 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
     final pageControllerProvider = context.watch<PageControllerProvider>();
-    final friendVm = context.watch<FriendViewModel>();
     return Scaffold(
       resizeToAvoidBottomInset: false,
       // ĐÃ LOẠI BỎ backgroundColor: Colors.black → dùng theme mặc định
@@ -280,9 +276,7 @@ class HomePage extends StatelessWidget {
               btnHeight: 40,
               btnWidth: 120,
               radius: 20,
-              label: friendVm.isLoading
-                  ? "..."
-                  : "${friendVm.relations.length} Friends",
+              label: vm.isLoading ? "..." : "${vm.friends.length} Friends",
               icon: Icons.people,
               iconSize: 24,
               onPressed: () => context.push('/friend'),

@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/constants/strings.dart' show AppStrings;
+import 'package:locket_clone/app/core/helpers/string_helper.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 
 class MessageEmpty extends StatelessWidget {
-  final RelationItem partner;
+  final Profile partner;
   const MessageEmpty({super.key, required this.partner});
 
   @override
   Widget build(BuildContext context) {
-    final name = '${partner.user.firstName} ${partner.user.lastName}';
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CustomAvatar(context: context, name: name, activated: false),
+            CustomAvatar(
+              context: context,
+              name: getFullName(partner.firstName, partner.lastName),
+              imageUrl: partner.avatarUrl,
+              activated: false,
+            ),
           ],
         ),
         SizedBox(height: 20),
@@ -34,7 +39,7 @@ class MessageEmpty extends StatelessWidget {
         Container(
           constraints: BoxConstraints(maxWidth: 260),
           child: Text(
-            AppStrings.emptyChatBody.replaceAll('{name}', name),
+            AppStrings.emptyChatBody.replaceAll('{name}', partner.firstName),
             style: AppFonts.style.titleLarge.variant(context),
             textAlign: TextAlign.center,
           ),

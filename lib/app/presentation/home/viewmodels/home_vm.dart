@@ -1,13 +1,18 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  final PostRepository repo;
+  final PostRepository postRepo;
+  final RelationRepository relationRepo;
   final NewPostsNotifier newPostsNotifier;
+
   StreamSubscription<List<PostReceivedItem>>? _receivedSubscription;
   StreamSubscription<List<PostSentItem>>? _sentSubscription;
+  StreamSubscription<List<RelationItem>>? _relationSubscription;
 
   List<PostReceivedItem> _receivedPosts = [];
   List<PostReceivedItem> get receivedPosts => _receivedPosts;
@@ -18,10 +23,13 @@ class HomeViewModel extends ChangeNotifier {
   List<dynamic> _allPosts = [];
   List<dynamic> get allPosts => _allPosts;
 
+  List<RelationItem> _friend = [];
+  List<RelationItem> get friends => _friend;
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  HomeViewModel(this.repo, this.newPostsNotifier) {
+  HomeViewModel(this.postRepo, this.relationRepo, this.newPostsNotifier) {
     // THÊM tham số
     _setupSubscriptions();
     load();
@@ -43,13 +51,19 @@ class HomeViewModel extends ChangeNotifier {
     _sentSubscription?.cancel();
     _receivedSubscription?.cancel();
 
-    _sentSubscription = repo.watchPostsSent().listen((event) {
+    _relationSubscription = relationRepo.watchRelations().listen((event) {
+      _friend = event
+          .takeWhile((item) => item.relation.status == RelationStatus.accepted)
+          .toList();
+    });
+
+    _sentSubscription = postRepo.watchPostsSent().listen((event) {
       // LỌC NGAY TẠI ĐÂY
       _sentPosts = _filterAndLimit(event, (item) => item.post.createdAt);
       _updateAllPosts();
     });
 
-    _receivedSubscription = repo.watchPostReceived().listen((event) {
+    _receivedSubscription = postRepo.watchPostReceived().listen((event) {
       // LỌC NGAY TẠI ĐÂY
       _receivedPosts = _filterAndLimit(event, (item) => item.post.createdAt);
       _updateAllPosts();
@@ -97,9 +111,13 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      _friend = (await relationRepo.getRelations())
+          .takeWhile((item) => item.relation.status == RelationStatus.accepted)
+          .toList();
+
       final results = await Future.wait([
-        repo.getPostsSent(),
-        repo.getPostReceived(),
+        postRepo.getPostsSent(),
+        postRepo.getPostReceived(),
       ]);
 
       // LỌC + GIỚI HẠN NGAY KHI LOAD BAN ĐẦU
@@ -127,6 +145,7 @@ class HomeViewModel extends ChangeNotifier {
   void dispose() {
     _receivedSubscription?.cancel();
     _sentSubscription?.cancel();
+    _relationSubscription?.cancel();
     super.dispose();
   }
 }

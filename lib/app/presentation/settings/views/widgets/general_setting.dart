@@ -9,8 +9,8 @@ class GeneralSetting extends StatelessWidget {
   const GeneralSetting({super.key});
 
   void _showEditNameDialog(BuildContext context, SettingsViewModel vm) {
-    final firstName = vm.profile?.user.firstName ?? '';
-    final lastName = vm.profile?.user.lastName ?? '';
+    final firstName = vm.profile?.firstName ?? '';
+    final lastName = vm.profile?.lastName ?? '';
 
     final firstController = TextEditingController(text: firstName);
     final lastController = TextEditingController(text: lastName);
@@ -47,7 +47,7 @@ class GeneralSetting extends StatelessWidget {
           ),
           actions: [
             IconButton(
-              onPressed: context.read<SettingsViewModel>().isUpdating
+              onPressed: context.read<SettingsViewModel>().isLoading
                   ? null
                   : () => context.pop(),
               icon: Text(
@@ -56,7 +56,7 @@ class GeneralSetting extends StatelessWidget {
               ),
             ),
             TextButton(
-              onPressed: vm.isUpdating
+              onPressed: vm.isLoading
                   ? null
                   : () async {
                       await vm.updateUserName(
@@ -65,8 +65,8 @@ class GeneralSetting extends StatelessWidget {
                       );
                     },
               child: Text(
-                vm.isUpdating ? 'Đang lưu...' : 'Lưu',
-                style: vm.isUpdating
+                vm.isLoading ? 'Đang lưu...' : 'Lưu',
+                style: vm.isLoading
                     ? AppFonts.style.bodyLarge.normal(context).variant(context)
                     : AppFonts.style.bodyLarge.normal(context).primary(context),
               ),
@@ -108,11 +108,10 @@ class GeneralSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppThemes.colors(context);
     final vm = context.watch<SettingsViewModel>();
-    final profile = vm.profile;
 
     final fullname =
-        '${profile?.user.firstName ?? 'Không có'} ${profile?.user.lastName ?? 'Tên'}';
-    final email = profile?.email ?? 'Không có email';
+        '${vm.profile?.firstName ?? 'Không có'} ${vm.profile?.lastName ?? 'Tên'}';
+    final email = vm.user?.email ?? 'Không có email';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -121,7 +120,6 @@ class GeneralSetting extends StatelessWidget {
           style: AppFonts.style.titleLarge.normal(context).bold(),
         ),
 
-        const SizedBox(height: 10),
         ListTile(
           leading: Icon(Icons.person, color: color.onSurfaceVariant),
           title: Text(

@@ -104,7 +104,7 @@ class SettingPage extends StatelessWidget {
           ),
           body: ListView(
             children: [
-              if (vm.isUpdating) const LinearProgressIndicator(),
+              if (vm.isLoading) const LinearProgressIndicator(),
 
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/helpers/share_link.dart';
+import 'package:locket_clone/app/core/helpers/string_helper.dart';
 import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
@@ -51,11 +52,8 @@ class InviteFriendsSection extends StatelessWidget {
     final vm = context.watch<SettingsViewModel>();
     final profile = vm.profile;
 
-    final fullName =
-        '${profile?.user.firstName ?? ''} ${profile?.user.lastName ?? ''}';
-    // final initial = profile?.user.firstName.isNotEmpty == null
-    //     ? profile!.user.firstName[0].toUpperCase
-    //     : 'N';
+    final fullName = getFullName(profile?.firstName, profile?.lastName);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(

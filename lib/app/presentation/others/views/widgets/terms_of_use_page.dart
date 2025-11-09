@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/presentation/others/about/data/privacy.dart';
-import 'package:locket_clone/app/presentation/others/about/viewmodels/privacy_vm.dart';
-import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/data/terms.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/terms_vm.dart';
 
-class PrivacyPolicyPage extends StatelessWidget {
-  const PrivacyPolicyPage({super.key});
+class TermsOfUsePage extends StatelessWidget {
+  const TermsOfUsePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<PrivacyViewModel>();
-    final radius = BorderRadius.circular(16);
+    final vm = context.watch<TermsViewModel>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chính sách bảo mật'),
+        title: const Text('Điều khoản sử dụng'),
         centerTitle: true,
         elevation: 0,
       ),
@@ -23,7 +22,7 @@ class PrivacyPolicyPage extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -33,43 +32,43 @@ class PrivacyPolicyPage extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.vertical(bottom: radius.bottomLeft),
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: Colors.white.withOpacity(0.15),
-                    child: const Icon(Icons.shield_outlined, size: 28),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CHÍNH SÁCH BẢO MẬT',
-                          style: AppFonts.style.headline.normal(context),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Quyền riêng tư & an toàn thông tin',
-                          style: AppFonts.style.bodySmall.variant(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => vm.sendEmail(context),
-                    tooltip: 'Liên hệ hỗ trợ',
-                    icon: const Icon(Icons.email_outlined),
-                  ),
-                ],
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(14),
               ),
             ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: Colors.white.withOpacity(0.12),
+                  child: const Icon(Icons.rule_folder, size: 26),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ĐIỀU KHOẢN SỬ DỤNG',
+                        style: AppFonts.style.headline.normal(context),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Quy định và trách nhiệm khi sử dụng dịch vụ',
+                        style: AppFonts.style.bodySmall.variant(context),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => vm.sendEmail(context),
+                  icon: const Icon(Icons.email_outlined),
+                  tooltip: 'Liên hệ hỗ trợ',
+                ),
+              ],
+            ),
           ),
+
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -97,32 +96,18 @@ class PrivacyPolicyPage extends StatelessWidget {
                         Text('Giới thiệu', style: AppFonts.style.titleLarge),
                         const SizedBox(height: 8),
                         Text(
-                          Privacy.privacyIntro,
+                          Terms.intro,
                           style: AppFonts.style.bodyLarge.normal(context),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
-                        ...Privacy.privacySections.map((section) {
+                        ...Terms.sections.map((section) {
                           return Column(
                             children: [
-                              ExpansionTile(
-                                tilePadding: EdgeInsets.zero,
-                                childrenPadding: const EdgeInsets.only(
-                                  top: 8,
-                                  bottom: 8,
-                                ),
-                                title: Text(
-                                  section['title']!,
-                                  style: AppFonts.style.titleLarge,
-                                ),
-                                children: [
-                                  Text(
-                                    section['content']!,
-                                    style: AppFonts.style.bodyLarge.normal(
-                                      context,
-                                    ),
-                                  ),
-                                ],
+                              _buildSectionTile(
+                                context: context,
+                                title: section['title']!,
+                                content: section['content']!,
                               ),
                               const Divider(),
                             ],
@@ -144,21 +129,35 @@ class PrivacyPolicyPage extends StatelessWidget {
       floatingActionButton: vm.showBackToTop
           ? FloatingActionButton.small(
               onPressed: vm.scrollToTop,
-              tooltip: 'Quay lên đầu',
               child: const Icon(Icons.arrow_upward),
             )
           : null,
     );
   }
 
-  Widget _buildContactSection(BuildContext context, PrivacyViewModel vm) {
+  Widget _buildSectionTile({
+    required BuildContext context,
+    required String title,
+    required String content,
+  }) {
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(top: 8, bottom: 8),
+      title: Text(title, style: AppFonts.style.titleLarge),
+      children: [
+        Text(content, style: AppFonts.style.bodyLarge.normal(context)),
+      ],
+    );
+  }
+
+  Widget _buildContactSection(BuildContext context, TermsViewModel vm) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('7. Liên hệ', style: AppFonts.style.titleLarge.bold()),
+        Text('8. Liên hệ', style: AppFonts.style.titleLarge.bold()),
         const SizedBox(height: 8),
         Text(
-          'Nếu bạn có bất kỳ câu hỏi nào về chính sách bảo mật, vui lòng liên hệ: ${vm.supportEmail}',
+          'Nếu bạn có bất kỳ câu hỏi nào về điều khoản sử dụng, vui lòng liên hệ: ${vm.supportEmail}',
           style: AppFonts.style.bodyLarge.normal(context),
         ),
         Row(
@@ -181,7 +180,7 @@ class PrivacyPolicyPage extends StatelessWidget {
     );
   }
 
-  Widget _buildAcceptSection(BuildContext context, PrivacyViewModel vm) {
+  Widget _buildAcceptSection(BuildContext context, TermsViewModel vm) {
     return Column(
       children: [
         Row(
@@ -192,7 +191,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                'Tôi đã đọc và đồng ý với Chính sách bảo mật',
+                'Tôi đã đọc và đồng ý với Điều khoản sử dụng',
                 style: AppFonts.style.bodyLarge.normal(context),
               ),
             ),
@@ -209,7 +208,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                       builder: (_) => AlertDialog(
                         title: const Text('Xác nhận'),
                         content: const Text(
-                          'Cảm ơn bạn đã đồng ý với Chính sách bảo mật.',
+                          'Cảm ơn bạn đã đồng ý với Điều khoản sử dụng.',
                         ),
                         actions: [
                           TextButton(
@@ -228,7 +227,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               ),
             ),
             child: Text(
-              vm.accepted ? 'Đã đồng ý' : 'Đồng ý với chính sách',
+              vm.accepted ? 'Đã đồng ý' : 'Đồng ý với điều khoản',
               style: AppFonts.style.bodyLarge.bold(),
             ),
           ),

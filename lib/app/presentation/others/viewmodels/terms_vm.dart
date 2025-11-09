@@ -1,9 +1,10 @@
+// features/about/presentation/viewmodels/terms_viewmodel.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:locket_clone/app/presentation/others/about/data/privacy.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/data/terms.dart';
 
-class PrivacyViewModel extends ChangeNotifier {
+class TermsViewModel extends ChangeNotifier {
   final ScrollController scrollController = ScrollController();
   bool _showBackToTop = false;
   bool _accepted = false;
@@ -11,9 +12,9 @@ class PrivacyViewModel extends ChangeNotifier {
   bool get showBackToTop => _showBackToTop;
   bool get accepted => _accepted;
 
-  final String supportEmail = Privacy.supportEmail;
+  final String supportEmail = Terms.supportEmail;
 
-  PrivacyViewModel() {
+  TermsViewModel() {
     scrollController.addListener(_onScroll);
   }
 
@@ -34,7 +35,7 @@ class PrivacyViewModel extends ChangeNotifier {
     final uri = Uri(
       scheme: 'mailto',
       path: supportEmail,
-      queryParameters: {'subject': 'Hỏi về Chính sách bảo mật - Locket Clone'},
+      queryParameters: {'subject': 'Hỏi về Điều khoản sử dụng - Locket Clone'},
     );
     try {
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
@@ -47,7 +48,7 @@ class PrivacyViewModel extends ChangeNotifier {
 
   Future<void> copyEmail(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: supportEmail));
-    _showSnack(context, 'Địa chỉ email đã được sao chép');
+    _showSnack(context, 'Email hỗ trợ đã sao chép');
   }
 
   void _showSnack(BuildContext context, String message) {

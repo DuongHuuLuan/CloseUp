@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/presentation/others/about/data/licenses.dart';
-import 'package:locket_clone/app/presentation/others/about/viewmodels/open_source_vm.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/data/licenses.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/open_source_vm.dart';
 
 class OpenSourceLicensesPage extends StatelessWidget {
   const OpenSourceLicensesPage({super.key});

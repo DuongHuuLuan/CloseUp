@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/app/data/repositories/post_repo_impl.dart';
-import 'package:locket_clone/app/data/repositories/conversation_repo_impl.dart';
-import 'package:locket_clone/app/data/repositories/relation_repo_impl.dart';
-import 'package:locket_clone/app/data/repositories/message_repo_impl.dart';
-import 'package:locket_clone/app/data/repositories/profile_repo_impl.dart';
-import 'package:locket_clone/app/data/sources/local/local.dart';
+import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
-import 'package:locket_clone/app/domain/models/review.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
+import 'package:locket_clone/app/domain/repositories/message_repo.dart';
+import 'package:locket_clone/app/domain/repositories/other_repo.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
+import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
+import 'package:locket_clone/app/manager.dart';
+import 'package:locket_clone/app/presentation/auth/viewmodels/auth_vm.dart';
 import 'package:locket_clone/app/presentation/auth/views/login_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/opening_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/register_page.dart';
+import 'package:locket_clone/app/presentation/auth_test/auth_screen.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/chat_vm.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/chat_page.dart';
@@ -21,7 +23,6 @@ import 'package:locket_clone/app/presentation/chat/views/conversation_page.dart'
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/friends/views/friend_page.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
-
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
@@ -29,19 +30,20 @@ import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
 import 'package:locket_clone/app/presentation/home/views/post_detail_page.dart';
 import 'package:locket_clone/app/presentation/home/views/edit_photo_page.dart';
-import 'package:locket_clone/app/presentation/others/about/viewmodels/open_source_vm.dart';
-import 'package:locket_clone/app/presentation/others/about/viewmodels/privacy_vm.dart';
-import 'package:locket_clone/app/presentation/others/about/viewmodels/terms_vm.dart';
-import 'package:locket_clone/app/presentation/others/about/views/about_page.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/open_source_licenses_page.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/privacy_policy_page.dart';
-import 'package:locket_clone/app/presentation/others/about/views/widgets/terms_of_use_page.dart';
-import 'package:locket_clone/app/presentation/others/logs/viewmodels/log_vm.dart';
-import 'package:locket_clone/app/presentation/others/logs/views/log_page.dart';
-import 'package:locket_clone/app/presentation/others/plugin/views/plugin_page.dart';
-import 'package:locket_clone/app/presentation/others/plugin/views/how_to_addplugin.dart';
-import 'package:locket_clone/app/presentation/others/faq/viewmodels/faq_vm.dart';
-import 'package:locket_clone/app/presentation/others/faq/views/faq_page.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/open_source_vm.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/privacy_vm.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/terms_vm.dart';
+import 'package:locket_clone/app/presentation/others/views/about_page.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/open_source_licenses_page.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/privacy_policy_page.dart';
+import 'package:locket_clone/app/presentation/others/views/widgets/terms_of_use_page.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/log_vm.dart';
+import 'package:locket_clone/app/presentation/others/views/log_page.dart';
+import 'package:locket_clone/app/presentation/others/views/plugin_page.dart';
+import 'package:locket_clone/app/presentation/others/views/how_to_addplugin.dart';
+import 'package:locket_clone/app/presentation/others/viewmodels/faq_vm.dart';
+import 'package:locket_clone/app/presentation/others/views/faq_page.dart';
+import 'package:locket_clone/app/presentation/others/views/splash_screen.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/bug_report_page.dart';
 import 'package:locket_clone/app/presentation/settings/views/installed_plugin_page.dart';
@@ -50,20 +52,36 @@ import 'package:locket_clone/app/presentation/settings/views/settings_page.dart'
 import 'package:locket_clone/app/presentation/shared/custom_transitions.dart';
 import 'package:provider/provider.dart';
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
-  routes: [
+class AppRouter {
+  static final navigatorKey = GlobalKey<NavigatorState>();
+
+  static BuildContext? get context => navigatorKey.currentContext;
+
+  static final initialLocation = '/auto-login';
+
+  static final routes = [
+    GoRoute(
+      path: '/auto-login',
+      name: 'autoLogin',
+      builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/auth',
+      name: 'auth',
+      builder: (context, state) {
+        final authRepo = context.read<AuthRepository>();
+        return ChangeNotifierProvider(
+          create: (_) => AuthViewModel(authRepo),
+          child: const AuthScreen(),
+        );
+      },
+    ),
     GoRoute(
       path: '/',
       name: 'home',
       pageBuilder: (context, state) {
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
-        final friendRepo = RelationRepoImpl(localDataSource.db, currentUserId);
+        final postRepo = context.read<PostRepository>();
+        final relationRepo = context.read<RelationRepository>();
         return buildPageWithTransition(
           // hiệu ứng mặc định
           context: context,
@@ -87,11 +105,9 @@ final GoRouter appRouter = GoRouter(
                   ChangeNotifierProvider(
                     create: (context) => HomeViewModel(
                       postRepo,
+                      relationRepo,
                       Provider.of<NewPostsNotifier>(context, listen: false),
                     ),
-                  ),
-                  ChangeNotifierProvider(
-                    create: (_) => FriendViewModel(friendRepo),
                   ),
                 ],
                 child: const HomePage(),
@@ -169,22 +185,14 @@ final GoRouter appRouter = GoRouter(
       path: '/chat',
       name: 'chat',
       pageBuilder: (context, state) {
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final conversationRepo = ConversationRepoImpl(
-          localDataSource.db,
-          currentUserId,
-        );
+        final messageRepo = context.read<MessageRepository>();
         return buildPageWithTransition(
           context: context,
           state: state,
           type: TransitionType.scale, // hiệu ứng phóng to
           transitionDuration: const Duration(milliseconds: 400),
           child: ChangeNotifierProvider(
-            create: (_) => ChatViewModel(conversationRepo)..load(),
+            create: (_) => ChatViewModel(messageRepo),
             child: const ChatPage(),
           ),
         );
@@ -194,13 +202,8 @@ final GoRouter appRouter = GoRouter(
       path: '/conversation/:partnerId',
       name: 'conversation',
       pageBuilder: (context, state) {
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final friendRepo = RelationRepoImpl(localDataSource.db, currentUserId);
-        final messageRepo = MessageRepoImpl(localDataSource.db, currentUserId);
+        final profileRepo = context.read<ProfileRepository>();
+        final messageRepo = context.read<MessageRepository>();
         final partnerId = state.pathParameters['partnerId'];
 
         if (partnerId == null) {
@@ -214,7 +217,7 @@ final GoRouter appRouter = GoRouter(
           transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider(
             create: (_) =>
-                ConversationViewModel(friendRepo, messageRepo, partnerId)
+                ConversationViewModel(profileRepo, messageRepo, partnerId)
                   ..load(),
             child: const ConversationPage(),
           ),
@@ -227,20 +230,16 @@ final GoRouter appRouter = GoRouter(
       path: '/setting',
       name: 'setting',
       pageBuilder: (context, state) {
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
-        final reviewApp = Review();
+        final authRepo = context.read<AuthRepository>();
+        final profileRepo = context.read<ProfileRepository>();
+        final otherRepo = context.read<OtherRepository>();
         return buildPageWithTransition(
           context: context,
           state: state,
           type: TransitionType.slide, // Sử dụng hiệu ứng mặc định
           transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider(
-            create: (_) => SettingsViewModel(profileRepo, reviewApp),
+            create: (_) => SettingsViewModel(authRepo, profileRepo, otherRepo),
             child: const SettingPage(),
           ),
         );
@@ -260,23 +259,17 @@ final GoRouter appRouter = GoRouter(
           path: 'installed_plugins',
           name: 'installed_plugins',
           pageBuilder: (context, state) {
-            final localDataSource = Provider.of<LocalDataSource>(
-              context,
-              listen: false,
-            );
-            final currentUserId = Provider.of<String>(context, listen: false);
-            final profileRepo = ProfileRepoImpl(
-              localDataSource.db,
-              currentUserId,
-            );
-            final reviewApp = Review();
+            final authRepo = context.read<AuthRepository>();
+            final profileRepo = context.read<ProfileRepository>();
+            final otherRepo = context.read<OtherRepository>();
             // hiệu ứng slide từ phải sang trái
             return buildPageWithTransition(
               context: context,
               state: state,
               type: TransitionType.slide,
               child: ChangeNotifierProvider(
-                create: (_) => SettingsViewModel(profileRepo, reviewApp),
+                create: (_) =>
+                    SettingsViewModel(authRepo, profileRepo, otherRepo),
                 child: const InstalledPluginsPage(),
               ),
             );
@@ -286,16 +279,9 @@ final GoRouter appRouter = GoRouter(
           path: 'bug_report',
           name: 'bug_report',
           pageBuilder: (context, state) {
-            final localDataSource = Provider.of<LocalDataSource>(
-              context,
-              listen: false,
-            );
-            final currentUserId = Provider.of<String>(context, listen: false);
-            final profileRepo = ProfileRepoImpl(
-              localDataSource.db,
-              currentUserId,
-            );
-            final reviewApp = Review();
+            final authRepo = context.read<AuthRepository>();
+            final profileRepo = context.read<ProfileRepository>();
+            final otherRepo = context.read<OtherRepository>();
             // hiệu ứng phóng to
             return buildPageWithTransition(
               context: context,
@@ -303,7 +289,8 @@ final GoRouter appRouter = GoRouter(
               type: TransitionType.scale,
               transitionDuration: const Duration(milliseconds: 500),
               child: ChangeNotifierProvider(
-                create: (_) => SettingsViewModel(profileRepo, reviewApp),
+                create: (_) =>
+                    SettingsViewModel(authRepo, profileRepo, otherRepo),
                 child: const BugReportPage(),
               ),
             );
@@ -313,23 +300,17 @@ final GoRouter appRouter = GoRouter(
           path: 'proposal',
           name: 'proposal',
           pageBuilder: (context, state) {
-            final localDataSource = Provider.of<LocalDataSource>(
-              context,
-              listen: false,
-            );
-            final currentUserId = Provider.of<String>(context, listen: false);
-            final profileRepo = ProfileRepoImpl(
-              localDataSource.db,
-              currentUserId,
-            );
-            final reviewApp = Review();
+            final authRepo = context.read<AuthRepository>();
+            final profileRepo = context.read<ProfileRepository>();
+            final otherRepo = context.read<OtherRepository>();
             return buildPageWithTransition(
               context: context,
               state: state,
               type: TransitionType.scale, // hiệu ứng phóng to
               transitionDuration: const Duration(milliseconds: 500),
               child: ChangeNotifierProvider(
-                create: (_) => SettingsViewModel(profileRepo, reviewApp),
+                create: (_) =>
+                    SettingsViewModel(authRepo, profileRepo, otherRepo),
                 child: const ProposalPage(),
               ),
             );
@@ -339,21 +320,13 @@ final GoRouter appRouter = GoRouter(
           path: 'log',
           name: 'log',
           pageBuilder: (context, state) {
-            final localDataSource = Provider.of<LocalDataSource>(
-              context,
-              listen: false,
-            );
-            final currentUserId = Provider.of<String>(context, listen: false);
-            final profileRepo = ProfileRepoImpl(
-              localDataSource.db,
-              currentUserId,
-            );
+            final otherRepo = context.read<OtherRepository>();
             // hiệu ứng slide từ phải qua trái
             return buildPageWithTransition(
               context: context,
               state: state,
               child: ChangeNotifierProvider(
-                create: (_) => LogsViewModel(profileRepo)..loadLogs(),
+                create: (_) => LogsViewModel(otherRepo),
                 child: const LogPage(),
               ),
             );
@@ -366,18 +339,14 @@ final GoRouter appRouter = GoRouter(
       path: '/friend',
       name: 'friend',
       pageBuilder: (context, state) {
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final friendRepo = RelationRepoImpl(localDataSource.db, currentUserId);
+        final profileRepo = context.read<ProfileRepository>();
+        final relationRepo = context.read<RelationRepository>();
         // hiệu ứng từ phải qua trái
         return buildPageWithTransition(
           context: context,
           state: state,
           child: ChangeNotifierProvider(
-            create: (_) => FriendViewModel(friendRepo),
+            create: (_) => FriendViewModel(profileRepo, relationRepo),
             child: const FriendPage(),
           ),
         );
@@ -389,12 +358,7 @@ final GoRouter appRouter = GoRouter(
       name: 'edit_photo',
       pageBuilder: (context, state) {
         final imagePath = state.extra is String ? state.extra as String : null;
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
+        final postRepo = context.read<PostRepository>();
         // hiệu ứng từ phải qua trái
         return buildPageWithTransition(
           context: context,
@@ -485,23 +449,42 @@ final GoRouter appRouter = GoRouter(
       path: '/plugin',
       name: 'plugin',
       pageBuilder: (context, state) {
-        final localDataSource = Provider.of<LocalDataSource>(
-          context,
-          listen: false,
-        );
-        final currentUserId = Provider.of<String>(context, listen: false);
-        final profileRepo = ProfileRepoImpl(localDataSource.db, currentUserId);
-        final reviewApp = Review();
+        final authRepo = context.read<AuthRepository>();
+        final profileRepo = context.read<ProfileRepository>();
+        final otherRepo = context.read<OtherRepository>();
         // hieu ung mac dinh
         return buildPageWithTransition(
           context: context,
           state: state,
           child: ChangeNotifierProvider(
-            create: (_) => SettingsViewModel(profileRepo, reviewApp),
+            create: (_) => SettingsViewModel(authRepo, profileRepo, otherRepo),
             child: const PluginPage(),
           ),
         );
       },
     ),
-  ],
-);
+  ];
+
+  static GoRouter setup(Listenable? refreshListenable) => GoRouter(
+    initialLocation: initialLocation,
+    navigatorKey: navigatorKey,
+    refreshListenable: refreshListenable,
+    redirect: (context, state) {
+      final appManager = context.read<AppManager>();
+      final isAtAuthScreen = state.fullPath == '/auth';
+      final isAtSplashScreen = state.fullPath == '/auto-login';
+
+      logd('Router', 'Path: ${state.fullPath}, Status: ${appManager.status}');
+
+      switch (appManager.status) {
+        case AuthStatus.unknown:
+          return isAtSplashScreen ? '/auto-login' : null;
+        case AuthStatus.unauthenticated:
+          return isAtAuthScreen ? null : '/auth';
+        case AuthStatus.authenticated:
+          return (isAtAuthScreen || isAtSplashScreen) ? '/' : null;
+      }
+    },
+    routes: routes,
+  );
+}
