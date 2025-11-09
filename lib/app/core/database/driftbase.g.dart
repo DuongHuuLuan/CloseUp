@@ -3,11 +3,12 @@
 part of 'driftbase.dart';
 
 // ignore_for_file: type=lint
-class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
+class $ProfilesTable extends Profiles
+    with TableInfo<$ProfilesTable, ProfileData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $UsersTable(this.attachedDatabase, [this._alias]);
+  $ProfilesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -98,10 +99,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'users';
+  static const String $name = 'profiles';
   @override
   VerificationContext validateIntegrity(
-    Insertable<UserData> instance, {
+    Insertable<ProfileData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -163,9 +164,9 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  UserData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ProfileData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return UserData(
+    return ProfileData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -198,12 +199,12 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserData> {
   }
 
   @override
-  $UsersTable createAlias(String alias) {
-    return $UsersTable(attachedDatabase, alias);
+  $ProfilesTable createAlias(String alias) {
+    return $ProfilesTable(attachedDatabase, alias);
   }
 }
 
-class UserData extends DataClass implements Insertable<UserData> {
+class ProfileData extends DataClass implements Insertable<ProfileData> {
   final String id;
   final String username;
   final String firstName;
@@ -211,7 +212,7 @@ class UserData extends DataClass implements Insertable<UserData> {
   final String? avatarUrl;
   final int createdAt;
   final int updatedAt;
-  const UserData({
+  const ProfileData({
     required this.id,
     required this.username,
     required this.firstName,
@@ -235,8 +236,8 @@ class UserData extends DataClass implements Insertable<UserData> {
     return map;
   }
 
-  UsersCompanion toCompanion(bool nullToAbsent) {
-    return UsersCompanion(
+  ProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilesCompanion(
       id: Value(id),
       username: Value(username),
       firstName: Value(firstName),
@@ -249,12 +250,12 @@ class UserData extends DataClass implements Insertable<UserData> {
     );
   }
 
-  factory UserData.fromJson(
+  factory ProfileData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return UserData(
+    return ProfileData(
       id: serializer.fromJson<String>(json['id']),
       username: serializer.fromJson<String>(json['username']),
       firstName: serializer.fromJson<String>(json['firstName']),
@@ -278,7 +279,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     };
   }
 
-  UserData copyWith({
+  ProfileData copyWith({
     String? id,
     String? username,
     String? firstName,
@@ -286,7 +287,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     Value<String?> avatarUrl = const Value.absent(),
     int? createdAt,
     int? updatedAt,
-  }) => UserData(
+  }) => ProfileData(
     id: id ?? this.id,
     username: username ?? this.username,
     firstName: firstName ?? this.firstName,
@@ -295,8 +296,8 @@ class UserData extends DataClass implements Insertable<UserData> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
-  UserData copyWithCompanion(UsersCompanion data) {
-    return UserData(
+  ProfileData copyWithCompanion(ProfilesCompanion data) {
+    return ProfileData(
       id: data.id.present ? data.id.value : this.id,
       username: data.username.present ? data.username.value : this.username,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
@@ -309,7 +310,7 @@ class UserData extends DataClass implements Insertable<UserData> {
 
   @override
   String toString() {
-    return (StringBuffer('UserData(')
+    return (StringBuffer('ProfileData(')
           ..write('id: $id, ')
           ..write('username: $username, ')
           ..write('firstName: $firstName, ')
@@ -334,7 +335,7 @@ class UserData extends DataClass implements Insertable<UserData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is UserData &&
+      (other is ProfileData &&
           other.id == this.id &&
           other.username == this.username &&
           other.firstName == this.firstName &&
@@ -344,7 +345,7 @@ class UserData extends DataClass implements Insertable<UserData> {
           other.updatedAt == this.updatedAt);
 }
 
-class UsersCompanion extends UpdateCompanion<UserData> {
+class ProfilesCompanion extends UpdateCompanion<ProfileData> {
   final Value<String> id;
   final Value<String> username;
   final Value<String> firstName;
@@ -353,7 +354,7 @@ class UsersCompanion extends UpdateCompanion<UserData> {
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
-  const UsersCompanion({
+  const ProfilesCompanion({
     this.id = const Value.absent(),
     this.username = const Value.absent(),
     this.firstName = const Value.absent(),
@@ -363,7 +364,7 @@ class UsersCompanion extends UpdateCompanion<UserData> {
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  UsersCompanion.insert({
+  ProfilesCompanion.insert({
     required String id,
     required String username,
     required String firstName,
@@ -378,7 +379,7 @@ class UsersCompanion extends UpdateCompanion<UserData> {
        lastName = Value(lastName),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
-  static Insertable<UserData> custom({
+  static Insertable<ProfileData> custom({
     Expression<String>? id,
     Expression<String>? username,
     Expression<String>? firstName,
@@ -400,7 +401,7 @@ class UsersCompanion extends UpdateCompanion<UserData> {
     });
   }
 
-  UsersCompanion copyWith({
+  ProfilesCompanion copyWith({
     Value<String>? id,
     Value<String>? username,
     Value<String>? firstName,
@@ -410,7 +411,7 @@ class UsersCompanion extends UpdateCompanion<UserData> {
     Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
-    return UsersCompanion(
+    return ProfilesCompanion(
       id: id ?? this.id,
       username: username ?? this.username,
       firstName: firstName ?? this.firstName,
@@ -454,7 +455,7 @@ class UsersCompanion extends UpdateCompanion<UserData> {
 
   @override
   String toString() {
-    return (StringBuffer('UsersCompanion(')
+    return (StringBuffer('ProfilesCompanion(')
           ..write('id: $id, ')
           ..write('username: $username, ')
           ..write('firstName: $firstName, ')
@@ -468,11 +469,12 @@ class UsersCompanion extends UpdateCompanion<UserData> {
   }
 }
 
-class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
+class $RelationsTable extends Relations
+    with TableInfo<$RelationsTable, RelationData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $FriendsTable(this.attachedDatabase, [this._alias]);
+  $RelationsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -493,7 +495,7 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id) ON DELETE CASCADE',
+      'REFERENCES profiles (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _bUserIdMeta = const VerificationMeta(
@@ -507,7 +509,7 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id) ON DELETE CASCADE',
+      'REFERENCES profiles (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
@@ -554,10 +556,10 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'friends';
+  static const String $name = 'relations';
   @override
   VerificationContext validateIntegrity(
-    Insertable<FriendData> instance, {
+    Insertable<RelationData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -613,9 +615,9 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  FriendData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  RelationData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return FriendData(
+    return RelationData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -644,19 +646,19 @@ class $FriendsTable extends Friends with TableInfo<$FriendsTable, FriendData> {
   }
 
   @override
-  $FriendsTable createAlias(String alias) {
-    return $FriendsTable(attachedDatabase, alias);
+  $RelationsTable createAlias(String alias) {
+    return $RelationsTable(attachedDatabase, alias);
   }
 }
 
-class FriendData extends DataClass implements Insertable<FriendData> {
+class RelationData extends DataClass implements Insertable<RelationData> {
   final String id;
   final String aUserId;
   final String bUserId;
   final int status;
   final int createdAt;
   final int updatedAt;
-  const FriendData({
+  const RelationData({
     required this.id,
     required this.aUserId,
     required this.bUserId,
@@ -676,8 +678,8 @@ class FriendData extends DataClass implements Insertable<FriendData> {
     return map;
   }
 
-  FriendsCompanion toCompanion(bool nullToAbsent) {
-    return FriendsCompanion(
+  RelationsCompanion toCompanion(bool nullToAbsent) {
+    return RelationsCompanion(
       id: Value(id),
       aUserId: Value(aUserId),
       bUserId: Value(bUserId),
@@ -687,12 +689,12 @@ class FriendData extends DataClass implements Insertable<FriendData> {
     );
   }
 
-  factory FriendData.fromJson(
+  factory RelationData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return FriendData(
+    return RelationData(
       id: serializer.fromJson<String>(json['id']),
       aUserId: serializer.fromJson<String>(json['aUserId']),
       bUserId: serializer.fromJson<String>(json['bUserId']),
@@ -714,14 +716,14 @@ class FriendData extends DataClass implements Insertable<FriendData> {
     };
   }
 
-  FriendData copyWith({
+  RelationData copyWith({
     String? id,
     String? aUserId,
     String? bUserId,
     int? status,
     int? createdAt,
     int? updatedAt,
-  }) => FriendData(
+  }) => RelationData(
     id: id ?? this.id,
     aUserId: aUserId ?? this.aUserId,
     bUserId: bUserId ?? this.bUserId,
@@ -729,8 +731,8 @@ class FriendData extends DataClass implements Insertable<FriendData> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
-  FriendData copyWithCompanion(FriendsCompanion data) {
-    return FriendData(
+  RelationData copyWithCompanion(RelationsCompanion data) {
+    return RelationData(
       id: data.id.present ? data.id.value : this.id,
       aUserId: data.aUserId.present ? data.aUserId.value : this.aUserId,
       bUserId: data.bUserId.present ? data.bUserId.value : this.bUserId,
@@ -742,7 +744,7 @@ class FriendData extends DataClass implements Insertable<FriendData> {
 
   @override
   String toString() {
-    return (StringBuffer('FriendData(')
+    return (StringBuffer('RelationData(')
           ..write('id: $id, ')
           ..write('aUserId: $aUserId, ')
           ..write('bUserId: $bUserId, ')
@@ -759,7 +761,7 @@ class FriendData extends DataClass implements Insertable<FriendData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is FriendData &&
+      (other is RelationData &&
           other.id == this.id &&
           other.aUserId == this.aUserId &&
           other.bUserId == this.bUserId &&
@@ -768,7 +770,7 @@ class FriendData extends DataClass implements Insertable<FriendData> {
           other.updatedAt == this.updatedAt);
 }
 
-class FriendsCompanion extends UpdateCompanion<FriendData> {
+class RelationsCompanion extends UpdateCompanion<RelationData> {
   final Value<String> id;
   final Value<String> aUserId;
   final Value<String> bUserId;
@@ -776,7 +778,7 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
-  const FriendsCompanion({
+  const RelationsCompanion({
     this.id = const Value.absent(),
     this.aUserId = const Value.absent(),
     this.bUserId = const Value.absent(),
@@ -785,7 +787,7 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  FriendsCompanion.insert({
+  RelationsCompanion.insert({
     required String id,
     required String aUserId,
     required String bUserId,
@@ -799,7 +801,7 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
        status = Value(status),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
-  static Insertable<FriendData> custom({
+  static Insertable<RelationData> custom({
     Expression<String>? id,
     Expression<String>? aUserId,
     Expression<String>? bUserId,
@@ -819,7 +821,7 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
     });
   }
 
-  FriendsCompanion copyWith({
+  RelationsCompanion copyWith({
     Value<String>? id,
     Value<String>? aUserId,
     Value<String>? bUserId,
@@ -828,7 +830,7 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
     Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
-    return FriendsCompanion(
+    return RelationsCompanion(
       id: id ?? this.id,
       aUserId: aUserId ?? this.aUserId,
       bUserId: bUserId ?? this.bUserId,
@@ -868,7 +870,7 @@ class FriendsCompanion extends UpdateCompanion<FriendData> {
 
   @override
   String toString() {
-    return (StringBuffer('FriendsCompanion(')
+    return (StringBuffer('RelationsCompanion(')
           ..write('id: $id, ')
           ..write('aUserId: $aUserId, ')
           ..write('bUserId: $bUserId, ')
@@ -906,7 +908,7 @@ class $PostsTable extends Posts with TableInfo<$PostsTable, PostData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id) ON DELETE CASCADE',
+      'REFERENCES profiles (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _imageUrlMeta = const VerificationMeta(
@@ -1331,7 +1333,7 @@ class $SharesTable extends Shares with TableInfo<$SharesTable, ShareData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id) ON DELETE CASCADE',
+      'REFERENCES profiles (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
@@ -1734,7 +1736,7 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id) ON DELETE CASCADE',
+      'REFERENCES profiles (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _receiverIdMeta = const VerificationMeta(
@@ -1748,7 +1750,7 @@ class $MessagesTable extends Messages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id) ON DELETE CASCADE',
+      'REFERENCES profiles (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _contentMeta = const VerificationMeta(
@@ -2280,8 +2282,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
 abstract class _$DriftBase extends GeneratedDatabase {
   _$DriftBase(QueryExecutor e) : super(e);
   $DriftBaseManager get managers => $DriftBaseManager(this);
-  late final $UsersTable users = $UsersTable(this);
-  late final $FriendsTable friends = $FriendsTable(this);
+  late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $RelationsTable relations = $RelationsTable(this);
   late final $PostsTable posts = $PostsTable(this);
   late final $SharesTable shares = $SharesTable(this);
   late final $MessagesTable messages = $MessagesTable(this);
@@ -2290,8 +2292,8 @@ abstract class _$DriftBase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    users,
-    friends,
+    profiles,
+    relations,
     posts,
     shares,
     messages,
@@ -2300,21 +2302,21 @@ abstract class _$DriftBase extends GeneratedDatabase {
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'users',
+        'profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
-      result: [TableUpdate('friends', kind: UpdateKind.delete)],
+      result: [TableUpdate('relations', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'users',
+        'profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
-      result: [TableUpdate('friends', kind: UpdateKind.delete)],
+      result: [TableUpdate('relations', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'users',
+        'profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('posts', kind: UpdateKind.delete)],
@@ -2328,21 +2330,21 @@ abstract class _$DriftBase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'users',
+        'profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('shares', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'users',
+        'profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('messages', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'users',
+        'profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('messages', kind: UpdateKind.delete)],
@@ -2357,8 +2359,8 @@ abstract class _$DriftBase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$UsersTableCreateCompanionBuilder =
-    UsersCompanion Function({
+typedef $$ProfilesTableCreateCompanionBuilder =
+    ProfilesCompanion Function({
       required String id,
       required String username,
       required String firstName,
@@ -2368,8 +2370,8 @@ typedef $$UsersTableCreateCompanionBuilder =
       required int updatedAt,
       Value<int> rowid,
     });
-typedef $$UsersTableUpdateCompanionBuilder =
-    UsersCompanion Function({
+typedef $$ProfilesTableUpdateCompanionBuilder =
+    ProfilesCompanion Function({
       Value<String> id,
       Value<String> username,
       Value<String> firstName,
@@ -2380,15 +2382,15 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$UsersTableReferences
-    extends BaseReferences<_$DriftBase, $UsersTable, UserData> {
-  $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $$ProfilesTableReferences
+    extends BaseReferences<_$DriftBase, $ProfilesTable, ProfileData> {
+  $$ProfilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$PostsTable, List<PostData>> _postsRefsTable(
     _$DriftBase db,
   ) => MultiTypedResultKey.fromTable(
     db.posts,
-    aliasName: $_aliasNameGenerator(db.users.id, db.posts.posterId),
+    aliasName: $_aliasNameGenerator(db.profiles.id, db.posts.posterId),
   );
 
   $$PostsTableProcessedTableManager get postsRefs {
@@ -2407,7 +2409,7 @@ final class $$UsersTableReferences
     _$DriftBase db,
   ) => MultiTypedResultKey.fromTable(
     db.shares,
-    aliasName: $_aliasNameGenerator(db.users.id, db.shares.receiverId),
+    aliasName: $_aliasNameGenerator(db.profiles.id, db.shares.receiverId),
   );
 
   $$SharesTableProcessedTableManager get sharesRefs {
@@ -2423,8 +2425,9 @@ final class $$UsersTableReferences
   }
 }
 
-class $$UsersTableFilterComposer extends Composer<_$DriftBase, $UsersTable> {
-  $$UsersTableFilterComposer({
+class $$ProfilesTableFilterComposer
+    extends Composer<_$DriftBase, $ProfilesTable> {
+  $$ProfilesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2517,8 +2520,9 @@ class $$UsersTableFilterComposer extends Composer<_$DriftBase, $UsersTable> {
   }
 }
 
-class $$UsersTableOrderingComposer extends Composer<_$DriftBase, $UsersTable> {
-  $$UsersTableOrderingComposer({
+class $$ProfilesTableOrderingComposer
+    extends Composer<_$DriftBase, $ProfilesTable> {
+  $$ProfilesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2561,9 +2565,9 @@ class $$UsersTableOrderingComposer extends Composer<_$DriftBase, $UsersTable> {
   );
 }
 
-class $$UsersTableAnnotationComposer
-    extends Composer<_$DriftBase, $UsersTable> {
-  $$UsersTableAnnotationComposer({
+class $$ProfilesTableAnnotationComposer
+    extends Composer<_$DriftBase, $ProfilesTable> {
+  $$ProfilesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2642,32 +2646,32 @@ class $$UsersTableAnnotationComposer
   }
 }
 
-class $$UsersTableTableManager
+class $$ProfilesTableTableManager
     extends
         RootTableManager<
           _$DriftBase,
-          $UsersTable,
-          UserData,
-          $$UsersTableFilterComposer,
-          $$UsersTableOrderingComposer,
-          $$UsersTableAnnotationComposer,
-          $$UsersTableCreateCompanionBuilder,
-          $$UsersTableUpdateCompanionBuilder,
-          (UserData, $$UsersTableReferences),
-          UserData,
+          $ProfilesTable,
+          ProfileData,
+          $$ProfilesTableFilterComposer,
+          $$ProfilesTableOrderingComposer,
+          $$ProfilesTableAnnotationComposer,
+          $$ProfilesTableCreateCompanionBuilder,
+          $$ProfilesTableUpdateCompanionBuilder,
+          (ProfileData, $$ProfilesTableReferences),
+          ProfileData,
           PrefetchHooks Function({bool postsRefs, bool sharesRefs})
         > {
-  $$UsersTableTableManager(_$DriftBase db, $UsersTable table)
+  $$ProfilesTableTableManager(_$DriftBase db, $ProfilesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$UsersTableFilterComposer($db: db, $table: table),
+              $$ProfilesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$UsersTableOrderingComposer($db: db, $table: table),
+              $$ProfilesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$UsersTableAnnotationComposer($db: db, $table: table),
+              $$ProfilesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -2678,7 +2682,7 @@ class $$UsersTableTableManager
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => UsersCompanion(
+              }) => ProfilesCompanion(
                 id: id,
                 username: username,
                 firstName: firstName,
@@ -2698,7 +2702,7 @@ class $$UsersTableTableManager
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
-              }) => UsersCompanion.insert(
+              }) => ProfilesCompanion.insert(
                 id: id,
                 username: username,
                 firstName: firstName,
@@ -2710,8 +2714,10 @@ class $$UsersTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$UsersTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable(table),
+                  $$ProfilesTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({postsRefs = false, sharesRefs = false}) {
@@ -2725,25 +2731,31 @@ class $$UsersTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (postsRefs)
-                    await $_getPrefetchedData<UserData, $UsersTable, PostData>(
+                    await $_getPrefetchedData<
+                      ProfileData,
+                      $ProfilesTable,
+                      PostData
+                    >(
                       currentTable: table,
-                      referencedTable: $$UsersTableReferences._postsRefsTable(
-                        db,
-                      ),
+                      referencedTable: $$ProfilesTableReferences
+                          ._postsRefsTable(db),
                       managerFromTypedResult: (p0) =>
-                          $$UsersTableReferences(db, table, p0).postsRefs,
+                          $$ProfilesTableReferences(db, table, p0).postsRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
                           referencedItems.where((e) => e.posterId == item.id),
                       typedResults: items,
                     ),
                   if (sharesRefs)
-                    await $_getPrefetchedData<UserData, $UsersTable, ShareData>(
+                    await $_getPrefetchedData<
+                      ProfileData,
+                      $ProfilesTable,
+                      ShareData
+                    >(
                       currentTable: table,
-                      referencedTable: $$UsersTableReferences._sharesRefsTable(
-                        db,
-                      ),
+                      referencedTable: $$ProfilesTableReferences
+                          ._sharesRefsTable(db),
                       managerFromTypedResult: (p0) =>
-                          $$UsersTableReferences(db, table, p0).sharesRefs,
+                          $$ProfilesTableReferences(db, table, p0).sharesRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
                           referencedItems.where((e) => e.receiverId == item.id),
                       typedResults: items,
@@ -2756,22 +2768,22 @@ class $$UsersTableTableManager
       );
 }
 
-typedef $$UsersTableProcessedTableManager =
+typedef $$ProfilesTableProcessedTableManager =
     ProcessedTableManager<
       _$DriftBase,
-      $UsersTable,
-      UserData,
-      $$UsersTableFilterComposer,
-      $$UsersTableOrderingComposer,
-      $$UsersTableAnnotationComposer,
-      $$UsersTableCreateCompanionBuilder,
-      $$UsersTableUpdateCompanionBuilder,
-      (UserData, $$UsersTableReferences),
-      UserData,
+      $ProfilesTable,
+      ProfileData,
+      $$ProfilesTableFilterComposer,
+      $$ProfilesTableOrderingComposer,
+      $$ProfilesTableAnnotationComposer,
+      $$ProfilesTableCreateCompanionBuilder,
+      $$ProfilesTableUpdateCompanionBuilder,
+      (ProfileData, $$ProfilesTableReferences),
+      ProfileData,
       PrefetchHooks Function({bool postsRefs, bool sharesRefs})
     >;
-typedef $$FriendsTableCreateCompanionBuilder =
-    FriendsCompanion Function({
+typedef $$RelationsTableCreateCompanionBuilder =
+    RelationsCompanion Function({
       required String id,
       required String aUserId,
       required String bUserId,
@@ -2780,8 +2792,8 @@ typedef $$FriendsTableCreateCompanionBuilder =
       required int updatedAt,
       Value<int> rowid,
     });
-typedef $$FriendsTableUpdateCompanionBuilder =
-    FriendsCompanion Function({
+typedef $$RelationsTableUpdateCompanionBuilder =
+    RelationsCompanion Function({
       Value<String> id,
       Value<String> aUserId,
       Value<String> bUserId,
@@ -2791,20 +2803,19 @@ typedef $$FriendsTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$FriendsTableReferences
-    extends BaseReferences<_$DriftBase, $FriendsTable, FriendData> {
-  $$FriendsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $$RelationsTableReferences
+    extends BaseReferences<_$DriftBase, $RelationsTable, RelationData> {
+  $$RelationsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _aUserIdTable(_$DriftBase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.friends.aUserId, db.users.id),
-  );
+  static $ProfilesTable _aUserIdTable(_$DriftBase db) => db.profiles
+      .createAlias($_aliasNameGenerator(db.relations.aUserId, db.profiles.id));
 
-  $$UsersTableProcessedTableManager get aUserId {
+  $$ProfilesTableProcessedTableManager get aUserId {
     final $_column = $_itemColumn<String>('a_user_id')!;
 
-    final manager = $$UsersTableTableManager(
+    final manager = $$ProfilesTableTableManager(
       $_db,
-      $_db.users,
+      $_db.profiles,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_aUserIdTable($_db));
     if (item == null) return manager;
@@ -2813,16 +2824,15 @@ final class $$FriendsTableReferences
     );
   }
 
-  static $UsersTable _bUserIdTable(_$DriftBase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.friends.bUserId, db.users.id),
-  );
+  static $ProfilesTable _bUserIdTable(_$DriftBase db) => db.profiles
+      .createAlias($_aliasNameGenerator(db.relations.bUserId, db.profiles.id));
 
-  $$UsersTableProcessedTableManager get bUserId {
+  $$ProfilesTableProcessedTableManager get bUserId {
     final $_column = $_itemColumn<String>('b_user_id')!;
 
-    final manager = $$UsersTableTableManager(
+    final manager = $$ProfilesTableTableManager(
       $_db,
-      $_db.users,
+      $_db.profiles,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_bUserIdTable($_db));
     if (item == null) return manager;
@@ -2832,9 +2842,9 @@ final class $$FriendsTableReferences
   }
 }
 
-class $$FriendsTableFilterComposer
-    extends Composer<_$DriftBase, $FriendsTable> {
-  $$FriendsTableFilterComposer({
+class $$RelationsTableFilterComposer
+    extends Composer<_$DriftBase, $RelationsTable> {
+  $$RelationsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2861,20 +2871,20 @@ class $$FriendsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$UsersTableFilterComposer get aUserId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
+  $$ProfilesTableFilterComposer get aUserId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.aUserId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
+          }) => $$ProfilesTableFilterComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2884,20 +2894,20 @@ class $$FriendsTableFilterComposer
     return composer;
   }
 
-  $$UsersTableFilterComposer get bUserId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
+  $$ProfilesTableFilterComposer get bUserId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bUserId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
+          }) => $$ProfilesTableFilterComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2908,9 +2918,9 @@ class $$FriendsTableFilterComposer
   }
 }
 
-class $$FriendsTableOrderingComposer
-    extends Composer<_$DriftBase, $FriendsTable> {
-  $$FriendsTableOrderingComposer({
+class $$RelationsTableOrderingComposer
+    extends Composer<_$DriftBase, $RelationsTable> {
+  $$RelationsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2937,20 +2947,20 @@ class $$FriendsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$UsersTableOrderingComposer get aUserId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
+  $$ProfilesTableOrderingComposer get aUserId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.aUserId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
+          }) => $$ProfilesTableOrderingComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2960,20 +2970,20 @@ class $$FriendsTableOrderingComposer
     return composer;
   }
 
-  $$UsersTableOrderingComposer get bUserId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
+  $$ProfilesTableOrderingComposer get bUserId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bUserId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
+          }) => $$ProfilesTableOrderingComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2984,9 +2994,9 @@ class $$FriendsTableOrderingComposer
   }
 }
 
-class $$FriendsTableAnnotationComposer
-    extends Composer<_$DriftBase, $FriendsTable> {
-  $$FriendsTableAnnotationComposer({
+class $$RelationsTableAnnotationComposer
+    extends Composer<_$DriftBase, $RelationsTable> {
+  $$RelationsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -3005,20 +3015,20 @@ class $$FriendsTableAnnotationComposer
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  $$UsersTableAnnotationComposer get aUserId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+  $$ProfilesTableAnnotationComposer get aUserId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.aUserId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
+          }) => $$ProfilesTableAnnotationComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3028,20 +3038,20 @@ class $$FriendsTableAnnotationComposer
     return composer;
   }
 
-  $$UsersTableAnnotationComposer get bUserId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+  $$ProfilesTableAnnotationComposer get bUserId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bUserId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
+          }) => $$ProfilesTableAnnotationComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3052,32 +3062,32 @@ class $$FriendsTableAnnotationComposer
   }
 }
 
-class $$FriendsTableTableManager
+class $$RelationsTableTableManager
     extends
         RootTableManager<
           _$DriftBase,
-          $FriendsTable,
-          FriendData,
-          $$FriendsTableFilterComposer,
-          $$FriendsTableOrderingComposer,
-          $$FriendsTableAnnotationComposer,
-          $$FriendsTableCreateCompanionBuilder,
-          $$FriendsTableUpdateCompanionBuilder,
-          (FriendData, $$FriendsTableReferences),
-          FriendData,
+          $RelationsTable,
+          RelationData,
+          $$RelationsTableFilterComposer,
+          $$RelationsTableOrderingComposer,
+          $$RelationsTableAnnotationComposer,
+          $$RelationsTableCreateCompanionBuilder,
+          $$RelationsTableUpdateCompanionBuilder,
+          (RelationData, $$RelationsTableReferences),
+          RelationData,
           PrefetchHooks Function({bool aUserId, bool bUserId})
         > {
-  $$FriendsTableTableManager(_$DriftBase db, $FriendsTable table)
+  $$RelationsTableTableManager(_$DriftBase db, $RelationsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$FriendsTableFilterComposer($db: db, $table: table),
+              $$RelationsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$FriendsTableOrderingComposer($db: db, $table: table),
+              $$RelationsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$FriendsTableAnnotationComposer($db: db, $table: table),
+              $$RelationsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3087,7 +3097,7 @@ class $$FriendsTableTableManager
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => FriendsCompanion(
+              }) => RelationsCompanion(
                 id: id,
                 aUserId: aUserId,
                 bUserId: bUserId,
@@ -3105,7 +3115,7 @@ class $$FriendsTableTableManager
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
-              }) => FriendsCompanion.insert(
+              }) => RelationsCompanion.insert(
                 id: id,
                 aUserId: aUserId,
                 bUserId: bUserId,
@@ -3118,7 +3128,7 @@ class $$FriendsTableTableManager
               .map(
                 (e) => (
                   e.readTable(table),
-                  $$FriendsTableReferences(db, table, e),
+                  $$RelationsTableReferences(db, table, e),
                 ),
               )
               .toList(),
@@ -3147,9 +3157,9 @@ class $$FriendsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.aUserId,
-                                referencedTable: $$FriendsTableReferences
+                                referencedTable: $$RelationsTableReferences
                                     ._aUserIdTable(db),
-                                referencedColumn: $$FriendsTableReferences
+                                referencedColumn: $$RelationsTableReferences
                                     ._aUserIdTable(db)
                                     .id,
                               )
@@ -3160,9 +3170,9 @@ class $$FriendsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.bUserId,
-                                referencedTable: $$FriendsTableReferences
+                                referencedTable: $$RelationsTableReferences
                                     ._bUserIdTable(db),
-                                referencedColumn: $$FriendsTableReferences
+                                referencedColumn: $$RelationsTableReferences
                                     ._bUserIdTable(db)
                                     .id,
                               )
@@ -3180,18 +3190,18 @@ class $$FriendsTableTableManager
       );
 }
 
-typedef $$FriendsTableProcessedTableManager =
+typedef $$RelationsTableProcessedTableManager =
     ProcessedTableManager<
       _$DriftBase,
-      $FriendsTable,
-      FriendData,
-      $$FriendsTableFilterComposer,
-      $$FriendsTableOrderingComposer,
-      $$FriendsTableAnnotationComposer,
-      $$FriendsTableCreateCompanionBuilder,
-      $$FriendsTableUpdateCompanionBuilder,
-      (FriendData, $$FriendsTableReferences),
-      FriendData,
+      $RelationsTable,
+      RelationData,
+      $$RelationsTableFilterComposer,
+      $$RelationsTableOrderingComposer,
+      $$RelationsTableAnnotationComposer,
+      $$RelationsTableCreateCompanionBuilder,
+      $$RelationsTableUpdateCompanionBuilder,
+      (RelationData, $$RelationsTableReferences),
+      RelationData,
       PrefetchHooks Function({bool aUserId, bool bUserId})
     >;
 typedef $$PostsTableCreateCompanionBuilder =
@@ -3219,16 +3229,15 @@ final class $$PostsTableReferences
     extends BaseReferences<_$DriftBase, $PostsTable, PostData> {
   $$PostsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _posterIdTable(_$DriftBase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.posts.posterId, db.users.id),
-  );
+  static $ProfilesTable _posterIdTable(_$DriftBase db) => db.profiles
+      .createAlias($_aliasNameGenerator(db.posts.posterId, db.profiles.id));
 
-  $$UsersTableProcessedTableManager get posterId {
+  $$ProfilesTableProcessedTableManager get posterId {
     final $_column = $_itemColumn<String>('poster_id')!;
 
-    final manager = $$UsersTableTableManager(
+    final manager = $$ProfilesTableTableManager(
       $_db,
-      $_db.users,
+      $_db.profiles,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_posterIdTable($_db));
     if (item == null) return manager;
@@ -3290,20 +3299,20 @@ class $$PostsTableFilterComposer extends Composer<_$DriftBase, $PostsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  $$UsersTableFilterComposer get posterId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
+  $$ProfilesTableFilterComposer get posterId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.posterId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
+          }) => $$ProfilesTableFilterComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3372,20 +3381,20 @@ class $$PostsTableOrderingComposer extends Composer<_$DriftBase, $PostsTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$UsersTableOrderingComposer get posterId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
+  $$ProfilesTableOrderingComposer get posterId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.posterId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
+          }) => $$ProfilesTableOrderingComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3420,20 +3429,20 @@ class $$PostsTableAnnotationComposer
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  $$UsersTableAnnotationComposer get posterId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+  $$ProfilesTableAnnotationComposer get posterId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.posterId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
+          }) => $$ProfilesTableAnnotationComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3651,16 +3660,15 @@ final class $$SharesTableReferences
     );
   }
 
-  static $UsersTable _receiverIdTable(_$DriftBase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.shares.receiverId, db.users.id),
-  );
+  static $ProfilesTable _receiverIdTable(_$DriftBase db) => db.profiles
+      .createAlias($_aliasNameGenerator(db.shares.receiverId, db.profiles.id));
 
-  $$UsersTableProcessedTableManager get receiverId {
+  $$ProfilesTableProcessedTableManager get receiverId {
     final $_column = $_itemColumn<String>('receiver_id')!;
 
-    final manager = $$UsersTableTableManager(
+    final manager = $$ProfilesTableTableManager(
       $_db,
-      $_db.users,
+      $_db.profiles,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_receiverIdTable($_db));
     if (item == null) return manager;
@@ -3739,20 +3747,20 @@ class $$SharesTableFilterComposer extends Composer<_$DriftBase, $SharesTable> {
     return composer;
   }
 
-  $$UsersTableFilterComposer get receiverId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
+  $$ProfilesTableFilterComposer get receiverId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.receiverId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
+          }) => $$ProfilesTableFilterComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3840,20 +3848,20 @@ class $$SharesTableOrderingComposer
     return composer;
   }
 
-  $$UsersTableOrderingComposer get receiverId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
+  $$ProfilesTableOrderingComposer get receiverId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.receiverId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
+          }) => $$ProfilesTableOrderingComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3908,20 +3916,20 @@ class $$SharesTableAnnotationComposer
     return composer;
   }
 
-  $$UsersTableAnnotationComposer get receiverId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+  $$ProfilesTableAnnotationComposer get receiverId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.receiverId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
+          }) => $$ProfilesTableAnnotationComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4155,16 +4163,15 @@ final class $$MessagesTableReferences
     extends BaseReferences<_$DriftBase, $MessagesTable, MessageData> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _senderIdTable(_$DriftBase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.messages.senderId, db.users.id),
-  );
+  static $ProfilesTable _senderIdTable(_$DriftBase db) => db.profiles
+      .createAlias($_aliasNameGenerator(db.messages.senderId, db.profiles.id));
 
-  $$UsersTableProcessedTableManager get senderId {
+  $$ProfilesTableProcessedTableManager get senderId {
     final $_column = $_itemColumn<String>('sender_id')!;
 
-    final manager = $$UsersTableTableManager(
+    final manager = $$ProfilesTableTableManager(
       $_db,
-      $_db.users,
+      $_db.profiles,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_senderIdTable($_db));
     if (item == null) return manager;
@@ -4173,16 +4180,17 @@ final class $$MessagesTableReferences
     );
   }
 
-  static $UsersTable _receiverIdTable(_$DriftBase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.messages.receiverId, db.users.id),
-  );
+  static $ProfilesTable _receiverIdTable(_$DriftBase db) =>
+      db.profiles.createAlias(
+        $_aliasNameGenerator(db.messages.receiverId, db.profiles.id),
+      );
 
-  $$UsersTableProcessedTableManager get receiverId {
+  $$ProfilesTableProcessedTableManager get receiverId {
     final $_column = $_itemColumn<String>('receiver_id')!;
 
-    final manager = $$UsersTableTableManager(
+    final manager = $$ProfilesTableTableManager(
       $_db,
-      $_db.users,
+      $_db.profiles,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_receiverIdTable($_db));
     if (item == null) return manager;
@@ -4249,20 +4257,20 @@ class $$MessagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$UsersTableFilterComposer get senderId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
+  $$ProfilesTableFilterComposer get senderId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.senderId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
+          }) => $$ProfilesTableFilterComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4272,20 +4280,20 @@ class $$MessagesTableFilterComposer
     return composer;
   }
 
-  $$UsersTableFilterComposer get receiverId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
+  $$ProfilesTableFilterComposer get receiverId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.receiverId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
+          }) => $$ProfilesTableFilterComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4358,20 +4366,20 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$UsersTableOrderingComposer get senderId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
+  $$ProfilesTableOrderingComposer get senderId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.senderId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
+          }) => $$ProfilesTableOrderingComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4381,20 +4389,20 @@ class $$MessagesTableOrderingComposer
     return composer;
   }
 
-  $$UsersTableOrderingComposer get receiverId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
+  $$ProfilesTableOrderingComposer get receiverId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.receiverId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
+          }) => $$ProfilesTableOrderingComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4455,20 +4463,20 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  $$UsersTableAnnotationComposer get senderId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+  $$ProfilesTableAnnotationComposer get senderId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.senderId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
+          }) => $$ProfilesTableAnnotationComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4478,20 +4486,20 @@ class $$MessagesTableAnnotationComposer
     return composer;
   }
 
-  $$UsersTableAnnotationComposer get receiverId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+  $$ProfilesTableAnnotationComposer get receiverId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.receiverId,
-      referencedTable: $db.users,
+      referencedTable: $db.profiles,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
+          }) => $$ProfilesTableAnnotationComposer(
             $db: $db,
-            $table: $db.users,
+            $table: $db.profiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4697,10 +4705,10 @@ typedef $$MessagesTableProcessedTableManager =
 class $DriftBaseManager {
   final _$DriftBase _db;
   $DriftBaseManager(this._db);
-  $$UsersTableTableManager get users =>
-      $$UsersTableTableManager(_db, _db.users);
-  $$FriendsTableTableManager get friends =>
-      $$FriendsTableTableManager(_db, _db.friends);
+  $$ProfilesTableTableManager get profiles =>
+      $$ProfilesTableTableManager(_db, _db.profiles);
+  $$RelationsTableTableManager get relations =>
+      $$RelationsTableTableManager(_db, _db.relations);
   $$PostsTableTableManager get posts =>
       $$PostsTableTableManager(_db, _db.posts);
   $$SharesTableTableManager get shares =>

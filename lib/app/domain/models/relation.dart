@@ -1,14 +1,14 @@
-enum FriendStatus { pending, accepted, blocked }
+enum RelationStatus { pending, accepted, blocked }
 
-class Friend {
+class Relation {
   final String id;
   final String aUserId;
   final String bUserId;
-  final FriendStatus status;
+  final RelationStatus status;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  Friend({
+  Relation({
     required this.id,
     required this.aUserId,
     required this.bUserId,

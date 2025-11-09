@@ -1,5 +1,5 @@
 import 'package:locket_clone/app/domain/models/session.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
 import 'package:pocketbase/pocketbase.dart';
 
@@ -18,7 +18,7 @@ class AuthRepositoryImpl implements AuthRepository {
         .authWithPassword(email, password);
     final record = authData.record;
 
-    final user = User(
+    final user = Profile(
       id: record.id,
       username: record.getStringValue('username'),
       firstName: record.getStringValue('firstName'),
@@ -32,10 +32,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<User> me() async {
+  Future<Profile> me() async {
     final m = pb.authStore.record;
     if (m == null) throw StateError('Not authenticated');
-    return User(
+    return Profile(
       id: m.id,
       username: m.getStringValue('username'),
       firstName: m.getStringValue('firstName'),

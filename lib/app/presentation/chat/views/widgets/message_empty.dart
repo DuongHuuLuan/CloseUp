@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/constants/strings.dart' show AppStrings;
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 
 class MessageEmpty extends StatelessWidget {
-  final FriendItem partner;
+  final RelationItem partner;
   const MessageEmpty({super.key, required this.partner});
 
   @override

@@ -1,8 +1,6 @@
 // new_posts_notifier.dart
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/post.dart';
-import 'package:locket_clone/app/domain/models/share.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
 class NewPostsNotifier extends ChangeNotifier {
   DateTime? _lastActiveTime;
@@ -17,8 +15,8 @@ class NewPostsNotifier extends ChangeNotifier {
   }
 
   void updateNewPosts(
-    List<({Post post, User user, List<Share> shares})> sentPosts,
-    List<({Post post, User user, Share share})> receivedPosts,
+    List<PostSentItem> sentPosts,
+    List<PostReceivedItem> receivedPosts,
   ) {
     if (_lastActiveTime == null) return;
 

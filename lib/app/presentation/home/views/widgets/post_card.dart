@@ -41,7 +41,7 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     final post = widget.postItem.post;
-    final user = widget.postItem.user;
+    final user = widget.postItem.profile;
     final orientation = MediaQuery.of(context).orientation;
     final screenSize = MediaQuery.of(context).size;
     double cardWidth;

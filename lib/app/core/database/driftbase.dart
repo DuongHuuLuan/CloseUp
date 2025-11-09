@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 
 part 'driftbase.g.dart';
 
-@DriftDatabase(tables: [Users, Friends, Posts, Shares, Messages])
+@DriftDatabase(tables: [Profiles, Relations, Posts, Shares, Messages])
 class DriftBase extends _$DriftBase {
   DriftBase() : super(_openConnection());
 

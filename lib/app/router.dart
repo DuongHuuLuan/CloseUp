@@ -2,22 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/data/repositories/post_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/conversation_repo_impl.dart';
-import 'package:locket_clone/app/data/repositories/friend_repo_impl.dart';
+import 'package:locket_clone/app/data/repositories/relation_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/message_repo_impl.dart';
 import 'package:locket_clone/app/data/repositories/profile_repo_impl.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/review.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/presentation/auth/views/login_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/opening_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/register_page.dart';
+import 'package:locket_clone/app/presentation/chat/viewmodels/chat_vm.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/conversation_vm.dart';
-import 'package:locket_clone/app/presentation/chat/viewmodels/message_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/chat_page.dart';
-import 'package:locket_clone/app/presentation/chat/views/chat_room_page.dart';
+import 'package:locket_clone/app/presentation/chat/views/conversation_page.dart';
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/friends/views/friend_page.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
@@ -63,7 +63,7 @@ final GoRouter appRouter = GoRouter(
           listen: false,
         );
         final postRepo = PostRepoImpl(localDataSource.db, currentUserId);
-        final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
+        final friendRepo = RelationRepoImpl(localDataSource.db, currentUserId);
         return buildPageWithTransition(
           // hiệu ứng mặc định
           context: context,
@@ -126,7 +126,7 @@ final GoRouter appRouter = GoRouter(
       name: 'post_detail',
       pageBuilder: (context, state) {
         final sentPost =
-            state.extra as ({Post post, User user, List<Share> shares});
+            state.extra as ({Post post, Profile user, List<Share> shares});
         return buildPageWithTransition(
           context: context,
           state: state,
@@ -184,22 +184,22 @@ final GoRouter appRouter = GoRouter(
           type: TransitionType.scale, // hiệu ứng phóng to
           transitionDuration: const Duration(milliseconds: 400),
           child: ChangeNotifierProvider(
-            create: (_) => ConversationViewModel(conversationRepo)..load(),
+            create: (_) => ChatViewModel(conversationRepo)..load(),
             child: const ChatPage(),
           ),
         );
       },
     ),
     GoRoute(
-      path: '/chat/:partnerId',
-      name: 'chatRoom',
+      path: '/conversation/:partnerId',
+      name: 'conversation',
       pageBuilder: (context, state) {
         final localDataSource = Provider.of<LocalDataSource>(
           context,
           listen: false,
         );
         final currentUserId = Provider.of<String>(context, listen: false);
-        final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
+        final friendRepo = RelationRepoImpl(localDataSource.db, currentUserId);
         final messageRepo = MessageRepoImpl(localDataSource.db, currentUserId);
         final partnerId = state.pathParameters['partnerId'];
 
@@ -214,8 +214,9 @@ final GoRouter appRouter = GoRouter(
           transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider(
             create: (_) =>
-                MessageViewModel(friendRepo, messageRepo, partnerId)..load(),
-            child: const ChatRoomPage(),
+                ConversationViewModel(friendRepo, messageRepo, partnerId)
+                  ..load(),
+            child: const ConversationPage(),
           ),
         );
       },
@@ -370,7 +371,7 @@ final GoRouter appRouter = GoRouter(
           context,
           listen: false,
         );
-        final friendRepo = FriendRepoImpl(localDataSource.db, currentUserId);
+        final friendRepo = RelationRepoImpl(localDataSource.db, currentUserId);
         // hiệu ứng từ phải qua trái
         return buildPageWithTransition(
           context: context,

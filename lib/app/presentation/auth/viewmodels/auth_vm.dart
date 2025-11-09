@@ -1,6 +1,6 @@
 // features/auth/presentation/viewmodels/auth_view_model.dart
 import 'package:flutter/foundation.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
 import 'package:pocketbase/pocketbase.dart';
 
@@ -14,8 +14,8 @@ class AuthViewModel extends ChangeNotifier {
   AuthStatus _status = AuthStatus.unknown;
   AuthStatus get status => _status;
 
-  User? _user;
-  User? get user => _user;
+  Profile? _user;
+  Profile? get user => _user;
 
   bool _loading = false;
   bool get loading => _loading;
@@ -38,8 +38,14 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> login(String email, String password, {required String deviceId}) async {
-    _loading = true; _error = null; notifyListeners();
+  Future<void> login(
+    String email,
+    String password, {
+    required String deviceId,
+  }) async {
+    _loading = true;
+    _error = null;
+    notifyListeners();
     try {
       final session = await repo.login(email, password, deviceId: deviceId);
       _user = session.user;
@@ -48,7 +54,8 @@ class AuthViewModel extends ChangeNotifier {
       _error = e.toString();
       _status = AuthStatus.unauthenticated;
     }
-    _loading = false; notifyListeners();
+    _loading = false;
+    notifyListeners();
   }
 
   Future<void> logout() async {

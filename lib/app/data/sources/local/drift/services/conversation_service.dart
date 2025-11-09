@@ -3,24 +3,24 @@ import 'package:locket_clone/app/core/database/driftbase.dart';
 
 class LocalConversationService {
   final DriftBase db;
-  final $FriendsTable friends;
-  final $UsersTable users;
+  final $RelationsTable relations;
+  final $ProfilesTable profiles;
   final $MessagesTable messages;
 
   LocalConversationService(this.db)
-    : users = db.users,
-      friends = db.friends,
+    : profiles = db.profiles,
+      relations = db.relations,
       messages = db.messages;
 
-  Stream<List<({UserData user, MessageData? message})>> watchConversationsOf(
+  Stream<List<({ProfileData profile, MessageData? message})>> watchConversationsOf(
     String currentUserId,
-    int friendStatus,
+    int relationStatus,
   ) {
     final query = db.customSelect(
       '''
-      WITH my_friends AS (
-        SELECT f.id AS friend_id, CASE WHEN f.a_user_id = ? THEN f.b_user_id ELSE f.a_user_id END AS partner_id
-        FROM friends f
+      WITH my_relations AS (
+        SELECT f.id AS relation_id, CASE WHEN f.a_user_id = ? THEN f.b_user_id ELSE f.a_user_id END AS partner_id
+        FROM relations f
         WHERE (f.a_user_id = ? OR f.b_user_id = ?) AND f.status = ?
       ),
 
@@ -42,8 +42,8 @@ class LocalConversationService {
         rm.id AS message_id, rm.sender_id AS message_sender_id, rm.receiver_id AS message_receiver_id, rm.content AS message_content, 
         rm.status AS message_status, rm.emoji AS message_emoji, rm.share_id AS message_share_id, rm.created_at AS message_created_at, 
         rm.updated_at AS message_updated_at
-      FROM my_friends mf
-        JOIN users u ON u.id = mf.partner_id
+      FROM my_relations mf
+        JOIN profiles u ON u.id = mf.partner_id
         LEFT JOIN ranked_msgs rm ON rm.partner_id = mf.partner_id AND rm.rn = 1
       ORDER BY (rm.created_at IS NULL), rm.created_at DESC, rm.id DESC
       ''',
@@ -51,18 +51,18 @@ class LocalConversationService {
         Variable(currentUserId),
         Variable(currentUserId),
         Variable(currentUserId),
-        Variable(friendStatus),
+        Variable(relationStatus),
         Variable(currentUserId),
         Variable(currentUserId),
         Variable(currentUserId),
         Variable(currentUserId),
       ],
-      readsFrom: {friends, users, messages},
+      readsFrom: {relations, profiles, messages},
     );
 
     return query.watch().map((rows) {
       return rows.map((row) {
-        final user = UserData(
+        final profile = ProfileData(
           id: row.read<String>('partner_id'),
           username: row.read<String>('partner_username'),
           firstName: row.read<String>('partner_first_name'),
@@ -88,7 +88,7 @@ class LocalConversationService {
           );
         }
 
-        return (user: user, message: message);
+        return (profile: profile, message: message);
       }).toList();
     });
   }

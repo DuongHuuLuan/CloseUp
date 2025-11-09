@@ -1,4 +1,4 @@
-// lib/app/presentation/friends/views/friend_page.dart
+// lib/app/presentation/relations/views/friend_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +23,7 @@ class FriendPage extends StatelessWidget {
               children: [
                 // ---------- TIÊU ĐỀ CĂN TRÁI ----------
                 const Text(
-                  'Your Friends',
+                  'Your Relations',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
                 ),
 
@@ -63,7 +63,7 @@ class FriendPage extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          '${vm.friends.length} out of 20 friends added',
+                          '${vm.relations.length} out of 20 relations added',
                           style: const TextStyle(
                             fontSize: 16,
                             color: Colors.grey,
@@ -76,7 +76,7 @@ class FriendPage extends StatelessWidget {
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'Find friends from other apps',
+                          'Find relations from other apps',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
@@ -120,7 +120,7 @@ class FriendPage extends StatelessWidget {
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'Your Friends',
+                          'Your Relations',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
@@ -133,7 +133,7 @@ class FriendPage extends StatelessWidget {
                       // Danh sách bạn bè
                       if (vm.isLoading)
                         const Center(child: CircularProgressIndicator())
-                      else if (vm.friends.isEmpty)
+                      else if (vm.relations.isEmpty)
                         const Center(
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 40),
@@ -151,9 +151,9 @@ class FriendPage extends StatelessWidget {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          itemCount: vm.friends.length,
+                          itemCount: vm.relations.length,
                           itemBuilder: (context, index) {
-                            final friendItem = vm.friends[index];
+                            final friendItem = vm.relations[index];
                             final user = friendItem.user;
                             final displayName =
                                 '${user.firstName} ${user.lastName}'.trim();

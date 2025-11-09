@@ -1,7 +1,7 @@
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/converters.dart';
-import 'package:locket_clone/app/data/sources/local/mappers.dart';
-import 'package:locket_clone/app/data/sources/local/services/message_service.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/converters.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/drift/services/message_service.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:uuid/uuid.dart';

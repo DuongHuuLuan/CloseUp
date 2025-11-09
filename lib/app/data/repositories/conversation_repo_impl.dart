@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/converters.dart';
-import 'package:locket_clone/app/data/sources/local/mappers.dart';
-import 'package:locket_clone/app/data/sources/local/services/conversation_service.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/converters.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/drift/services/conversation_service.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
-import 'package:locket_clone/app/domain/models/friend.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 
 class ConversationRepoImpl implements ConversationRepository {
   final LocalConversationService _localService;
@@ -17,15 +17,15 @@ class ConversationRepoImpl implements ConversationRepository {
     : _localService = LocalConversationService(drift);
 
   @override
-  Stream<List<({User user, Message? message})>> watchConversations() {
-    final status = FriendStatus.accepted.toInt();
+  Stream<List<({Profile user, Message? message})>> watchConversations() {
+    final status = RelationStatus.accepted.toInt();
     return _localService
         .watchConversationsOf(_currentUserId, status)
         .map(
           (rows) => rows
               .map(
                 (row) => (
-                  user: row.user.toDomain(),
+                  user: row.profile.toDomain(),
                   message: row.message?.toDomain(),
                 ),
               )
@@ -34,7 +34,7 @@ class ConversationRepoImpl implements ConversationRepository {
   }
 
   @override
-  Future<List<({User user, Message? message})>> getConversations() async {
+  Future<List<({Profile user, Message? message})>> getConversations() async {
     return watchConversations().first;
   }
 

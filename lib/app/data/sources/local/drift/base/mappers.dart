@@ -1,15 +1,15 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/converters.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
-import 'package:locket_clone/app/domain/models/friend.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/converters.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 
-extension LocalUserMapper on User {
-  UsersCompanion toData() {
-    return UsersCompanion(
+extension LocalProfileMapper on Profile {
+  ProfilesCompanion toData() {
+    return ProfilesCompanion(
       id: Value(id),
       username: Value(username),
       firstName: Value(firstName),
@@ -21,9 +21,9 @@ extension LocalUserMapper on User {
   }
 }
 
-extension LocalUserDataMapper on UserData {
-  User toDomain() {
-    return User(
+extension LocalProfileDataMapper on ProfileData {
+  Profile toDomain() {
+    return Profile(
       id: id,
       username: username,
       firstName: firstName,
@@ -35,9 +35,9 @@ extension LocalUserDataMapper on UserData {
   }
 }
 
-extension LocalFriendMapper on Friend {
-  FriendsCompanion toData() {
-    return FriendsCompanion(
+extension LocalRelationMapper on Relation {
+  RelationsCompanion toData() {
+    return RelationsCompanion(
       id: Value(id),
       aUserId: Value(aUserId),
       bUserId: Value(bUserId),
@@ -48,13 +48,13 @@ extension LocalFriendMapper on Friend {
   }
 }
 
-extension LocalFriendDataMapper on FriendData {
-  Friend toDomain() {
-    return Friend(
+extension LocalRelationDataMapper on RelationData {
+  Relation toDomain() {
+    return Relation(
       id: id,
       aUserId: aUserId,
       bUserId: bUserId,
-      status: status.toFriendStatus(),
+      status: status.toRelationStatus(),
       createdAt: createdAt.toDateTime(),
       updatedAt: updatedAt.toDateTime(),
     );

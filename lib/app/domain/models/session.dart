@@ -1,7 +1,7 @@
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 
 class Session {
-  final User user;
+  final Profile user;
   final String deviceId;
 
   const Session({required this.user, required this.deviceId});

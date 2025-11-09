@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/constants/strings.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 
-class ChatInput extends StatefulWidget {
-  const ChatInput({super.key, this.onSend});
+class ConversationInput extends StatefulWidget {
+  const ConversationInput({super.key, this.onSend});
   final Future<void> Function(String)? onSend;
 
   @override
-  State<ChatInput> createState() => _ChatInputState();
+  State<ConversationInput> createState() => _ConversationInputState();
 }
 
-class _ChatInputState extends State<ChatInput> {
+class _ConversationInputState extends State<ConversationInput> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
   bool _sending = false;

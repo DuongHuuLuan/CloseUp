@@ -5,12 +5,12 @@ class LocalShareService {
   final DriftBase db;
   final $SharesTable shares;
   final $PostsTable posts;
-  final $UsersTable users;
+  final $ProfilesTable profiles;
 
   LocalShareService(this.db)
     : shares = db.shares,
       posts = db.posts,
-      users = db.users;
+      profiles = db.profiles;
 
   Future<void> upsert(SharesCompanion s) =>
       db.into(shares).insert(s, mode: InsertMode.insertOrReplace);

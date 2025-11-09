@@ -6,11 +6,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 
 class PostDetailPage extends StatelessWidget {
-  final ({Post post, User user, List<Share> shares}) sentPost;
+  final ({Post post, Profile user, List<Share> shares}) sentPost;
 
   const PostDetailPage({super.key, required this.sentPost});
 

@@ -6,13 +6,13 @@ class LocalMessageService {
   final $MessagesTable messages;
   final $SharesTable shares;
   final $PostsTable posts;
-  final $UsersTable users;
+  final $ProfilesTable profiles;
 
   LocalMessageService(this.db)
     : messages = db.messages,
       shares = db.shares,
       posts = db.posts,
-      users = db.users;
+      profiles = db.profiles;
 
   Stream<List<({MessageData message, PostData? post})>> watchMessages(
     String aUser,
@@ -51,15 +51,15 @@ class LocalMessageService {
   }
 
   Future<int> setEmoji(
-    String userId,
+    String profileId,
     String messageId,
     String? emoji,
     int updatedAt,
   ) {
     return (db.update(messages)..where(
           (t) =>
-              t.receiverId.equals(userId) &
-              t.senderId.equals(userId).not() &
+              t.receiverId.equals(profileId) &
+              t.senderId.equals(profileId).not() &
               t.id.equals(messageId),
         ))
         .write(
@@ -67,11 +67,11 @@ class LocalMessageService {
         );
   }
 
-  Future<int> deleteById(String userId, String messageId) {
+  Future<int> deleteById(String profileId, String messageId) {
     return (db.delete(messages)..where(
           (t) =>
-              t.senderId.equals(userId) &
-              t.receiverId.equals(userId).not() &
+              t.senderId.equals(profileId) &
+              t.receiverId.equals(profileId).not() &
               t.id.equals(messageId),
         ))
         .go();

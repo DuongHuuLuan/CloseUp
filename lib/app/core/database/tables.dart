@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-@DataClassName('UserData')
-class Users extends Table {
+@DataClassName('ProfileData')
+class Profiles extends Table {
   TextColumn get id => text()();
 
   TextColumn get username => text().named('username').unique()();
@@ -20,17 +20,17 @@ class Users extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('FriendData')
-class Friends extends Table {
+@DataClassName('RelationData')
+class Relations extends Table {
   TextColumn get id => text()();
 
   TextColumn get aUserId => text()
       .named('a_user_id')
-      .references(Users, #id, onDelete: KeyAction.cascade)();
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get bUserId => text()
       .named('b_user_id')
-      .references(Users, #id, onDelete: KeyAction.cascade)();
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
   IntColumn get status => integer().named('status')();
 
@@ -51,7 +51,7 @@ class Posts extends Table {
 
   TextColumn get posterId => text()
       .named('poster_id')
-      .references(Users, #id, onDelete: KeyAction.cascade)();
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get imageUrl => text().named('image_url')();
 
@@ -75,7 +75,7 @@ class Shares extends Table {
 
   TextColumn get receiverId => text()
       .named('receiver_id')
-      .references(Users, #id, onDelete: KeyAction.cascade)();
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get emoji => text().named('emoji').nullable()();
 
@@ -93,11 +93,11 @@ class Messages extends Table {
 
   TextColumn get senderId => text()
       .named('sender_id')
-      .references(Users, #id, onDelete: KeyAction.cascade)();
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get receiverId => text()
       .named('receiver_id')
-      .references(Users, #id, onDelete: KeyAction.cascade)();
+      .references(Profiles, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get content => text().named('content')();
 

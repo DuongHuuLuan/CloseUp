@@ -1,22 +1,36 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
+import 'package:locket_clone/app/domain/repositories/message_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 
 class ConversationViewModel extends ChangeNotifier {
-  final ConversationRepository repo;
+  final RelationRepository friendRepo;
+  final MessageRepository messageRepo;
 
-  StreamSubscription<List<ConversationItem>>? _conversationSubscription;
+  final String partnerId;
 
-  List<ConversationItem> _chats = [];
-  List<ConversationItem> get chats => _chats;
+  StreamSubscription<RelationItem?>? _friendSubscription;
+  StreamSubscription<List<MessageItem>>? _messageSubscription;
+
+  RelationItem? _friend;
+  RelationItem? get friend => _friend;
+
+  List<MessageItem> _messages = [];
+  List<MessageItem> get messages => _messages;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  ConversationViewModel(this.repo) {
-    _conversationSubscription = repo.watchConversations().listen((event) {
-      _chats = event;
+  ConversationViewModel(this.friendRepo, this.messageRepo, this.partnerId) {
+    _friendSubscription = friendRepo.watchRelationByUser(partnerId).listen((
+      event,
+    ) {
+      _friend = event;
+      notifyListeners();
+    });
+    _messageSubscription = messageRepo.watchMessages(partnerId).listen((event) {
+      _messages = event;
       notifyListeners();
     });
   }
@@ -25,15 +39,23 @@ class ConversationViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _chats = await repo.getConversations();
+    _friend = await friendRepo.getRelationByUser(partnerId);
+    _messages = await messageRepo.getMessages(partnerId);
 
     _isLoading = false;
     notifyListeners();
   }
 
+  Future<void> sendMessage(String text) async {
+    if (text.trim().isEmpty) return;
+    await messageRepo.sendMessage(partnerId, text.trim());
+    await load();
+  }
+
   @override
   void dispose() {
-    _conversationSubscription?.cancel();
+    _friendSubscription?.cancel();
+    _messageSubscription?.cancel();
     super.dispose();
   }
 }

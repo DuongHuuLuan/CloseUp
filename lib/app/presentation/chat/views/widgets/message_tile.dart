@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/helpers/time_ago_helper.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/message_emoji.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
@@ -10,7 +10,7 @@ import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 class MessageTile extends StatelessWidget {
   final List<MessageItem> messages;
   final int index;
-  final FriendItem partner;
+  final RelationItem partner;
 
   const MessageTile({
     super.key,

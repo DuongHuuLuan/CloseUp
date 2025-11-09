@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/models/friend.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
-import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
-
-typedef FriendItem = ({Friend friend, User user});
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 
 class FriendViewModel extends ChangeNotifier {
-  final FriendRepository _friendRepo;
+  final RelationRepository _friendRepo;
 
   FriendViewModel(this._friendRepo) {
     _loadFriends();
   }
 
-  List<FriendItem> _friends = [];
-  List<FriendItem> get friends => _friends;
+  List<RelationItem> _relations = [];
+  List<RelationItem> get relations => _relations;
 
   bool _isLoading = true;
   bool get isLoading => _isLoading;
@@ -23,9 +19,9 @@ class FriendViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final stream = _friendRepo.watchFriends();
+      final stream = _friendRepo.watchRelations();
       stream.listen((friendItems) {
-        _friends = friendItems;
+        _relations = friendItems;
         _isLoading = false;
         notifyListeners();
       });

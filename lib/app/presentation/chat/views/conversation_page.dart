@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
-import 'package:locket_clone/app/presentation/chat/views/widgets/chat_info.dart';
-import 'package:locket_clone/app/presentation/chat/views/widgets/chat_input.dart';
-import 'package:locket_clone/app/presentation/chat/viewmodels/message_vm.dart';
+import 'package:locket_clone/app/presentation/chat/views/widgets/conversation_info.dart';
+import 'package:locket_clone/app/presentation/chat/views/widgets/conversation_input.dart';
+import 'package:locket_clone/app/presentation/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/message_list.dart';
 import 'package:provider/provider.dart';
 
-class ChatRoomPage extends StatefulWidget {
-  const ChatRoomPage({super.key});
+class ConversationPage extends StatefulWidget {
+  const ConversationPage({super.key});
   @override
-  State<ChatRoomPage> createState() => _ChatRoomPageState();
+  State<ConversationPage> createState() => _ConversationPageState();
 }
 
-class _ChatRoomPageState extends State<ChatRoomPage> {
+class _ConversationPageState extends State<ConversationPage> {
   final _controller = TextEditingController();
   final _focus = FocusNode();
 
@@ -26,20 +26,20 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
 
   @override
   Widget build(BuildContext context) {
-    final vm = Provider.of<MessageViewModel>(context, listen: false);
+    final vm = Provider.of<ConversationViewModel>(context, listen: false);
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: Selector<MessageViewModel, FriendItem?>(
+        title: Selector<ConversationViewModel, RelationItem?>(
           selector: (context, vm) => vm.friend,
           builder: (context, partner, child) {
             return partner == null
                 ? const SizedBox.shrink()
-                : ChatInfo(partner: partner);
+                : ConversationInfo(partner: partner);
           },
         ),
       ),
-      body: Selector<MessageViewModel, (FriendItem?, List<MessageItem>)>(
+      body: Selector<ConversationViewModel, (RelationItem?, List<MessageItem>)>(
         selector: (context, vm) => (vm.friend, vm.messages),
         builder: (context, data, child) {
           final partner = data.$1;
@@ -49,12 +49,14 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
               : MessageList(partner: partner, messages: messages);
         },
       ),
-      bottomNavigationBar: Selector<MessageViewModel, List<MessageItem>>(
+      bottomNavigationBar: Selector<ConversationViewModel, List<MessageItem>>(
         selector: (context, vm) => vm.messages,
         builder: (context, messages, child) {
           return messages.isEmpty
               ? const SizedBox.shrink()
-              : ChatInput(onSend: (text) async => await vm.sendMessage(text));
+              : ConversationInput(
+                  onSend: (text) async => await vm.sendMessage(text),
+                );
         },
       ),
     );

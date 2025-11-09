@@ -1,9 +1,9 @@
 import 'package:locket_clone/app/domain/models/plugin.dart'; // Giả định là PluginModel
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/log.dart';
 
 typedef ProfileItem = ({
-  User user,
+  Profile user,
   String? email,
   bool isLocketGold,
   bool enableChain,

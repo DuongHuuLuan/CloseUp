@@ -1,11 +1,12 @@
 // home_page.dart
 // ignore_for_file: deprecated_member_use
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:native_device_orientation/native_device_orientation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
@@ -15,10 +16,6 @@ import 'package:locket_clone/app/presentation/home/views/widgets/post_card.dart'
 import 'package:locket_clone/app/presentation/shared/camera_card.dart';
 import 'package:provider/provider.dart';
 import '../../shared/custom_button.dart';
-
-// Record types
-typedef PostSentItem = ({Post post, User user, List<Share> shares});
-typedef PostReceivedItem = ({Post post, User user, Share share});
 
 // ==================== HOME (CAMERA PAGE) ====================
 class Home extends StatefulWidget {
@@ -285,7 +282,7 @@ class HomePage extends StatelessWidget {
               radius: 20,
               label: friendVm.isLoading
                   ? "..."
-                  : "${friendVm.friends.length} Friends",
+                  : "${friendVm.relations.length} Friends",
               icon: Icons.people,
               iconSize: 24,
               onPressed: () => context.push('/friend'),
@@ -334,7 +331,7 @@ class HomePage extends StatelessWidget {
                         final item = allPosts[index - 1];
                         final PostReceivedItem displayItem = (
                           post: item.post,
-                          user: item.user,
+                          profile: item.profile,
                           share: item is PostSentItem
                               ? item.shares.isNotEmpty
                                     ? item.shares.first

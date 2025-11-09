@@ -1,4 +1,4 @@
-import 'package:locket_clone/app/domain/models/friend.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/models/message.dart';
 
 extension LocalDateTimeToInt on DateTime {
@@ -10,12 +10,12 @@ extension LocalIntToDateTime on int {
       DateTime.fromMillisecondsSinceEpoch(this, isUtc: true).toLocal();
 }
 
-extension LocalFriendStatusToInt on FriendStatus {
+extension LocalRelationStatusToInt on RelationStatus {
   int toInt() => index;
 }
 
-extension LocalIntToFriendStatus on int {
-  FriendStatus toFriendStatus() => FriendStatus.values[this];
+extension LocalIntToRelationStatus on int {
+  RelationStatus toRelationStatus() => RelationStatus.values[this];
 }
 
 extension LocalMessageStatusToInt on MessageStatus {

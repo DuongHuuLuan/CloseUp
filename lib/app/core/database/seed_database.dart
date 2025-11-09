@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 
 Future<void> seedDatabase(DriftBase db) async {
-  final count = await (db.select(db.users)..limit(1)).get();
+  final count = await (db.select(db.profiles)..limit(1)).get();
   if (count.isNotEmpty) return;
 
   await db.transaction(() async {
@@ -12,8 +12,8 @@ Future<void> seedDatabase(DriftBase db) async {
     const uLuan = 'u3';
 
     await db.batch((b) {
-      b.insertAll(db.users, [
-        UsersCompanion.insert(
+      b.insertAll(db.profiles, [
+        ProfilesCompanion.insert(
           id: uTest,
           username: 'test.user',
           firstName: 'Test',
@@ -22,7 +22,7 @@ Future<void> seedDatabase(DriftBase db) async {
           createdAt: DateTime.now().millisecondsSinceEpoch,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        UsersCompanion.insert(
+        ProfilesCompanion.insert(
           id: uTho,
           username: 'tho.nguyen',
           firstName: 'Thọ',
@@ -31,7 +31,7 @@ Future<void> seedDatabase(DriftBase db) async {
           createdAt: DateTime.now().millisecondsSinceEpoch,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        UsersCompanion.insert(
+        ProfilesCompanion.insert(
           id: uDuc,
           username: 'duc.le',
           firstName: 'Đức',
@@ -40,7 +40,7 @@ Future<void> seedDatabase(DriftBase db) async {
           createdAt: DateTime.now().millisecondsSinceEpoch,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        UsersCompanion.insert(
+        ProfilesCompanion.insert(
           id: uLuan,
           username: 'luan.duong',
           firstName: 'Luân',
@@ -57,8 +57,8 @@ Future<void> seedDatabase(DriftBase db) async {
     const fLuan = 'f3';
 
     await db.batch((b) {
-      b.insertAll(db.friends, [
-        FriendsCompanion.insert(
+      b.insertAll(db.relations, [
+        RelationsCompanion.insert(
           id: fTho,
           aUserId: uTest,
           bUserId: uTho,
@@ -66,7 +66,7 @@ Future<void> seedDatabase(DriftBase db) async {
           createdAt: DateTime.now().millisecondsSinceEpoch,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        FriendsCompanion.insert(
+        RelationsCompanion.insert(
           id: fDuc,
           aUserId: uTest,
           bUserId: uDuc,
@@ -74,7 +74,7 @@ Future<void> seedDatabase(DriftBase db) async {
           createdAt: DateTime.now().millisecondsSinceEpoch,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
-        FriendsCompanion.insert(
+        RelationsCompanion.insert(
           id: fLuan,
           aUserId: uTest,
           bUserId: uLuan,

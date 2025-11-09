@@ -1,14 +1,14 @@
 import 'package:locket_clone/app/core/database/driftbase.dart';
-import 'package:locket_clone/app/data/sources/local/mappers.dart';
-import 'package:locket_clone/app/data/sources/local/services/post_service.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/drift/services/post_service.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
 class PostRepoImpl implements PostRepository {
   final LocalPostService _localService;
-  final String _currentUserId;
+  final String _currentProfileId;
 
-  PostRepoImpl(DriftBase localDb, this._currentUserId)
+  PostRepoImpl(DriftBase localDb, this._currentProfileId)
     : _localService = LocalPostService(localDb);
 
   @override
@@ -19,13 +19,13 @@ class PostRepoImpl implements PostRepository {
   @override
   Stream<List<PostSentItem>> watchPostsSent() {
     return _localService
-        .watchPostsSent(_currentUserId)
+        .watchPostsSent(_currentProfileId)
         .map(
           (rows) => rows
               .map(
                 (r) => (
                   post: r.post.toDomain(),
-                  user: r.user.toDomain(),
+                  profile: r.profile.toDomain(),
                   shares: r.shares.map((s) => s.toDomain()).toList(),
                 ),
               )
@@ -41,13 +41,13 @@ class PostRepoImpl implements PostRepository {
   @override
   Stream<List<PostReceivedItem>> watchPostReceived() {
     return _localService
-        .watchPostsReceived(_currentUserId)
+        .watchPostsReceived(_currentProfileId)
         .map(
           (rows) => rows
               .map(
                 (r) => (
                   post: r.post.toDomain(),
-                  user: r.user.toDomain(),
+                  profile: r.profile.toDomain(),
                   share: r.share.toDomain(),
                 ),
               )

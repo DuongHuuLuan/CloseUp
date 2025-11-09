@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
-import 'package:locket_clone/app/domain/repositories/friend_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 
-class ChatInfo extends StatelessWidget {
-  const ChatInfo({super.key, required this.partner});
-  final FriendItem partner;
+class ConversationInfo extends StatelessWidget {
+  const ConversationInfo({super.key, required this.partner});
+  final RelationItem partner;
 
   @override
   Widget build(BuildContext context) {

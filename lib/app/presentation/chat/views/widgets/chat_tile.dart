@@ -60,7 +60,7 @@ class ChatTile extends StatelessWidget {
         ],
       ),
       onTap: () => context.pushNamed(
-        'chatRoom',
+        'conversation',
         pathParameters: {'partnerId': chat.user.id},
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:locket_clone/app/data/sources/local/mappers.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:locket_clone/app/data/sources/local/services/user_service.dart';
+import 'package:locket_clone/app/data/sources/local/drift/services/user_service.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/domain/models/log.dart';
 import 'package:locket_clone/app/domain/models/plugin.dart';
@@ -9,11 +9,11 @@ import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'dart:convert';
 
 class ProfileRepoImpl implements ProfileRepository {
-  final LocalUserService _localService;
-  final String _currentUserId;
+  final LocalProfileService _localService;
+  final String _currentProfileId;
 
-  ProfileRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = LocalUserService(drift);
+  ProfileRepoImpl(DriftBase drift, this._currentProfileId)
+    : _localService = LocalProfileService(drift);
 
   // // GIẢ LẬP DỮ LIỆU PLUGIN (Thay thế bằng SharedPrefs/Pocketbase sau)
   final List<PluginModel> _localInstalledPlugins = [
@@ -48,7 +48,7 @@ class ProfileRepoImpl implements ProfileRepository {
   @override
   Stream<ProfileItem?> watchUserProfile() {
     return _localService
-        .watchById(_currentUserId)
+        .watchById(_currentProfileId)
         .map(
           (user) => user == null
               ? null
@@ -67,9 +67,9 @@ class ProfileRepoImpl implements ProfileRepository {
 
     const String newPhotoUrl = '';
 
-    // cần thêm hàm updatePhotoUrl vào LocalUserService
+    // cần thêm hàm updatePhotoUrl vào LocalProfileService
     // await _localService.updatePhotoUrl(
-    //   id: _currentUserId,
+    //   id: _currentProfileId,
     //   newPhotoUrl: newPhotoUrl,
     // );
   }
@@ -81,7 +81,7 @@ class ProfileRepoImpl implements ProfileRepository {
     required String newLastName,
   }) async {
     return _localService.updateName(
-      id: _currentUserId,
+      id: _currentProfileId,
       newFirstName: newFirstName,
       newLastName: newLastName,
     );
@@ -104,7 +104,7 @@ class ProfileRepoImpl implements ProfileRepository {
 
   @override
   Future<int> deleteAccount() async {
-    final result = _localService.deleteById(_currentUserId);
+    final result = _localService.deleteById(_currentProfileId);
     return result;
   }
 

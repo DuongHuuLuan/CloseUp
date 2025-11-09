@@ -5,48 +5,48 @@ class LocalPostService {
   final DriftBase db;
   final $PostsTable posts;
   final $SharesTable shares;
-  final $UsersTable users;
+  final $ProfilesTable profiles;
 
   LocalPostService(this.db)
     : posts = db.posts,
       shares = db.shares,
-      users = db.users;
+      profiles = db.profiles;
 
   Future<void> upsert(PostsCompanion c) =>
       db.into(posts).insert(c, mode: InsertMode.insertOrReplace);
 
-  Stream<List<({PostData post, UserData user, List<ShareData> shares})>>
-  watchPostsSent(String userId) {
+  Stream<List<({PostData post, ProfileData profile, List<ShareData> shares})>>
+  watchPostsSent(String profileId) {
     final q =
         db.select(posts).join([
-            innerJoin(users, users.id.equalsExp(posts.posterId)),
+            innerJoin(profiles, profiles.id.equalsExp(posts.posterId)),
             leftOuterJoin(shares, shares.postId.equalsExp(posts.id)),
           ])
           ..orderBy([OrderingTerm.desc(posts.createdAt)])
           ..groupBy([posts.id]);
     return q.watch().map((rows) {
-      final Map<String, (PostData, UserData, List<ShareData>)> grouped = {};
+      final Map<String, (PostData, ProfileData, List<ShareData>)> grouped = {};
 
       for (final row in rows) {
         final post = row.readTable(posts);
-        final user = row.readTable(users);
+        final profile = row.readTable(profiles);
         final share = row.readTableOrNull(shares);
-        final entry = grouped.putIfAbsent(post.id, () => (post, user, []));
+        final entry = grouped.putIfAbsent(post.id, () => (post, profile, []));
         if (share != null) entry.$3.add(share);
       }
 
       return grouped.values.map((r) {
-        return (post: r.$1, user: r.$2, shares: r.$3);
+        return (post: r.$1, profile: r.$2, shares: r.$3);
       }).toList();
     });
   }
 
-  Stream<List<({PostData post, UserData user, ShareData share})>>
-  watchPostsReceived(String userId) {
+  Stream<List<({PostData post, ProfileData profile, ShareData share})>>
+  watchPostsReceived(String profileId) {
     final q =
-        (db.select(shares)..where((s) => s.receiverId.equals(userId))).join([
+        (db.select(shares)..where((s) => s.receiverId.equals(profileId))).join([
           innerJoin(posts, posts.id.equalsExp(shares.postId)),
-          innerJoin(users, users.id.equalsExp(posts.posterId)),
+          innerJoin(profiles, profiles.id.equalsExp(posts.posterId)),
         ])..orderBy([OrderingTerm.desc(posts.createdAt)]);
 
     return q.watch().map(
@@ -54,7 +54,7 @@ class LocalPostService {
           .map(
             (r) => (
               post: r.readTable(posts),
-              user: r.readTable(users),
+              profile: r.readTable(profiles),
               share: r.readTable(shares),
             ),
           )

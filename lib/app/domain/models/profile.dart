@@ -1,34 +1,19 @@
-import 'package:locket_clone/app/domain/models/user.dart';
-
 class Profile {
-  final User user;
-  final String? email;
-  final bool isLocketGold;
-  final bool enableChain; // dùng cho trường hợp cài đặt người dùng
+  final String id;
+  final String username;
+  final String firstName;
+  final String lastName;
+  final String? avatarUrl;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   Profile({
-    required this.user,
-    this.email,
-    this.isLocketGold = true,
-    this.enableChain = false,
+    required this.id,
+    required this.username,
+    required this.firstName,
+    required this.lastName,
+    required this.avatarUrl,
+    required this.createdAt,
+    required this.updatedAt,
   });
-
-  Profile copyWith({
-    User? user,
-    String? email,
-    bool? isLocketGold,
-    bool? enableChain,
-  }) {
-    return Profile(
-      user: user ?? this.user,
-      email: email ?? this.email,
-      isLocketGold: isLocketGold ?? this.isLocketGold,
-      enableChain: enableChain ?? this.enableChain,
-    );
-  }
-
-  @override
-  String toString() {
-    return 'Profile(user: ${user.firstName}, email: $email, isLocketGold: $isLocketGold, enableChain: $enableChain)';
-  }
 }
