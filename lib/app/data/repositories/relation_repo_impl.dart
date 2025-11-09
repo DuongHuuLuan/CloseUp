@@ -5,11 +5,11 @@ import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 
 class RelationRepoImpl implements RelationRepository {
-  final LocalRelationService _localService;
+  final DriftRelationService _localService;
   final String _currentUserId;
 
   RelationRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = LocalRelationService(drift);
+    : _localService = DriftRelationService(drift);
 
   @override
   Stream<List<RelationItem>> watchRelations() {
@@ -19,7 +19,10 @@ class RelationRepoImpl implements RelationRepository {
         .map(
           (rows) => rows
               .map(
-                (r) => (relation: r.relation.toDomain(), user: r.profile.toDomain()),
+                (r) => (
+                  relation: r.relation.toDomain(),
+                  user: r.profile.toDomain(),
+                ),
               )
               .toList(),
         );
@@ -38,7 +41,10 @@ class RelationRepoImpl implements RelationRepository {
         .map(
           (data) => data == null
               ? null
-              : (relation: data.relation.toDomain(), user: data.profile.toDomain()),
+              : (
+                  relation: data.relation.toDomain(),
+                  user: data.profile.toDomain(),
+                ),
         );
   }
 

@@ -1,16 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 
-class LocalPostService {
-  final DriftBase db;
-  final $PostsTable posts;
-  final $SharesTable shares;
-  final $ProfilesTable profiles;
-
-  LocalPostService(this.db)
-    : posts = db.posts,
-      shares = db.shares,
-      profiles = db.profiles;
+class DriftPostService extends DriftService {
+  DriftPostService(super.db);
 
   Future<void> upsert(PostsCompanion c) =>
       db.into(posts).insert(c, mode: InsertMode.insertOrReplace);

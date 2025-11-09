@@ -5,11 +5,11 @@ import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
 class PostRepoImpl implements PostRepository {
-  final LocalPostService _localService;
+  final DriftPostService _localService;
   final String _currentProfileId;
 
   PostRepoImpl(DriftBase localDb, this._currentProfileId)
-    : _localService = LocalPostService(localDb);
+    : _localService = DriftPostService(localDb);
 
   @override
   Future<void> upsert(Post post) {

@@ -1,21 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 
-class LocalConversationService {
-  final DriftBase db;
-  final $RelationsTable relations;
-  final $ProfilesTable profiles;
-  final $MessagesTable messages;
+class DriftConversationService extends DriftService {
+  DriftConversationService(super.db);
 
-  LocalConversationService(this.db)
-    : profiles = db.profiles,
-      relations = db.relations,
-      messages = db.messages;
-
-  Stream<List<({ProfileData profile, MessageData? message})>> watchConversationsOf(
-    String currentUserId,
-    int relationStatus,
-  ) {
+  Stream<List<({ProfileData profile, MessageData? message})>>
+  watchConversationsOf(String currentUserId, int relationStatus) {
     final query = db.customSelect(
       '''
       WITH my_relations AS (

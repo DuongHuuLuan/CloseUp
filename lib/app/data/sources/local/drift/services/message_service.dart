@@ -1,18 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 
-class LocalMessageService {
-  final DriftBase db;
-  final $MessagesTable messages;
-  final $SharesTable shares;
-  final $PostsTable posts;
-  final $ProfilesTable profiles;
-
-  LocalMessageService(this.db)
-    : messages = db.messages,
-      shares = db.shares,
-      posts = db.posts,
-      profiles = db.profiles;
+class DriftMessageService extends DriftService {
+  DriftMessageService(super.db);
 
   Stream<List<({MessageData message, PostData? post})>> watchMessages(
     String aUser,

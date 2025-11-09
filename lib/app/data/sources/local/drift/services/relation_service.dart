@@ -1,16 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
+import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 
-class LocalRelationService {
-  final DriftBase db;
-  final $RelationsTable relations;
-  final $ProfilesTable profiles;
-
-  LocalRelationService(this.db) : relations = db.relations, profiles = db.profiles;
-
-  Future<void> upsertRelation(RelationsCompanion f) async {
-    await db.into(relations).insert(f, mode: InsertMode.insertOrReplace);
-  }
+class DriftRelationService extends DriftService {
+  DriftRelationService(super.db);
 
   Future<int> removeById(String id) =>
       (db.delete(relations)..where((t) => t.id.equals(id))).go();

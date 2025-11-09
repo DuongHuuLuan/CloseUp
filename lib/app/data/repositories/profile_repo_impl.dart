@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:locket_clone/app/data/sources/local/drift/services/user_service.dart';
+import 'package:locket_clone/app/data/sources/local/drift/services/profile_service.dart';
 import 'package:locket_clone/app/core/database/driftbase.dart';
 import 'package:locket_clone/app/domain/models/log.dart';
 import 'package:locket_clone/app/domain/models/plugin.dart';
@@ -9,11 +9,11 @@ import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'dart:convert';
 
 class ProfileRepoImpl implements ProfileRepository {
-  final LocalProfileService _localService;
+  final DriftProfileService _localService;
   final String _currentProfileId;
 
   ProfileRepoImpl(DriftBase drift, this._currentProfileId)
-    : _localService = LocalProfileService(drift);
+    : _localService = DriftProfileService(drift);
 
   // // GIẢ LẬP DỮ LIỆU PLUGIN (Thay thế bằng SharedPrefs/Pocketbase sau)
   final List<PluginModel> _localInstalledPlugins = [

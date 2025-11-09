@@ -9,12 +9,12 @@ import 'package:locket_clone/app/domain/repositories/conversation_repo.dart';
 import 'package:locket_clone/app/domain/models/relation.dart';
 
 class ConversationRepoImpl implements ConversationRepository {
-  final LocalConversationService _localService;
+  final DriftConversationService _localService;
 
   final String _currentUserId;
 
   ConversationRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = LocalConversationService(drift);
+    : _localService = DriftConversationService(drift);
 
   @override
   Stream<List<({Profile user, Message? message})>> watchConversations() {

@@ -1,191 +1,52 @@
-import 'dart:async';
-import 'package:http/http.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/base/connection.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/auth_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/message_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/post_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/profile_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/realtime_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/relation_service.dart';
+import 'package:locket_clone/app/data/sources/remote/pocket/services/share_service.dart';
 import 'package:pocketbase/pocketbase.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class RemoteDataSource {
-  RemoteDataSource._();
-  static final RemoteDataSource I = RemoteDataSource._();
+  final PocketBase _pb;
+  String? get userId => _pb.authStore.record?.id;
 
-  late final PocketBase _db;
-  late final FlutterSecureStorage _secure;
-  final _authCtrl = StreamController<bool>.broadcast();
+  // TODO(Test): Chỉ public trong giai đoạn test
+  PocketBase get pb => _pb;
 
-  PocketBase get pb => _db;
-  Stream<bool> get authChanges => _authCtrl.stream;
+  final PocketAuthService authService;
+  final PocketProfileService profileService;
+  final PocketRelationService relationService;
+  final PocketPostService postService;
+  final PocketShareService shareService;
+  final PocketMessageService messageService;
+  final PocketRealtimeService realtimeService;
 
-  // Khởi tạo service 1 lần ở app
-  Future<void> init({
-    required String baseUrl,
-    FlutterSecureStorage? secure,
-  }) async {
-    _secure = secure ?? const FlutterSecureStorage();
+  RemoteDataSource._(this._pb)
+    : authService = PocketAuthService(_pb),
+      profileService = PocketProfileService(_pb),
+      relationService = PocketRelationService(_pb),
+      postService = PocketPostService(_pb),
+      shareService = PocketShareService(_pb),
+      messageService = PocketMessageService(_pb),
+      realtimeService = PocketRealtimeService(_pb);
 
-    final store = AsyncAuthStore(
-      save: (data) async => _secure.write(key: 'pb_auth', value: data),
-      initial: await _secure.read(key: 'pb_auth'),
-    );
+  static RemoteDataSource? _instance;
 
-    _db = PocketBase(baseUrl, authStore: store);
+  static Future<RemoteDataSource> getInstance() async {
+    if (_instance != null) return _instance!;
 
-    // chuyển tiếp sự kiện thay đổi auth ra stream công khai
-    _db.authStore.onChange.listen((_) {
-      _authCtrl.add(isAuthenticated);
-    });
+    final baseUrl = dotenv.env['POCKETBASE_URL'] ?? 'http://10.0.2.2:8090';
+    final remote = await PocketConnection.open(baseUrl);
 
-    // Phát 1 event hiện tại để ai subscribe muộn vẫn nhận được state ban đầu
-    _authCtrl.add(isAuthenticated);
+    _instance = RemoteDataSource._(remote);
+    return _instance!;
   }
 
-  // ---------- Auth helpers ----------
-
-  bool get isAuthenticated =>
-      _db.authStore.isValid && _db.authStore.record != null;
-
-  String? get userId => _db.authStore.record?.id;
-
-  // Đăng nhập: lưu session vào secure storage thông qua AsyncAuthStore
-  Future<RecordAuth> login({
-    required String email,
-    required String password,
-  }) async {
-    final res = await _db.collection('users').authWithPassword(email, password);
-    _authCtrl.add(isAuthenticated);
-    return res;
+  void dispose() {
+    PocketConnection.close(_pb);
+    _instance = null;
   }
-
-  // Đăng xuất: xoá token + record + persisted session
-  Future<void> logout() async {
-    _db.authStore.clear();
-    await _secure.delete(key: 'pb_auth');
-    _authCtrl.add(false);
-  }
-
-  // Thử refresh session nếu còn hợp lệ
-  Future<void> refreshIfPossible() async {
-    if (_db.authStore.isValid) {
-      try {
-        await _db.collection('users').authRefresh();
-        _authCtrl.add(true);
-      } catch (_) {}
-    }
-  }
-
-  // Lấy thông tin user hiện tại
-  RecordModel? get currentUserRecord => _db.authStore.record;
-
-  // Bắt buộc có auth, ném lỗi nếu chưa đăng nhập
-  String requireUserId() {
-    final id = userId;
-    if (id == null || id.isEmpty) {
-      throw StateError('Not authenticated');
-    }
-    return id;
-  }
-
-  // ---------- Realtime helpers ----------
-
-  // Đăng ký realtime vào 1 collection
-  Future<UnsubscribeFunc> subscribe({
-    required String collection,
-    String? filter,
-    required void Function(RecordSubscriptionEvent e) onEvent,
-  }) async {
-    return _db.collection(collection).subscribe(filter ?? '*', onEvent);
-  }
-
-  // Huỷ đăng ký realtime khỏi 1 collection
-  Future<void> unsubscribe({required String collection}) async {
-    await _db.collection(collection).unsubscribe();
-  }
-
-  // ---------- CRUD helpers ----------
-
-  Future<RecordModel> create(
-    String collection, {
-    Map<String, dynamic> body = const {},
-    Map<String, dynamic> query = const {},
-    List<MultipartFile> files = const [],
-    Map<String, String> headers = const {},
-    String? expand,
-    String? fields,
-  }) => pb
-      .collection(collection)
-      .create(
-        body: body,
-        query: query,
-        files: files,
-        headers: headers,
-        expand: expand,
-        fields: fields,
-      );
-
-  Future<RecordModel> getOne(
-    String collection,
-    String id, {
-    String? expand,
-    String? fields,
-    Map<String, dynamic> query = const {},
-    Map<String, String> headers = const {},
-  }) => pb
-      .collection(collection)
-      .getOne(
-        id,
-        expand: expand,
-        fields: fields,
-        query: query,
-        headers: headers,
-      );
-
-  Future<List<RecordModel>> getList(
-    String collection, {
-    int batch = 50,
-    String? expand,
-    String? filter,
-    String? sort,
-    String? fields,
-    Map<String, dynamic> query = const {},
-    Map<String, String> headers = const {},
-  }) => pb
-      .collection(collection)
-      .getFullList(
-        batch: batch,
-        expand: expand,
-        filter: filter,
-        sort: sort,
-        fields: fields,
-        query: query,
-        headers: headers,
-      );
-
-  Future<RecordModel> update(
-    String collection,
-    String id, {
-    Map<String, dynamic> body = const {},
-    Map<String, dynamic> query = const {},
-    List<MultipartFile> files = const [],
-    Map<String, String> headers = const {},
-    String? expand,
-    String? fields,
-  }) => pb
-      .collection(collection)
-      .update(
-        id,
-        body: body,
-        query: query,
-        files: files,
-        headers: headers,
-        expand: expand,
-        fields: fields,
-      );
-
-  Future<void> delete(
-    String collection,
-    String id, {
-    Map<String, dynamic> body = const {},
-    Map<String, dynamic> query = const {},
-    Map<String, String> headers = const {},
-  }) => pb
-      .collection(collection)
-      .delete(id, body: body, query: query, headers: headers);
 }

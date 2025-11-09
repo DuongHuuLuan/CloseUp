@@ -7,12 +7,12 @@ import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:uuid/uuid.dart';
 
 class MessageRepoImpl implements MessageRepository {
-  final LocalMessageService _localService;
+  final DriftMessageService _localService;
   final String _currentUserId;
   final Uuid uuid = const Uuid();
 
   MessageRepoImpl(DriftBase drift, this._currentUserId)
-    : _localService = LocalMessageService(drift);
+    : _localService = DriftMessageService(drift);
 
   @override
   Stream<List<MessageItem>> watchMessages(String partnerId) {
