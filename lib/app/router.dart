@@ -16,7 +16,6 @@ import 'package:locket_clone/app/presentation/auth/views/first_login.dart';
 import 'package:locket_clone/app/presentation/auth/views/login_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/opening_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/register_page.dart';
-import 'package:locket_clone/app/presentation/auth_test/auth_screen.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/chat_vm.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/conversation_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/chat_page.dart';
