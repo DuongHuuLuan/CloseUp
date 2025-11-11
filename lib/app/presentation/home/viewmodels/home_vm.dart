@@ -34,31 +34,15 @@ class HomeViewModel extends ChangeNotifier {
     load();
   }
 
-  // === LỌC + GIỚI HẠN THEO share.id (lấy từ share đầu tiên) ===
   List<T> _filterAndLimitByShareId<T>(
     List<T> items,
     DateTime Function(T) getCreatedAt,
-    String? Function(T) getPrimaryShareId,
   ) {
-    final now = DateTime.now();
-    final threeDaysAgo = now.subtract(const Duration(days: 3));
-    final Map<String, T> latestByShareId = {};
+    final threeDaysAgo = DateTime.now().subtract(const Duration(days: 3));
 
-    for (var item in items) {
-      final shareId = getPrimaryShareId(item);
-      if (shareId == null || shareId.trim().isEmpty) continue;
-
-      final createdAt = getCreatedAt(item);
-      if (!createdAt.isAfter(threeDaysAgo)) continue;
-
-      final existing = latestByShareId[shareId];
-      if (existing == null || createdAt.isAfter(getCreatedAt(existing))) {
-        latestByShareId[shareId] = item;
-      }
-    }
-
-    final filtered = latestByShareId.values.toList()
-      ..sort((a, b) => getCreatedAt(b).compareTo(getCreatedAt(a)));
+    final filtered =
+        items.where((item) => getCreatedAt(item).isAfter(threeDaysAgo)).toList()
+          ..sort((a, b) => getCreatedAt(b).compareTo(getCreatedAt(a)));
 
     return filtered.take(15).toList();
   }
@@ -81,47 +65,46 @@ class HomeViewModel extends ChangeNotifier {
       _sentPosts = _filterAndLimitByShareId(
         event,
         (item) => item.post.createdAt,
-        (item) => item.shares.isNotEmpty ? item.shares.first.id : null,
       );
       _updateAllPosts();
     });
 
-    // Theo dõi bài nhận được
     _receivedSubscription = postRepo.watchPostReceived().listen((event) {
+      debugPrint('🚀 [RECEIVED raw] count=${event.length}');
+      for (var e in event) {
+        debugPrint(
+          '   postId=${e.post.id}, receiverId=${e.share.receiverId}, postCreated=${e.post.createdAt}',
+        );
+      }
+
       _receivedPosts = _filterAndLimitByShareId(
         event,
         (item) => item.post.createdAt,
-        (item) => item.share.id,
+      );
+
+      debugPrint(
+        '🚀 [_receivedPosts after filter] count=${_receivedPosts.length}',
       );
       _updateAllPosts();
     });
   }
 
   void _updateAllPosts() {
-    final Map<String, dynamic> uniqueByShareId = {};
+    final List<dynamic> all = [];
 
-    // Ưu tiên PostReceivedItem
-    for (var item in _receivedPosts) {
-      final shareId = item.share.id;
-      if (shareId != null && !uniqueByShareId.containsKey(shareId)) {
-        uniqueByShareId[shareId] = item;
-      }
-    }
+    // Thêm tất cả bài nhận được
+    all.addAll(_receivedPosts);
 
-    // Thêm PostSentItem nếu chưa có (dùng share đầu tiên)
+    // Thêm bài gửi đi mà chưa có trong all
     for (var item in _sentPosts) {
       if (item.shares.isEmpty) continue;
-      final shareId = item.shares.first.id;
-      if (shareId != null && !uniqueByShareId.containsKey(shareId)) {
-        uniqueByShareId[shareId] = item;
-      }
+      final alreadyExists = all.any((e) => e.post.id == item.post.id);
+      if (!alreadyExists) all.add(item);
     }
 
-    // Sắp xếp theo post.createdAt
-    final sorted = uniqueByShareId.values.toList()
-      ..sort((a, b) => b.post.createdAt.compareTo(a.post.createdAt));
+    all.sort((a, b) => b.post.createdAt.compareTo(a.post.createdAt));
 
-    _allPosts = sorted;
+    _allPosts = all;
     newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
     notifyListeners();
   }

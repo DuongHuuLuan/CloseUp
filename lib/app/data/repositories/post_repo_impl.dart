@@ -136,6 +136,7 @@ class PostRepoImpl implements PostRepository {
   @override
   Future<void> insertShare(Share share) {
     if (_userId == null) return Future.value();
+
     return _remote.shareService.createShare(share.toJson());
   }
 
