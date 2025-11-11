@@ -204,47 +204,50 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                     final profileRepo = context.read<ProfileRepository>();
                     final Profile? myProfile = await profileRepo.getMyProfile();
                     if (!mounted || myProfile == null) return;
-                    // No need to call _saveEditedImage() again, 'editedPath' already holds the path
+
                     final File imageFileForUpload = File(editedPath);
 
                     Post post = Post(
-                      // 'id' is intentionally null for a new post, PostRepoImpl.upsert will create it.
-                      // If it's an update scenario, the 'id' would already be present in the initial 'post' object passed to this page.
                       posterId: myProfile.id,
-                      imageUrl:
-                          '', // This will be set by the PocketPostService after image upload
+                      imageUrl: '',
                       caption: _captionController.text.trim().isNotEmpty
                           ? _captionController.text.trim()
                           : null,
                       createdAt: DateTime.now(),
                       updatedAt: DateTime.now(),
                     );
-                    print("✅ Before upsert, post id: ${post.id}");
-                    // Pass the image file and re-assign the 'post' variable with the updated Post object
-                    // containing the actual ID and imageUrl from the remote service.
+
                     post = await postRepo.upsert(post, imageFileForUpload);
-                    print("✅ After upsert, post id: ${post.id}");
 
                     final List<Profile> receivers = _sendToAll
                         ? _allFriends
                         : _selectedFriends;
-                    for (final receiver in receivers) {
+                    final now = DateTime.now().millisecondsSinceEpoch;
+                    final random = Random();
+                    debugPrint(
+                      '🟢 [SHARE] Receivers count: ${receivers.length}',
+                    );
+                    for (var r in receivers) {
+                      debugPrint('🟢 [SHARE] Receiver id: ${r.id}');
+                    }
+                    for (int i = 0; i < receivers.length; i++) {
+                      final receiver = receivers[i];
                       final share = Share(
-                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                        id: '${now}_${random.nextInt(999999)}_$i', // đảm bảo khác nhau trong vòng lặp
                         postId: post.id!,
                         receiverId: receiver.id,
                         emoji: null,
                         createdAt: DateTime.now(),
                         updatedAt: DateTime.now(),
                       );
+
                       try {
                         await postRepo.insertShare(share);
+
                         print('✅ Share inserted for receiver: ${receiver.id}');
                       } catch (e, st) {
                         print('❌ Failed to insert share: $e\n$st');
                       }
-
-                      await Future.delayed(const Duration(milliseconds: 20));
                     }
 
                     if (!mounted) return;
