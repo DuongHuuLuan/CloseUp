@@ -69,9 +69,9 @@ extension LocalToFriend on RelationData {
 extension PostToLocal on Post {
   PostsCompanion toRow() {
     return PostsCompanion(
-      id: Value(id),
+      id: Value(id!),
       posterId: Value(posterId),
-      imageUrl: Value(imageUrl),
+      imageUrl: Value(imageUrl!),
       caption: Value(caption),
       createdAt: Value(createdAt.toUtcEpoch()),
       updatedAt: Value(updatedAt.toUtcEpoch()),

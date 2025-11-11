@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 class CustomButton extends StatelessWidget {
@@ -14,6 +15,7 @@ class CustomButton extends StatelessWidget {
   final double? iconSize;
   final Color? iconColor;
   final double? radius;
+  final String? userName;
 
   const CustomButton({
     super.key,
@@ -30,22 +32,40 @@ class CustomButton extends StatelessWidget {
     this.iconSize,
     this.iconColor,
     this.labelColor,
+    this.userName,
   });
 
   @override
   Widget build(BuildContext context) {
     Widget? leading;
 
-    if (imagePath != null) {
+    if (imagePath != null && imagePath!.isNotEmpty) {
+      final bool isLocalFile =
+          !imagePath!.startsWith('http') && imagePath!.startsWith('/');
       leading = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          imagePath!,
-          width: imageWidth,
-          height: imageHeight,
-          fit: BoxFit.cover,
-        ),
+        borderRadius: BorderRadius.circular(radius!),
+        child: isLocalFile
+            ? Image.file(
+                File(imagePath!),
+                width: imageWidth ?? btnWidth,
+                height: imageHeight ?? btnHeight,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const SizedBox.shrink();
+                },
+              )
+            : Image.network(
+                imagePath!,
+                width: imageWidth ?? btnWidth,
+                height: imageHeight ?? btnHeight,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const SizedBox.shrink();
+                },
+              ),
       );
+    } else if (userName != null && userName!.isNotEmpty) {
+      leading = const SizedBox.shrink();
     } else if (icon != null) {
       leading = Icon(icon, size: iconSize, color: iconColor);
     }
@@ -81,5 +101,32 @@ class CustomButton extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildTextAvatar(BuildContext context, String name) {
+    return Container(
+      width: imageWidth ?? btnWidth,
+      height: imageHeight ?? btnHeight,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor,
+        borderRadius: BorderRadius.circular(radius!),
+      ),
+      child: Text(
+        _defaultImage(name),
+        style: TextStyle(
+          color: labelColor ?? Colors.white,
+          fontSize: (imageHeight ?? btnHeight ?? 24) / 2.5,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  String _defaultImage(String name) {
+    final parts = name.trim().split(RegExp(r'\\s+'));
+    if (parts.isEmpty) return "";
+    if (parts.length == 1) return parts[0][0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 }

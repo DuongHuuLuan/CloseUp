@@ -60,7 +60,7 @@ class MessageTile extends StatelessWidget {
                     width: 1,
                   ),
                   image: DecorationImage(
-                    image: NetworkImage(post.imageUrl),
+                    image: NetworkImage(post.imageUrl!),
                     fit: BoxFit.cover,
                   ),
                 ),
