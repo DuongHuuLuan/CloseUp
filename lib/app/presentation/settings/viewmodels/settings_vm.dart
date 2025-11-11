@@ -50,19 +50,35 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshProfile() async {
+    try {
+      _profile = await profileRepo.getMyProfile();
+      notifyListeners();
+    } catch (e) {
+      print('[ERROR] refreshProfile: $e');
+    }
+  }
+
   Future<void> changeAvatar(String imagePath) async {
     if (_profile == null) return;
-
-    _isLoading = true;
-
     try {
-      await profileRepo.changeAvatar(_profile!, imagePath);
+      await profileRepo.changeAvatar(imagePath);
 
-      _isLoading = false;
+      await refreshProfile();
+      notifyListeners();
+      print(
+        '[DEBUG] SettingsViewModel: New profile avatarUrl = ${_profile?.avatarUrl}',
+      );
+      notifyListeners();
     } catch (error) {
       _errorMessage = 'Cập nhật ảnh thất bại: ${error.toString()}';
       _isLoading = false;
       notifyListeners();
+    } finally {
+      if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 

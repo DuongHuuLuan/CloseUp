@@ -1,6 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
 import 'package:locket_clone/app/core/helpers/image_url_helper.dart';
 import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/service.dart';
+import 'package:path/path.dart' as p;
 import 'package:pocketbase/pocketbase.dart';
 
 class PocketProfileService extends PocketService {
@@ -72,12 +77,51 @@ class PocketProfileService extends PocketService {
 
   Future<RecordModel> updateAvatarProfile(
     String profileId,
-    Map<String, dynamic> body,
+    File imageFile,
+    PocketBase pb,
   ) async {
+    if (!await imageFile.exists()) throw Exception('File ảnh không tồn tại.');
+    final extension = p.extension(imageFile.path).toLowerCase();
+    if (!['.jpg', '.jpeg', '.png'].contains(extension)) {
+      throw Exception(
+        'Định dạng file không được hỗ trợ. Chỉ hỗ trợ JPG, JPEG, PNG.',
+      );
+    }
+    if (pb == null || pb.authStore.token.isEmpty) {
+      throw Exception('Phiên xác thực không hợp lệ.');
+    }
+
+    print('[DEBUG] updateAvatarProfile: Token = ${pb.authStore.token}');
     try {
-      return await pb.collection(profiles).update(profileId, body: body);
+      final request = http.MultipartRequest(
+        'PATCH',
+        Uri.parse('${pb.baseUrl}/api/collections/profiles/records/$profileId'),
+      );
+      request.files.add(
+        await http.MultipartFile.fromPath('avatar', imageFile.path),
+      );
+      request.headers['Authorization'] = pb.authStore.token;
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200) {
+        return RecordModel.fromJson(jsonDecode(responseBody));
+      } else {
+        switch (response.statusCode) {
+          case 401:
+            throw Exception('Không được xác thực. Vui lòng đăng nhập lại.');
+          case 403:
+            throw Exception('Không có quyền cập nhật hồ sơ.');
+          case 404:
+            throw Exception('Hồ sơ không tồn tại.');
+          default:
+            throw Exception(
+              'Lỗi cập nhật ảnh: ${response.statusCode} - $responseBody',
+            );
+        }
+      }
     } catch (error) {
-      throw Exception('Lỗi cập nhật PocketBase: $error');
+      throw Exception('Lỗi cập nhật ảnh đại diện: ${error.toString()}');
     }
   }
 

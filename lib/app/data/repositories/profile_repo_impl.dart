@@ -1,5 +1,6 @@
-import 'dart:async';
 import 'dart:io';
+
+import 'package:locket_clone/app/core/helpers/image_cache_helper.dart';
 import 'package:locket_clone/app/core/helpers/image_url_helper.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
@@ -8,6 +9,7 @@ import 'package:locket_clone/app/data/sources/remote/remote.dart';
 import 'package:locket_clone/app/data/sources/source.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:path/path.dart' as p;
 
 class ProfileRepoImpl implements ProfileRepository {
   final LocalDataSource _local;
@@ -44,6 +46,46 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
+  Future<Profile> changeAvatar(String avatarPath) async {
+    if (_userId == null) throw Exception('User ID không tồn tại.');
+    final imageFile = File(avatarPath);
+    if (!await imageFile.exists()) throw Exception('File ảnh không tồn tại.');
+    final extension = p.extension(imageFile.path).toLowerCase();
+    if (!['.jpg', '.jpeg', '.png'].contains(extension)) {
+      throw Exception('Định dạng file không được hỗ trợ.');
+    }
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (await imageFile.length() > maxSize)
+      throw Exception('Kích thước file vượt quá 5MB.');
+
+    try {
+      final updatedRecord = await _remote.profileService.updateAvatarProfile(
+        _userId!,
+        imageFile,
+        _remote.pb,
+      );
+      final newAvatarUrl = await getPocketbaseImageUrl(
+        _remote.pb,
+        updatedRecord,
+        'avatar',
+        withToken: true,
+      );
+      final cachedAvatarPath = await cacheImageAndGetPath(newAvatarUrl);
+      final baseProfile = await Profile.fromRecordModel(
+        updatedRecord,
+        _remote.pb,
+      );
+      final newProfile = baseProfile.copyWith(
+        avatarUrl: cachedAvatarPath.isNotEmpty ? cachedAvatarPath : null,
+      );
+      await _local.profileService.upsertProfile(newProfile.toRow());
+      return newProfile;
+    } catch (error) {
+      throw Exception('Lỗi khi cập nhật ảnh đại diện: ${error.toString()}');
+    }
+  }
+
+  @override
   Future<void> updateName(
     Profile profile,
     String newFirstName,
@@ -66,36 +108,6 @@ class ProfileRepoImpl implements ProfileRepository {
   Future<void> updateEmail({required String newEmail}) async {
     if (_userId == null) return;
     return _remote.authService.requestEmailChange(newEmail);
-  }
-
-  @override
-  Future<Profile> changeAvatar(Profile profile, String avatarPath) async {
-    if (_userId == null) {
-      throw Exception("User Id là null. không thể cập nhật avatar");
-    }
-    final imageFile = File(avatarPath);
-    final filedName = 'avatar';
-    final body = {filedName: imageFile};
-    try {
-      final updatedRecord = await _remote.profileService.updateAvatarProfile(
-        _userId!,
-        body,
-      );
-      final newAvatarUrl = await getPocketbaseImageUrl(
-        _remote.pb,
-        updatedRecord,
-        'avatar',
-        withToken: true,
-      );
-      final newProfileBase = Profile.fromRecordModel(updatedRecord);
-      final newProfile = newProfileBase.copyWith(
-        avatarUrl: newAvatarUrl.isNotEmpty ? newAvatarUrl : null,
-      );
-      return newProfile;
-    } catch (error) {
-      throw error;
-    }
-    // return _remote.profileService.updateProfile(_userId!, body);
   }
 
   @override

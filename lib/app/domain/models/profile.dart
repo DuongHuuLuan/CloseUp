@@ -1,3 +1,5 @@
+import 'package:locket_clone/app/core/helpers/image_cache_helper.dart';
+import 'package:locket_clone/app/core/helpers/image_url_helper.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 class Profile {
@@ -47,20 +49,27 @@ class Profile {
     );
   }
 
-  static Profile fromRecordModel(RecordModel record) {
-    String? rawAvatarValue = record.getStringValue('avatar');
-
+  static Future<Profile> fromRecordModel(
+    RecordModel record,
+    PocketBase pb,
+  ) async {
+    final avatarUrl = await getPocketbaseImageUrl(
+      pb,
+      record,
+      'avatar',
+      withToken: true,
+    );
+    final cachedAvatarPath = await cacheImageAndGetPath(avatarUrl);
     return Profile(
       id: record.id,
       profileId: record.getStringValue('userId'),
       username: record.getStringValue('username'),
       firstName: record.getStringValue('firstName'),
       lastName: record.getStringValue('lastName'),
-      avatarUrl: rawAvatarValue.isNotEmpty ? rawAvatarValue : null,
-
+      avatarUrl: cachedAvatarPath.isNotEmpty ? cachedAvatarPath : null,
       visible: record.data['visible'] ?? true,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      createdAt: DateTime.parse(record.created),
+      updatedAt: DateTime.parse(record.updated),
     );
   }
 }

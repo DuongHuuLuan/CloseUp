@@ -39,6 +39,11 @@ class ProfileHeader extends StatelessWidget {
               ),
               onPressed: () async {
                 await showEditPhotoOptions(context);
+                final vm = Provider.of<SettingsViewModel>(
+                  context,
+                  listen: false,
+                );
+                await vm.refreshProfile();
               },
               child: Text(
                 'Chỉnh ảnh',
