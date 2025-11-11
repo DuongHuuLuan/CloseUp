@@ -81,6 +81,7 @@ class GeneralSetting extends StatelessWidget {
   void _showEditEmailDialog(BuildContext context, SettingsViewModel vm) {
     final email = vm.user?.email ?? '';
     final emailController = TextEditingController(text: email);
+    final newEmailController = TextEditingController();
     final _formKey = GlobalKey<FormState>();
 
     showDialog(
@@ -98,6 +99,20 @@ class GeneralSetting extends StatelessWidget {
               children: [
                 TextFormField(
                   controller: emailController,
+                  readOnly: true,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: 'Email hiện tại',
+                    labelStyle: AppFonts.style.bodyLarge
+                        .normal(dialogContext)
+                        .variant(dialogContext),
+                  ),
+                  style: AppFonts.style.bodyLarge.normal(dialogContext),
+                ),
+
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: newEmailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     if (value == null ||
@@ -108,12 +123,11 @@ class GeneralSetting extends StatelessWidget {
                     return null;
                   },
                   decoration: InputDecoration(
-                    labelText: 'Email',
+                    labelText: 'Nhập Email mới',
                     labelStyle: AppFonts.style.bodyLarge
                         .normal(dialogContext)
                         .variant(dialogContext),
                   ),
-                  style: AppFonts.style.bodyLarge.normal(dialogContext),
                 ),
               ],
             ),
@@ -134,15 +148,17 @@ class GeneralSetting extends StatelessWidget {
                         return;
                       }
                       try {
-                        await vm.updateEmail(email: emailController.text);
+                        await vm.updateEmail(email: newEmailController.text);
                         if (dialogContext.mounted) {
                           dialogContext.pop();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                ' Yêu cầu đã được gửi! Vui lòng kiểm tra hộp thư đến (email mới) để xác nhận.',
+                                ' Yêu cầu đã được gửi! Vui lòng kiểm tra hộp thư đến (${newEmailController.text}) để xác nhận.',
                               ),
-                              backgroundColor: Colors.green,
+                              backgroundColor: AppThemes.colors(
+                                context,
+                              ).primary,
                             ),
                           );
                         }
