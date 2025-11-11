@@ -84,3 +84,10 @@ class UnknownException extends AppException {
     super.stackTrace,
   });
 }
+
+class ChangeEmailException extends AppException {
+  const ChangeEmailException({
+    super.title = 'Lỗi Thay đổi Email',
+    super.message = 'Yêu cầu thay đổi email không hợp lệ.',
+  });
+}

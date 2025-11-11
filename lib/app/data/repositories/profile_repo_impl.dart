@@ -62,6 +62,12 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
+  Future<void> updateEmail({required String newEmail}) async {
+    if (_userId == null) return;
+    return _remote.authService.requestEmailChange(newEmail);
+  }
+
+  @override
   Future<void> changeAvatar(Profile profile, String avatarPath) async {
     // Upload avatar to remote storage and get the URL
   }

@@ -12,6 +12,7 @@ import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/manager.dart';
 import 'package:locket_clone/app/presentation/auth/viewmodels/auth_vm.dart';
+import 'package:locket_clone/app/presentation/auth/views/first_login.dart';
 import 'package:locket_clone/app/presentation/auth/views/login_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/opening_page.dart';
 import 'package:locket_clone/app/presentation/auth/views/register_page.dart';
@@ -72,7 +73,18 @@ class AppRouter {
         final authRepo = context.read<AuthRepository>();
         return ChangeNotifierProvider(
           create: (_) => AuthViewModel(authRepo),
-          child: const AuthScreen(),
+          child: const OpeningPage(),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/first-login',
+      name: 'firstLogin',
+      builder: (context, state) {
+        final authRepo = context.read<AuthRepository>();
+        return ChangeNotifierProvider(
+          create: (_) => AuthViewModel(authRepo),
+          child: const FirstLogin(),
         );
       },
     ),
@@ -478,10 +490,11 @@ class AppRouter {
     initialLocation: initialLocation,
     navigatorKey: navigatorKey,
     refreshListenable: refreshListenable,
-    redirect: (context, state) {
+    redirect: (context, state) async {
       final appManager = context.read<AppManager>();
       final isAtAuthScreen = state.fullPath == '/auth';
       final isAtSplashScreen = state.fullPath == '/auto-login';
+      final isAtFirstLogin = state.fullPath == '/first-login';
 
       logd('Router', 'Path: ${state.fullPath}, Status: ${appManager.status}');
 
@@ -491,7 +504,16 @@ class AppRouter {
         case AuthStatus.unauthenticated:
           return isAtAuthScreen ? null : '/auth';
         case AuthStatus.authenticated:
-          return (isAtAuthScreen || isAtSplashScreen) ? '/' : null;
+          {
+            final hasProfile = await appManager.hasProfile();
+            final isNotUserScreen =
+                (isAtAuthScreen || isAtSplashScreen || isAtFirstLogin);
+            return isNotUserScreen && hasProfile
+                ? '/'
+                : isNotUserScreen
+                ? '/first-login'
+                : null;
+          }
       }
     },
     routes: routes,

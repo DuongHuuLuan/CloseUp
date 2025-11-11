@@ -80,51 +80,117 @@ class GeneralSetting extends StatelessWidget {
 
   void _showEditEmailDialog(BuildContext context, SettingsViewModel vm) {
     final email = vm.user?.email ?? '';
-
     final emailController = TextEditingController(text: email);
+    final newEmailController = TextEditingController();
+    final _formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: Text('Sửa email', style: AppFonts.style.title.normal(context)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: emailController,
-                decoration: InputDecoration(
-                  labelText: 'Email',
-                  labelStyle: AppFonts.style.bodyLarge
-                      .normal(context)
-                      .variant(context),
+          title: Text(
+            'Gửi yêu cầu thay đổi email',
+            style: AppFonts.style.title.normal(dialogContext),
+          ),
+          content: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: emailController,
+                  readOnly: true,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: 'Email hiện tại',
+                    labelStyle: AppFonts.style.bodyLarge
+                        .normal(dialogContext)
+                        .variant(dialogContext),
+                  ),
+                  style: AppFonts.style.bodyLarge.normal(dialogContext),
                 ),
-                style: AppFonts.style.bodyLarge.normal(context),
-              ),
-            ],
+
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: newEmailController,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null ||
+                        !value.contains('@') ||
+                        value.isEmpty) {
+                      return 'Địa chỉ email không hợp lệ!';
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Nhập Email mới',
+                    labelStyle: AppFonts.style.bodyLarge
+                        .normal(dialogContext)
+                        .variant(dialogContext),
+                  ),
+                ),
+              ],
+            ),
           ),
           actions: [
             IconButton(
-              onPressed: vm.isLoading ? null : () => context.pop(),
+              onPressed: vm.isLoading ? null : () => dialogContext.pop(),
               icon: Text(
                 'Hủy',
-                style: AppFonts.style.bodyLarge.normal(context),
+                style: AppFonts.style.bodyLarge.normal(dialogContext),
               ),
             ),
             TextButton(
               onPressed: vm.isLoading
                   ? null
                   : () async {
-                      await vm.changeEmail(email: emailController.text);
-                      if (context.mounted) {
-                        context.pop();
+                      if (!_formKey.currentState!.validate()) {
+                        return;
+                      }
+                      try {
+                        await vm.updateEmail(email: newEmailController.text);
+                        if (dialogContext.mounted) {
+                          dialogContext.pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ' Yêu cầu đã được gửi! Vui lòng kiểm tra hộp thư đến (${newEmailController.text}) để xác nhận.',
+                              ),
+                              backgroundColor: AppThemes.colors(
+                                context,
+                              ).primary,
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (dialogContext.mounted) {
+                          dialogContext.pop();
+                          String errorMessage = 'Đã xảy ra lỗi không xác định.';
+                          if (e.toString().contains('Email không hợp lệ')) {
+                            errorMessage =
+                                'Email không hợp lệ hoặc đã được sử dụng.';
+                          } else if (e.toString().contains('Lỗi Mạng')) {
+                            errorMessage = 'Không có kết nối mạng.';
+                          }
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Lỗi: $errorMessage'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       }
                     },
               child: Text(
-                vm.isLoading ? 'Đang lưu...' : 'Lưu',
+                vm.isLoading ? 'Đang lưu...' : 'Gửi Yêu Cầu',
                 style: vm.isLoading
-                    ? AppFonts.style.bodyLarge.normal(context).variant(context)
-                    : AppFonts.style.bodyLarge.normal(context).primary(context),
+                    ? AppFonts.style.bodyLarge
+                          .normal(dialogContext)
+                          .variant(dialogContext)
+                    : AppFonts.style.bodyLarge
+                          .normal(dialogContext)
+                          .primary(dialogContext),
               ),
             ),
           ],
