@@ -11,6 +11,10 @@ class AuthViewModel extends ChangeNotifier {
   String? _error;
   String? get error => _error;
 
+  Future<void> createProfile(String firstName, String lastName) {
+    return repo.createProfile(firstName, lastName);
+  }
+
   Future<User> signup(String email, String password) {
     return repo.signup(email, password);
   }

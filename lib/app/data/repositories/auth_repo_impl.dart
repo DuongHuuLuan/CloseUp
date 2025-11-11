@@ -4,6 +4,7 @@ import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/data/sources/remote/remote.dart';
 import 'package:locket_clone/app/data/sources/source.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/user.dart';
 import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
 import 'package:pocketbase/pocketbase.dart';
@@ -92,6 +93,30 @@ class AuthRepoImpl implements AuthRepository {
       await remote.authService.deleteUser(user.id);
       await logout();
     }
+  }
+
+  @override
+  Future<bool> hasProfile() async {
+    final user = getUserFromStore();
+    if (user == null) return false;
+    return remote.profileService.hasProfile(user.id);
+  }
+
+  @override
+  Future<void> createProfile(String firstName, String lastName) async {
+    final user = getUserFromStore();
+    if (user == null) return;
+    final profile = Profile(
+      id: user.id,
+      profileId: '',
+      username: user.email,
+      firstName: firstName,
+      lastName: lastName,
+      visible: true,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    return remote.profileService.createProfile(profile.toJson());
   }
 
   @override

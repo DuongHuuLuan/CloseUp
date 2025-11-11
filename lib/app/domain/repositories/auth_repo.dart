@@ -9,5 +9,7 @@ abstract class AuthRepository {
   User? getUserFromStore();
   Future<void> changeEmail(User user, String newEmail);
   Future<void> deleteAccount(User user);
+  Future<bool> hasProfile();
+  Future<void> createProfile(String firstName, String lastName);
   void dispose();
 }

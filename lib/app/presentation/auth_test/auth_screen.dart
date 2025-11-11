@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'auth_card.dart';
 import 'app_banner.dart';
 
@@ -43,6 +42,23 @@ class AuthScreen extends StatelessWidget {
               ),
             ),
           ),
+          // SingleChildScrollView(
+          //   child: SizedBox(
+          //     height: deviceSize.height,
+          //     width: deviceSize.width,
+          //     child: Column(
+          //       mainAxisAlignment: MainAxisAlignment.center,
+          //       crossAxisAlignment: CrossAxisAlignment.center,
+          //       children: <Widget>[
+          //         const Flexible(child: AppBanner()),
+          //         Flexible(
+          //           flex: deviceSize.width > 600 ? 2 : 1,
+          //           child: const AuthCard(),
+          //         ),
+          //       ],
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );

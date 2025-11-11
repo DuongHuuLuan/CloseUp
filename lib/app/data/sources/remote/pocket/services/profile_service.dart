@@ -68,6 +68,22 @@ class PocketProfileService extends PocketService {
     } catch (_) {}
   }
 
+  Future<bool> hasProfile(String userId) async {
+    try {
+      final profile = await pb
+          .collection(profiles)
+          .getFirstListItem('userId="$userId"');
+      return profile.id.isNotEmpty;
+    } catch (_) {}
+    return false;
+  }
+
+  Future<void> createProfile(Map<String, dynamic> body) async {
+    try {
+      await pb.collection(profiles).create(body: body);
+    } catch (_) {}
+  }
+
   Future<void> deleteProfile(String profileId) async {
     try {
       await pb.collection(profiles).delete(profileId);

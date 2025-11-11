@@ -86,6 +86,12 @@ class PocketAuthService extends PocketService {
     } catch (_) {}
   }
 
+  Future<void> requestEmailChange(String newEmail) async {
+    try {
+      await pb.collection(users).requestEmailChange(newEmail);
+    } catch (_) {}
+  }
+
   Future<void> deleteUser(String userId) async {
     try {
       await pb.collection(users).delete(userId);

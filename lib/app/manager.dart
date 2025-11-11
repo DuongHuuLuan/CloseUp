@@ -64,6 +64,10 @@ class AppManager extends ChangeNotifier {
     });
   }
 
+  Future<bool> hasProfile() {
+    return authRepo.hasProfile();
+  }
+
   @override
   void dispose() {
     liveRepo.dispose();

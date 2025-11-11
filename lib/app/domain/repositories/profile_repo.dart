@@ -1,5 +1,4 @@
 import 'package:locket_clone/app/domain/models/profile.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
 
 abstract class ProfileRepository {
   Future<Profile?> getMyProfile();
@@ -8,6 +7,7 @@ abstract class ProfileRepository {
   Stream<Profile?> watchProfile(String partnerId);
   Future<Profile?> searchProfiles(String username);
   Future<void> updateName(Profile profile, String frstName, String lastName);
+  Future<void> updateEmail({required String newEmail});
   Future<void> changeAvatar(Profile profile, String avatarPath);
   Future<void> changeVisible(Profile profile, bool isVisible);
   Future<void> deleteProfile(Profile profile);
