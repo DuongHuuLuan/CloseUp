@@ -1,11 +1,12 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:locket_clone/app/core/helpers/image_url_helper.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/data/sources/remote/remote.dart';
 import 'package:locket_clone/app/data/sources/source.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
-import 'package:locket_clone/app/domain/models/user.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 
 class ProfileRepoImpl implements ProfileRepository {
@@ -68,8 +69,33 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
-  Future<void> changeAvatar(Profile profile, String avatarPath) async {
-    // Upload avatar to remote storage and get the URL
+  Future<Profile> changeAvatar(Profile profile, String avatarPath) async {
+    if (_userId == null) {
+      throw Exception("User Id là null. không thể cập nhật avatar");
+    }
+    final imageFile = File(avatarPath);
+    final filedName = 'avatar';
+    final body = {filedName: imageFile};
+    try {
+      final updatedRecord = await _remote.profileService.updateAvatarProfile(
+        _userId!,
+        body,
+      );
+      final newAvatarUrl = await getPocketbaseImageUrl(
+        _remote.pb,
+        updatedRecord,
+        'avatar',
+        withToken: true,
+      );
+      final newProfileBase = Profile.fromRecordModel(updatedRecord);
+      final newProfile = newProfileBase.copyWith(
+        avatarUrl: newAvatarUrl.isNotEmpty ? newAvatarUrl : null,
+      );
+      return newProfile;
+    } catch (error) {
+      throw error;
+    }
+    // return _remote.profileService.updateProfile(_userId!, body);
   }
 
   @override

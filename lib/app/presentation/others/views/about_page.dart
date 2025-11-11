@@ -40,25 +40,24 @@ class AboutPage extends StatelessWidget {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: Colors.amber,
-                      borderRadius: BorderRadius.circular(100),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
-                      Icons.favorite,
-                      color: const Color.fromARGB(255, 118, 87, 76),
-                      size: 70,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(50),
+                      child: Image.asset(
+                        'assets/icon/icon.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Locket Clone',
-                    style: AppFonts.style.headlineLarge
-                        .normal(context)
-                        .primary(context),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Version: 1.0.0',
+                    'CloseUp',
+                    style: AppFonts.style.headlineLarge.normal(context).bold(),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Version: 1.0.2',
                     style: AppFonts.style.titleLarge.normal(context).bold(),
                   ),
                   Text(

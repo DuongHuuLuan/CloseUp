@@ -54,8 +54,6 @@ class SettingsViewModel extends ChangeNotifier {
     if (_profile == null) return;
 
     _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
 
     try {
       await profileRepo.changeAvatar(_profile!, imagePath);

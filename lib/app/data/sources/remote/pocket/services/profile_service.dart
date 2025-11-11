@@ -65,7 +65,20 @@ class PocketProfileService extends PocketService {
   ) async {
     try {
       await pb.collection(profiles).update(profileId, body: body);
-    } catch (_) {}
+    } catch (error) {
+      throw Exception('Lỗi cập nhật PocketBase: $error');
+    }
+  }
+
+  Future<RecordModel> updateAvatarProfile(
+    String profileId,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await pb.collection(profiles).update(profileId, body: body);
+    } catch (error) {
+      throw Exception('Lỗi cập nhật PocketBase: $error');
+    }
   }
 
   Future<bool> hasProfile(String userId) async {
