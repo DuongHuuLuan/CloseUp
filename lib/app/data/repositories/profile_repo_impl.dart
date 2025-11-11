@@ -69,18 +69,33 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
-  Future<void> changeAvatar(Profile profile, String avatarPath) async {
-    if (_userId == null) return;
+  Future<Profile> changeAvatar(Profile profile, String avatarPath) async {
+    if (_userId == null) {
+      throw Exception("User Id là null. không thể cập nhật avatar");
+    }
     final imageFile = File(avatarPath);
     final filedName = 'avatar';
     final body = {filedName: imageFile};
-    try{
-      final updatedRecord = await _remote.profileService.updateAvatarProfile(_userId!, body);
-      final newAvatarUrl = await getPocketbaseImageUrl(_remote.pb, updatedRecord, 'avatar', withToken: true);
+    try {
+      final updatedRecord = await _remote.profileService.updateAvatarProfile(
+        _userId!,
+        body,
+      );
+      final newAvatarUrl = await getPocketbaseImageUrl(
+        _remote.pb,
+        updatedRecord,
+        'avatar',
+        withToken: true,
+      );
       final newProfileBase = Profile.fromRecordModel(updatedRecord);
-      final newProfile = newProfileBase.copyWith(avatarUrl: newAvatarUrl.isNotEmpty ? newAvatarUrl : null);
+      final newProfile = newProfileBase.copyWith(
+        avatarUrl: newAvatarUrl.isNotEmpty ? newAvatarUrl : null,
+      );
+      return newProfile;
+    } catch (error) {
+      throw error;
     }
-    return _remote.profileService.updateProfile(_userId!, body);
+    // return _remote.profileService.updateProfile(_userId!, body);
   }
 
   @override
