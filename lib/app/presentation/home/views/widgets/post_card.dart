@@ -5,15 +5,18 @@ import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:locket_clone/app/presentation/shared/custom_photo_card.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/bottom_bar.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/reply_input.dart';
+import 'package:locket_clone/app/domain/models/share.dart'; // THÊM DÒNG NÀY
 
 class PostCard extends StatefulWidget {
   final PageController parentController;
-  final PostReceivedItem postItem;
+  final dynamic postItem;
+  final List<Share>? allRelatedShares;
 
   const PostCard({
     super.key,
     required this.parentController,
     required this.postItem,
+    this.allRelatedShares, // THÊM DÒNG NÀY
   });
 
   @override
@@ -38,6 +41,19 @@ class _PostCardState extends State<PostCard> {
     super.dispose();
   }
 
+  Map<String, int> _groupReactions(List<Share>? shares) {
+    final Map<String, int> reactionMap = {};
+    if (shares != null) {
+      for (final share in shares) {
+        final emoji = share.emoji;
+        if (emoji != null && emoji.trim().isNotEmpty) {
+          reactionMap[emoji] = (reactionMap[emoji] ?? 0) + 1;
+        }
+      }
+    }
+    return reactionMap;
+  }
+
   @override
   Widget build(BuildContext context) {
     final post = widget.postItem.post;
@@ -48,19 +64,18 @@ class _PostCardState extends State<PostCard> {
     double cardHeight;
 
     if (orientation == Orientation.portrait) {
-      cardWidth = screenSize.width * 0.9; // 90% chiều ngang
-      cardHeight = screenSize.height * 0.45; // 45% chiều cao màn hình
+      cardWidth = screenSize.width * 0.9;
+      cardHeight = screenSize.height * 0.45;
     } else {
-      cardWidth = screenSize.width * 0.45; // 45% chiều ngang
-      cardHeight = screenSize.height * 0.8; // 80% chiều cao màn hình
+      cardWidth = screenSize.width * 0.45;
+      cardHeight = screenSize.height * 0.8;
     }
-
+    final reactionMap = _groupReactions(widget.allRelatedShares);
     return LayoutBuilder(
       builder: (context, constraints) {
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Nội dung chính (ảnh + tên user / khi ngang: ảnh + user + small reply)
             Center(
               child: orientation == Orientation.portrait
                   ? Column(
@@ -82,6 +97,45 @@ class _PostCardState extends State<PostCard> {
                         ),
 
                         const SizedBox(height: 10),
+                        if (reactionMap.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: reactionMap.entries.map((entry) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        entry.key, // Biểu tượng cảm xúc
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        entry.value.toString(), // Số lượng
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        const SizedBox(height: 40),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -90,6 +144,7 @@ class _PostCardState extends State<PostCard> {
                               btnHeight: 30,
                               btnWidth: 30,
                               radius: 30,
+                              userName: user.firstName,
                             ),
                             const SizedBox(width: 5),
                             Text(
@@ -133,6 +188,7 @@ class _PostCardState extends State<PostCard> {
                                           btnHeight: 40,
                                           btnWidth: 40,
                                           radius: 40,
+                                          userName: user.firstName,
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
@@ -154,7 +210,51 @@ class _PostCardState extends State<PostCard> {
                                     ),
                                   ),
                                   const SizedBox(height: 16),
-                                  // const BottomBar(), // nằm dưới search
+                                  if (reactionMap.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 15),
+                                      child: Wrap(
+                                        spacing: 8,
+                                        runSpacing: 4,
+                                        children: reactionMap.entries.map((
+                                          entry,
+                                        ) {
+                                          return Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey.withOpacity(
+                                                0.2,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(15),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  entry.key,
+                                                  style: const TextStyle(
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  entry.value.toString(),
+                                                  style: const TextStyle(
+                                                    color: Colors.white70,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),

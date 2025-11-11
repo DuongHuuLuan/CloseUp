@@ -1,5 +1,9 @@
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
 import 'package:locket_clone/app/core/helpers/image_url_helper.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/service.dart';
+import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 class PocketPostService extends PocketService {
@@ -37,16 +41,83 @@ class PocketPostService extends PocketService {
     return null;
   }
 
-  Future<void> createPost(Map<String, dynamic> body) async {
+  Future<Post> createPost(Map<String, dynamic> body, File? file) async {
     try {
-      await pb.collection(posts).create(body: body);
-    } catch (_) {}
+      final List<http.MultipartFile> files = [];
+
+      if (file != null) {
+        final stream = http.ByteStream(file.openRead());
+        final length = await file.length();
+        files.add(
+          http.MultipartFile(
+            'image',
+            stream,
+            length,
+            filename: file.path.split('/').last,
+          ),
+        );
+      }
+
+      final record = await pb
+          .collection(posts)
+          .create(body: body, files: files);
+      final imageUrl = await getPocketbaseImageUrl(
+        pb,
+        record,
+        'image',
+        withToken: true,
+      );
+      record.set('imageUrl', imageUrl.isNotEmpty ? imageUrl : null);
+      // Assuming Post has a factory constructor like Post.fromRecordModel(RecordModel record)
+      return Post.fromRecordModel(record);
+    } catch (e, st) {
+      print('PocketBase createPost error: $e\n$st');
+      rethrow;
+    }
   }
 
-  Future<void> updatePost(String id, Map<String, dynamic> body) async {
+  Future<Post> updatePost(
+    String id,
+    Map<String, dynamic> body, [
+    File? file,
+  ]) async {
     try {
-      await pb.collection(posts).update(id, body: body);
-    } catch (_) {}
+      final List<http.MultipartFile> files = [];
+
+      if (file != null) {
+        final stream = http.ByteStream(file.openRead());
+        final length = await file.length();
+        files.add(
+          http.MultipartFile(
+            'image', // tên field trong PocketBase
+            stream,
+            length,
+            filename: file.path.split('/').last,
+          ),
+        );
+      }
+
+      final record = await pb
+          .collection(posts)
+          .update(
+            id,
+            body: body,
+            files: files, // luôn là List<MultipartFile>
+          );
+
+      final imageUrl = await getPocketbaseImageUrl(
+        pb,
+        record,
+        'image',
+        withToken: true,
+      );
+      record.set('imageUrl', imageUrl.isNotEmpty ? imageUrl : null);
+      // Assuming Post has a factory constructor like Post.fromRecordModel(RecordModel record)
+      return Post.fromRecordModel(record);
+    } catch (e, st) {
+      print('PocketBase updatePost error: $e\n$st');
+      rethrow;
+    }
   }
 
   Future<void> deletePost(String id) async {

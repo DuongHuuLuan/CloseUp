@@ -32,7 +32,7 @@ class PostDetailPage extends StatelessWidget {
     final String displayName = '${user.firstName} ${user.lastName}'.trim();
     final String fallbackName = user.username;
 
-    final file = File(post.imageUrl); // vẫn dùng imageUrl như local path
+    final file = File(post.imageUrl!); // vẫn dùng imageUrl như local path
     final bool fileExists = file.existsSync();
 
     final bool hasCaption =

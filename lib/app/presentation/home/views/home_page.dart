@@ -23,30 +23,22 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  // Bạn có thể không cần provider ở đây nếu nó được cung cấp bên trên
-  // late final CameraProvider provider;
-
   @override
   void initState() {
     super.initState();
-    // Vui lòng kiểm tra lại nơi bạn khởi tạo camera provider
   }
 
   @override
   void dispose() {
     super.dispose();
-    // CameraProvider nên được dispose ở nơi nó được tạo (ví dụ: trên HomePage)
-    // hoặc tự dispose nếu nó là transient.
   }
 
   @override
   Widget build(BuildContext context) {
-    // 💡 SỬ DỤNG LayoutBuilder THAY VÌ OrientationBuilder
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isPortrait = constraints.maxWidth < constraints.maxHeight;
 
-        // Trả về một widget duy nhất (Center) chứa logic layout
         return Center(
           child: _buildCameraLayout(
             context,
@@ -58,7 +50,6 @@ class _HomeState extends State<Home> {
     );
   }
 
-  // Gộp logic layout DỌC và NGANG vào một hàm duy nhất
   Widget _buildCameraLayout(
     BuildContext context, {
     required bool isPortrait,
@@ -67,7 +58,6 @@ class _HomeState extends State<Home> {
     final size = MediaQuery.of(context).size;
 
     if (isPortrait) {
-      // 📐 Logic layout dọc (Portrait)
       final double cardWidth = size.width * 0.9;
       final double cardHeight = cardWidth;
 
@@ -78,7 +68,6 @@ class _HomeState extends State<Home> {
           Center(
             child: Column(
               children: [
-                // Dọc: Truyền kích thước cố định
                 CameraCard(
                   height: cardHeight,
                   width: cardWidth,
@@ -95,9 +84,6 @@ class _HomeState extends State<Home> {
         ],
       );
     } else {
-      // 📐 Logic layout ngang (Landscape)
-
-      // Vẫn sử dụng NativeDeviceOrientationReader để xoay nút
       return NativeDeviceOrientationReader(
         useSensor: true,
         builder: (context) {
@@ -141,9 +127,9 @@ class _HomeState extends State<Home> {
                   ],
                 ),
               ),
-              // ⚡ Sửa bottom row
+
               Positioned(
-                bottom: 20, // khoảng cách từ dưới
+                bottom: 20,
                 left: 0,
                 right: 0,
                 child: Center(child: _buildBottomRow(context)),
@@ -155,7 +141,6 @@ class _HomeState extends State<Home> {
     }
   }
 
-  // Cập nhật hàm này để nhận biết Orientation
   Widget _buildCameraButtons(BuildContext context, {required bool isPortrait}) {
     final provider = context.watch<CameraProvider>();
 
@@ -218,7 +203,6 @@ class _HomeState extends State<Home> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          // color: Colors.white.withOpacity(0.1),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: const Color.fromARGB(255, 128, 117, 117).withOpacity(0.3),
@@ -234,11 +218,7 @@ class _HomeState extends State<Home> {
               newPosts.newCount > 0
                   ? '${newPosts.newCount} New Post${newPosts.newCount > 1 ? 's' : ''}'
                   : 'History',
-              style: const TextStyle(
-                // color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -246,9 +226,7 @@ class _HomeState extends State<Home> {
     );
   }
 }
-// ==================== END HOME ====================
 
-// ==================== HOMEPAGE (MAIN) ====================
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -258,7 +236,7 @@ class HomePage extends StatelessWidget {
     final pageControllerProvider = context.watch<PageControllerProvider>();
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      // ĐÃ LOẠI BỎ backgroundColor: Colors.black → dùng theme mặc định
+
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Row(
@@ -307,43 +285,42 @@ class HomePage extends StatelessWidget {
 
                 return Stack(
                   children: [
-                    // === PAGEVIEW ===
                     PageView.builder(
                       controller: pageControllerProvider.pageController,
                       scrollDirection: Axis.vertical,
                       itemCount: allPosts.length + 1,
                       itemBuilder: (context, index) {
                         if (index == 0) {
-                          // MARK ACTIVE KHI VÀO TRANG CAMERA
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             context.read<NewPostsNotifier>().markActive();
                           });
-                          // 🔑 Home() được giữ nguyên trong PageView
+
                           return const Home();
                         }
 
                         final item = allPosts[index - 1];
-                        final PostReceivedItem displayItem = (
-                          post: item.post,
-                          profile: item.profile,
-                          share: item is PostSentItem
-                              ? item.shares.isNotEmpty
-                                    ? item.shares.first
-                                    : Share(
-                                        id: '',
-                                        postId: item.post.id,
-                                        receiverId: '',
-                                        emoji: null,
-                                        createdAt: item.post.createdAt,
-                                        updatedAt: item.post.createdAt,
-                                      )
-                              : item.share,
-                        );
+
+                        // Xác định danh sách các Share liên quan cho PostCard
+                        List<Share> relatedShares = [];
+                        if (item is PostSentItem) {
+                          // Nếu là PostSentItem (bài của người dùng hiện tại),
+                          // thì lấy tất cả các shares đã gửi cho bài đó.
+                          relatedShares = item.shares;
+                        } else if (item is PostReceivedItem) {
+                          // Nếu là PostReceivedItem (bài người dùng nhận),
+                          // thì chỉ lấy share của người dùng hiện tại (nếu có).
+                          if (item.share != null) {
+                            relatedShares = [item.share!];
+                          }
+                        }
 
                         return PostCard(
                           parentController:
                               pageControllerProvider.pageController,
-                          postItem: displayItem,
+                          postItem:
+                              item, // Truyền trực tiếp đối tượng item gốc (PostSentItem hoặc PostReceivedItem)
+                          allRelatedShares:
+                              relatedShares, // Truyền danh sách shares đã xác định
                         );
                       },
                     ),
@@ -354,4 +331,3 @@ class HomePage extends StatelessWidget {
     );
   }
 }
-// ==================== END HOMEPAGE ====================

@@ -5,6 +5,7 @@ import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/core/helpers/image_cache_helper.dart';
 
 class FriendViewModel extends ChangeNotifier {
   final ProfileRepository profileRepo;
@@ -26,13 +27,35 @@ class FriendViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  List<Profile> get friendProfiles =>
+      _friends.values.map((item) => item.profile).toList();
 
-  void _onDataChanged(List<RelationItem> items) {
+  Future<void> _onDataChanged(List<RelationItem> items) async {
     final Map<String, RelationItem> friends = {};
     final Map<String, RelationItem> receivedRequests = {};
     final Map<String, RelationItem> sentRequests = {};
 
+    final List<RelationItem> processedItems = [];
     for (var item in items) {
+      final originalProfile = item.profile;
+      String? cachedAvatarUrl = originalProfile.avatarUrl;
+
+      if (originalProfile.avatarUrl != null &&
+          originalProfile.avatarUrl!.isNotEmpty) {
+        cachedAvatarUrl = await cacheImageAndGetPath(
+          originalProfile.avatarUrl!,
+        );
+      }
+
+      // Assuming Profile has a copyWith method for immutability.
+      // If Profile is mutable or doesn't have copyWith, this line might need adjustment.
+      final updatedProfile = originalProfile.copyWith(
+        avatarUrl: cachedAvatarUrl,
+      );
+      processedItems.add((relation: item.relation, profile: updatedProfile));
+    }
+
+    for (var item in processedItems) {
       final status = item.relation.status;
       final aUserId = item.relation.aUserId;
       final bUserId = item.relation.bUserId;
@@ -62,9 +85,9 @@ class FriendViewModel extends ChangeNotifier {
   }
 
   FriendViewModel(this.profileRepo, this.relationRepo) {
-    _relationSubscription = relationRepo.watchRelations().listen((items) {
+    _relationSubscription = relationRepo.watchRelations().listen((items) async {
       logd('FriendViewModel', 'Updated ${items.length} items');
-      _onDataChanged(items);
+      await _onDataChanged(items);
       notifyListeners();
     });
   }

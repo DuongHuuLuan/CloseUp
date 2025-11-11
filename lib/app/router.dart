@@ -358,13 +358,22 @@ class AppRouter {
       name: 'edit_photo',
       pageBuilder: (context, state) {
         final imagePath = state.extra is String ? state.extra as String : null;
-        final postRepo = context.read<PostRepository>();
-        // hiệu ứng từ phải qua trái
+
+        // Không dùng context.read ở đây!
         return buildPageWithTransition(
           context: context,
           state: state,
-          child: Provider<PostRepository>.value(
-            value: postRepo,
+          child: MultiProvider(
+            providers: [
+              ChangeNotifierProvider(
+                create: (_) => FriendViewModel(
+                  context.read<ProfileRepository>(),
+                  context.read<RelationRepository>(),
+                ),
+              ),
+              Provider(create: (_) => context.read<PostRepository>()),
+              Provider(create: (_) => context.read<ProfileRepository>()),
+            ],
             child: EditPhotoPage(imagePath: imagePath),
           ),
         );
