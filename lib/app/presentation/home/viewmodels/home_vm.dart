@@ -30,78 +30,99 @@ class HomeViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   HomeViewModel(this.postRepo, this.relationRepo, this.newPostsNotifier) {
-    // THÊM tham số
     _setupSubscriptions();
     load();
   }
 
-  // === LỌC + GIỚI HẠN TRƯỚC KHI GÁN ===
-  List<T> _filterAndLimit<T>(List<T> items, DateTime Function(T) getCreatedAt) {
+  // === LỌC + GIỚI HẠN THEO share.id (lấy từ share đầu tiên) ===
+  List<T> _filterAndLimitByShareId<T>(
+    List<T> items,
+    DateTime Function(T) getCreatedAt,
+    String? Function(T) getPrimaryShareId,
+  ) {
     final now = DateTime.now();
     final threeDaysAgo = now.subtract(const Duration(days: 3));
+    final Map<String, T> latestByShareId = {};
 
-    return items
-        .where((item) => getCreatedAt(item).isAfter(threeDaysAgo))
-        .toList()
-      ..sort((a, b) => getCreatedAt(b).compareTo(getCreatedAt(a)))
-      ..take(15).toList();
+    for (var item in items) {
+      final shareId = getPrimaryShareId(item);
+      if (shareId == null || shareId.trim().isEmpty) continue;
+
+      final createdAt = getCreatedAt(item);
+      if (!createdAt.isAfter(threeDaysAgo)) continue;
+
+      final existing = latestByShareId[shareId];
+      if (existing == null || createdAt.isAfter(getCreatedAt(existing))) {
+        latestByShareId[shareId] = item;
+      }
+    }
+
+    final filtered = latestByShareId.values.toList()
+      ..sort((a, b) => getCreatedAt(b).compareTo(getCreatedAt(a)));
+
+    return filtered.take(15).toList();
   }
 
   void _setupSubscriptions() {
     _sentSubscription?.cancel();
     _receivedSubscription?.cancel();
+    _relationSubscription?.cancel();
 
+    // Theo dõi bạn bè
     _relationSubscription = relationRepo.watchRelations().listen((event) {
       _friend = event
-          .takeWhile((item) => item.relation.status == RelationStatus.accepted)
+          .where((item) => item.relation.status == RelationStatus.accepted)
           .toList();
+      notifyListeners();
     });
 
+    // Theo dõi bài gửi đi
     _sentSubscription = postRepo.watchPostsSent().listen((event) {
-      // LỌC NGAY TẠI ĐÂY
-      _sentPosts = _filterAndLimit(event, (item) => item.post.createdAt);
+      _sentPosts = _filterAndLimitByShareId(
+        event,
+        (item) => item.post.createdAt,
+        (item) => item.shares.isNotEmpty ? item.shares.first.id : null,
+      );
       _updateAllPosts();
     });
 
+    // Theo dõi bài nhận được
     _receivedSubscription = postRepo.watchPostReceived().listen((event) {
-      // LỌC NGAY TẠI ĐÂY
-      _receivedPosts = _filterAndLimit(event, (item) => item.post.createdAt);
+      _receivedPosts = _filterAndLimitByShareId(
+        event,
+        (item) => item.post.createdAt,
+        (item) => item.share.id,
+      );
       _updateAllPosts();
     });
   }
 
   void _updateAllPosts() {
-    final List<dynamic> combined = [..._sentPosts, ..._receivedPosts];
+    final Map<String, dynamic> uniqueByShareId = {};
 
-    // Sắp xếp lại lần cuối (mới nhất trước)
-    combined.sort((a, b) {
-      final DateTime timeA = a is PostSentItem
-          ? a.post.createdAt
-          : a.post.createdAt;
-      final DateTime timeB = b is PostSentItem
-          ? b.post.createdAt
-          : b.post.createdAt;
-      return timeB.compareTo(timeA);
-    });
+    // Ưu tiên PostReceivedItem
+    for (var item in _receivedPosts) {
+      final shareId = item.share.id;
+      if (shareId != null && !uniqueByShareId.containsKey(shareId)) {
+        uniqueByShareId[shareId] = item;
+      }
+    }
 
-    // LẠI LỌC + GIỚI HẠN MỘT LẦN NỮA ĐỂ CHẮC CHẮN
-    final now = DateTime.now();
-    final threeDaysAgo = now.subtract(const Duration(days: 3));
+    // Thêm PostSentItem nếu chưa có (dùng share đầu tiên)
+    for (var item in _sentPosts) {
+      if (item.shares.isEmpty) continue;
+      final shareId = item.shares.first.id;
+      if (shareId != null && !uniqueByShareId.containsKey(shareId)) {
+        uniqueByShareId[shareId] = item;
+      }
+    }
 
-    final filtered = combined
-        .where((item) {
-          final DateTime createdAt = item is PostSentItem
-              ? item.post.createdAt
-              : item.post.createdAt;
-          return createdAt.isAfter(threeDaysAgo);
-        })
-        .take(15)
-        .toList();
+    // Sắp xếp theo post.createdAt
+    final sorted = uniqueByShareId.values.toList()
+      ..sort((a, b) => b.post.createdAt.compareTo(a.post.createdAt));
 
-    _allPosts = filtered;
-
+    _allPosts = sorted;
     newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
-
     notifyListeners();
   }
 
@@ -111,32 +132,19 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _friend = (await relationRepo.getRelations())
-          .takeWhile((item) => item.relation.status == RelationStatus.accepted)
+      final relations = await relationRepo.getRelations();
+      _friend = relations
+          .where((item) => item.relation.status == RelationStatus.accepted)
           .toList();
-
-      final results = await Future.wait([
-        postRepo.getPostsSent(),
-        postRepo.getPostReceived(),
-      ]);
-
-      // LỌC + GIỚI HẠN NGAY KHI LOAD BAN ĐẦU
-      _sentPosts = _filterAndLimit(
-        results[0] as List<PostSentItem>,
-        (item) => item.post.createdAt,
-      );
-      _receivedPosts = _filterAndLimit(
-        results[1] as List<PostReceivedItem>,
-        (item) => item.post.createdAt,
-      );
-
+      // Không cần gọi getPostsSent() và getPostReceived() ở đây
+      // vì các stream subscriptions trong _setupSubscriptions() sẽ xử lý việc này
+      // và kích hoạt _updateAllPosts() khi có dữ liệu.
       _updateAllPosts();
     } catch (e) {
-      debugPrint('Load posts error: $e');
+      debugPrint('HomeViewModel.load() error: $e');
     } finally {
       _isLoading = false;
       newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
-
       notifyListeners();
     }
   }

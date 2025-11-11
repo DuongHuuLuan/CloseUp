@@ -234,6 +234,8 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
     final pageControllerProvider = context.watch<PageControllerProvider>();
+    final postRepo = context
+        .read<PostRepository>(); // Lấy PostRepository từ context
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
@@ -275,13 +277,7 @@ class HomePage extends StatelessWidget {
           ? const Center(child: CircularProgressIndicator())
           : Consumer<HomeViewModel>(
               builder: (context, vm, child) {
-                final allPosts = <dynamic>[
-                  ...vm.sentPosts,
-                  ...vm.receivedPosts,
-                ];
-                allPosts.sort(
-                  (a, b) => b.post.createdAt.compareTo(a.post.createdAt),
-                );
+                final allPosts = vm.allPosts;
 
                 return Stack(
                   children: [
@@ -319,8 +315,7 @@ class HomePage extends StatelessWidget {
                               pageControllerProvider.pageController,
                           postItem:
                               item, // Truyền trực tiếp đối tượng item gốc (PostSentItem hoặc PostReceivedItem)
-                          allRelatedShares:
-                              relatedShares, // Truyền danh sách shares đã xác định
+                          allRelatedShares: relatedShares,
                         );
                       },
                     ),

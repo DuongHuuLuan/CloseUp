@@ -1,20 +1,64 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart'; // Sử dụng material.dart để có đầy đủ các widget UI
 import 'package:locket_clone/app/presentation/shared/custom_search.dart';
 
-class ReplyInput extends StatelessWidget {
+class ReplyInput extends StatefulWidget {
   final FocusNode focusNode;
-  const ReplyInput({super.key, required this.focusNode});
+  final Function(String content, {Function? onSuccess})? onSend;
+
+  const ReplyInput({super.key, required this.focusNode, this.onSend});
+
+  @override
+  State<ReplyInput> createState() => _ReplyInputState();
+}
+
+class _ReplyInputState extends State<ReplyInput> {
+  late final TextEditingController _textEditingController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textEditingController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _textEditingController.dispose();
+    super.dispose();
+  }
+
+  void _sendMessage() {
+    final content = _textEditingController.text.trim();
+    if (content.isNotEmpty) {
+      print('ReplyInput: Calling onSend with content: $content');
+      widget.onSend?.call(
+        content,
+        onSuccess: () {
+          _textEditingController.clear();
+          widget.focusNode.unfocus(); // Tùy chọn: unfocus sau khi gửi
+        },
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final double keyboardHeight = MediaQuery.of(context).viewInsets.bottom - 10;
-    return Positioned(
-      bottom: keyboardHeight > 0 ? keyboardHeight + 15 : 30 + 70 + 15,
-      left: 0,
-      right: 0,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        child: CustomSearch(hintText: "Send message...", focusNode: focusNode),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      child: Row(
+        children: [
+          Expanded(
+            child: CustomSearch(
+              hintText: "Send message...",
+              focusNode: widget.focusNode,
+              controller: _textEditingController,
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.send, color: Colors.blueAccent),
+            onPressed: _sendMessage,
+          ),
+        ],
       ),
     );
   }

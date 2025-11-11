@@ -12,7 +12,16 @@ import 'package:share_plus/share_plus.dart';
 
 class BottomBar extends StatelessWidget {
   final String? imageUrl;
-  const BottomBar({super.key, this.imageUrl});
+  final String? shareId; // New: Pass shareId for emoji reactions
+  final Function(String emoji)?
+  onEmojiSelected; // New: Callback for emoji selection
+
+  const BottomBar({
+    super.key,
+    this.imageUrl,
+    this.shareId, // New
+    this.onEmojiSelected, // New
+  });
 
   Future<void> _saveImage(BuildContext context) async {
     if (imageUrl == null || imageUrl!.isEmpty) {

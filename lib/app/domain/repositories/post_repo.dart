@@ -19,4 +19,5 @@ abstract class PostRepository {
     String shareId,
     String content,
   );
+  Future<void> sendEmoji(Share share, String emoji);
 }

@@ -138,4 +138,12 @@ class PostRepoImpl implements PostRepository {
     if (_userId == null) return Future.value();
     return _remote.shareService.createShare(share.toJson());
   }
+
+  @override
+  Future<void> sendEmoji(Share share, String emoji) {
+    if (_userId == null || share.receiverId != _userId) return Future.value();
+
+    final shareUpdate = share.copyWith(emoji: emoji);
+    return _remote.shareService.updateShare(share.id, shareUpdate.toJson());
+  }
 }
