@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Các màu nền
-  static const Color primary = Color(0xFF2E7D32);
+  // static const Color primary = Color(0xFF2E7D32);
+  static const Color primary = Color(0xFF609CEF);
   static const Color onPrimary = Colors.white;
-  static const Color secondary = Color(0xFF66BB6A);
+  // static const Color secondary = Color(0xFF66BB6A);
+  static const Color secondary = Color(0xFF8CC8F5);
   static const Color onSecondary = Colors.black;
   static const Color error = Color(0xFFD32F2F);
   static const Color onError = Colors.white;
