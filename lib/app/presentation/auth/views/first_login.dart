@@ -71,106 +71,115 @@ class _FirstLoginState extends State<FirstLogin> {
           icon: Icon(Icons.arrow_back),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Tên bạn là gì',
-                  style: AppFonts.style.headlineLarge.normal(context),
-                ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Tên bạn là gì',
+                        style: AppFonts.style.headlineLarge.normal(context),
+                      ),
 
-                const SizedBox(height: 20),
-                TextFormField(
-                  controller: _firstNameController,
-                  keyboardType: TextInputType.name,
-                  decoration: InputDecoration(
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    labelText: 'Tên',
+                      const SizedBox(height: 20),
+                      TextFormField(
+                        controller: _firstNameController,
+                        keyboardType: TextInputType.name,
+                        decoration: InputDecoration(
+                          filled: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          labelText: 'Tên',
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Tên là bắt buộc';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 20),
+
+                      TextFormField(
+                        controller: _lastNameController,
+                        keyboardType: TextInputType.name,
+                        decoration: InputDecoration(
+                          filled: true,
+
+                          labelText: 'Họ',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Họ là bắt buộc';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Tên là bắt buộc';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                TextFormField(
-                  controller: _lastNameController,
-                  keyboardType: TextInputType.name,
-                  decoration: InputDecoration(
-                    filled: true,
-
-                    labelText: 'Họ',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Họ là bắt buộc';
-                    }
-                    return null;
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ElevatedButton(
-              onPressed: (_isValid)
-                  ? () async {
-                      if (_formKey.currentState!.validate()) {
-                        await _submit();
-                        context.go('/');
-                      }
-                    }
-                  : null,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(50),
-                ),
-                backgroundColor: _isValid
-                    ? color.primary
-                    : isDark
-                    ? const Color(0xFF333333)
-                    : const Color(0xFFE0E0E0),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
                 ),
               ),
-              child: Row(
+            ),
+          ),
+          Align(
+            alignment: AlignmentGeometry.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Tiếp tục',
-                    style: AppFonts.style.bodyLarge.normal(context),
+                  ElevatedButton(
+                    onPressed: (_isValid)
+                        ? () async {
+                            if (_formKey.currentState!.validate()) {
+                              await _submit();
+                              context.go('/');
+                            }
+                          }
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                      backgroundColor: _isValid
+                          ? color.primary
+                          : isDark
+                          ? const Color(0xFF333333)
+                          : const Color(0xFFE0E0E0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Tiếp tục',
+                          style: AppFonts.style.bodyLarge.normal(context),
+                        ),
+                        const SizedBox(width: 10),
+                        Icon(Icons.arrow_forward),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 10),
-                  Icon(Icons.arrow_forward),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
