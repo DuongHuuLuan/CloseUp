@@ -46,7 +46,7 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
-  Future<Profile> changeAvatar(String avatarPath) async {
+  Future<Profile> changeAvatar(Profile profile, String avatarPath) async {
     if (_userId == null) throw Exception('User ID không tồn tại.');
     final imageFile = File(avatarPath);
     if (!await imageFile.exists()) throw Exception('File ảnh không tồn tại.');
@@ -60,7 +60,7 @@ class ProfileRepoImpl implements ProfileRepository {
 
     try {
       final updatedRecord = await _remote.profileService.updateAvatarProfile(
-        _userId!,
+        profile.profileId,
         imageFile,
         _remote.pb,
       );

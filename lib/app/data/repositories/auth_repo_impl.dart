@@ -106,6 +106,7 @@ class AuthRepoImpl implements AuthRepository {
   Future<void> createProfile(String firstName, String lastName) async {
     final user = getUserFromStore();
     if (user == null) return;
+
     final profile = Profile(
       id: user.id,
       profileId: '',
@@ -116,6 +117,7 @@ class AuthRepoImpl implements AuthRepository {
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
+
     return remote.profileService.createProfile(profile.toJson());
   }
 

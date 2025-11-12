@@ -10,6 +10,7 @@ import 'package:locket_clone/app/domain/models/message.dart';
 
 extension ProfileToLocal on Profile {
   ProfilesCompanion toRow() {
+    print('[DEBUG] toRow: id=$id, profileId=$profileId, avatarUrl=$avatarUrl');
     return ProfilesCompanion(
       id: Value(id),
       profileId: Value(profileId),
@@ -71,7 +72,7 @@ extension PostToLocal on Post {
     return PostsCompanion(
       id: Value(id!),
       posterId: Value(posterId),
-      imageUrl: Value(imageUrl!),
+      imageUrl: Value(imageUrl),
       caption: Value(caption),
       createdAt: Value(createdAt.toUtcEpoch()),
       updatedAt: Value(updatedAt.toUtcEpoch()),

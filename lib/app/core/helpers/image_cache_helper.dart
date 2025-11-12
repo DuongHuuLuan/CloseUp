@@ -6,7 +6,6 @@ import 'dart:convert';
 
 Future<String> cacheImageAndGetPath(String imageUrl) async {
   if (imageUrl.isEmpty || imageUrl.startsWith('file://')) {
-    // If it's already a local file path or empty, no need to cache
     print(
       '[DEBUG] ImageCacheHelper: Not caching, already local or empty: $imageUrl',
     );

@@ -31,6 +31,7 @@ class PocketProfileService extends PocketService {
   Future<List<RecordModel>?> getProfiles() async {
     try {
       final records = await pb.collection(profiles).getFullList();
+
       logd('PocketProfileService', 'Fetched profiles: ${records.length}');
       for (final record in records) {
         final avatarUrl = await getPocketbaseImageUrl(
@@ -87,7 +88,7 @@ class PocketProfileService extends PocketService {
         'Định dạng file không được hỗ trợ. Chỉ hỗ trợ JPG, JPEG, PNG.',
       );
     }
-    if (pb == null || pb.authStore.token.isEmpty) {
+    if (pb.authStore.token.isEmpty) {
       throw Exception('Phiên xác thực không hợp lệ.');
     }
 
@@ -97,6 +98,7 @@ class PocketProfileService extends PocketService {
         'PATCH',
         Uri.parse('${pb.baseUrl}/api/collections/profiles/records/$profileId'),
       );
+      print("profileId: $profileId");
       request.files.add(
         await http.MultipartFile.fromPath('avatar', imageFile.path),
       );
@@ -137,6 +139,7 @@ class PocketProfileService extends PocketService {
 
   Future<void> createProfile(Map<String, dynamic> body) async {
     try {
+      // print(body);
       await pb.collection(profiles).create(body: body);
     } catch (_) {}
   }

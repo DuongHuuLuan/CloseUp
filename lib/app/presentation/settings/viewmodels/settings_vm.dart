@@ -62,7 +62,8 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> changeAvatar(String imagePath) async {
     if (_profile == null) return;
     try {
-      await profileRepo.changeAvatar(imagePath);
+      print("Profile: $_profile");
+      await profileRepo.changeAvatar(_profile!, imagePath);
 
       await refreshProfile();
       notifyListeners();
