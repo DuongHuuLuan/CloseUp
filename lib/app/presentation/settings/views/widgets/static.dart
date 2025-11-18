@@ -73,11 +73,11 @@ class InviteFriendsSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Mời bạn bè tham gia Locket!',
+                    'Mời bạn bè tham gia CloseUp!',
                     style: AppFonts.style.bodyLarge.normal(context).bold(),
                   ),
                   Text(
-                    'https://locket.app/invite',
+                    'https://closeup.app/invite',
                     style: AppFonts.style.body.primary(context).bold(),
                   ),
                 ],
@@ -86,7 +86,7 @@ class InviteFriendsSection extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              shareToApp('Locket App', context: context);
+              shareToApp('CloseUp App', context: context);
             },
             icon: Icon(Icons.share),
           ),
@@ -153,11 +153,11 @@ class AboutSettingsSection extends StatelessWidget {
         ListTile(
           leading: Icon(Icons.share, color: color.onSurfaceVariant),
           title: Text(
-            'Chia sẻ Locket',
+            'Chia sẻ CloseUp',
             style: AppFonts.style.bodyLarge.normal(context).bold(),
           ),
           onTap: () {
-            shareToApp('Locket App', context: context);
+            shareToApp('CloseUp App', context: context);
           },
         ),
         const SizedBox(height: 10),

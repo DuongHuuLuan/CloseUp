@@ -8,9 +8,9 @@ class FaqViewModel extends ChangeNotifier {
 
   final List<Map<String, String>> _faqs = const [
     {
-      'q': 'Locket Clone hoạt động như thế nào?',
+      'q': 'CloseUp hoạt động như thế nào?',
       'a':
-          'Locket Clone cho phép bạn gửi ảnh trực tiếp đến widget của bạn bè trong danh sách kết nối. Ảnh sẽ xuất hiện trên màn hình chính của họ thông qua widget mà không cần mở app.',
+          'CloseUp cho phép bạn gửi ảnh trực tiếp đến widget của bạn bè trong danh sách kết nối. Ảnh sẽ xuất hiện trên màn hình chính của họ thông qua widget mà không cần mở app.',
     },
     {
       'q': 'Làm sao để kết nối với bạn bè?',
@@ -74,7 +74,7 @@ class FaqViewModel extends ChangeNotifier {
       scheme: 'mailto',
       path: supportEmail,
       query: _encodeQueryParameters(<String, String>{
-        'subject': '[BÁO LỖI] Vấn đề cần hỗ trợ - Locket Clone',
+        'subject': '[BÁO LỖI] Vấn đề cần hỗ trợ - CloseUp',
         'body':
             'Mô tả chi tiết lỗi bạn gặp phải:\n\n1. Lỗi xảy ra khi nào/ở đâu:\n2. Các bước để tái hiện lỗi (nếu có):\n3. Ảnh màn hình/Video (Nếu có):\n----------------------------------------\nThông tin thiết bị:\n Phiên bản App: [Vui lòng điền phiên bản]\n',
       }),
