@@ -243,7 +243,7 @@ class PrivacyPolicyPage extends StatelessWidget {
         const SizedBox(height: 16),
         Center(
           child: Text(
-            '© 2025 Locket Clone. Tất cả các quyền được bảo lưu.',
+            '© 2025 CloseUp. Tất cả các quyền được bảo lưu.',
             style: AppFonts.style.bodySmall.variant(context),
             textAlign: TextAlign.center,
           ),

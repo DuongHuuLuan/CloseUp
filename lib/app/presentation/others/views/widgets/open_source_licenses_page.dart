@@ -198,7 +198,7 @@ class OpenSourceLicensesPage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Center(
         child: Text(
-          '© 2025 Locket Clone. Mã nguồn mở là nền tảng để phát triển.',
+          '© 2025 CloseUp. Mã nguồn mở là nền tảng để phát triển.',
           style: AppFonts.style.bodySmall.variant(context),
         ),
       ),
