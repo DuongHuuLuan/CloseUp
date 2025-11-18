@@ -13,7 +13,6 @@ class RemoteDataSource {
   final PocketBase _pb;
   String? get userId => _pb.authStore.record?.id;
 
-  // TODO(Test): Chỉ public trong giai đoạn test
   PocketBase get pb => _pb;
 
   final PocketAuthService authService;

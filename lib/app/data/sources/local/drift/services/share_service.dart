@@ -15,4 +15,9 @@ class DriftShareService extends DriftService {
       await (db.delete(shares)..where((s) => s.id.equals(id))).go();
     } catch (_) {}
   }
+
+  Future<List<String>> getIdList() async {
+    final results = await db.select(shares).get();
+    return results.map((row) => row.id).toList();
+  }
 }

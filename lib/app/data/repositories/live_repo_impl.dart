@@ -106,7 +106,7 @@ class LiveRepoImpl implements LiveRepository {
         case 'update':
           if (record != null) {
             logd('LiveRepoImpl', 'Post updated: ${record.id}');
-            await _local.postService.upsertPost(record.toPost().toRow());
+            await _local.postService.upsertPost([record.toPost()]);
           }
           break;
         case 'delete':
@@ -131,7 +131,7 @@ class LiveRepoImpl implements LiveRepository {
             );
 
             if (post != null) {
-              await _local.postService.upsertPost(post.toPost().toRow());
+              await _local.postService.upsertPost([post.toPost()]);
               await _local.shareService.upsertShare(record.toShare().toRow());
             }
           }
@@ -234,7 +234,7 @@ class LiveRepoImpl implements LiveRepository {
 
     for (final post in posts) {
       logd('LiveRepoImpl', 'Sync post: ${post.id}');
-      await _local.postService.upsertPost(post.toPost().toRow());
+      await _local.postService.upsertPost([post.toPost()]);
       oldPostIds.remove(post.id);
     }
 

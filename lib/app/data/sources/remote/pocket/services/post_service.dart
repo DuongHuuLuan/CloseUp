@@ -120,9 +120,21 @@ class PocketPostService extends PocketService {
     }
   }
 
-  Future<void> deletePost(String id) async {
+  Future<void> deleteMyPost(String postId) async {
     try {
-      await pb.collection(posts).delete(id);
-    } catch (_) {}
+      await pb.collection(posts).delete(postId);
+    } catch (e) {
+      print('Error deleting post: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteShare(String shareId) async {
+    try {
+      await pb.collection('shares').delete(shareId);
+    } catch (e) {
+      print('Error deleting share: $e');
+      rethrow;
+    }
   }
 }

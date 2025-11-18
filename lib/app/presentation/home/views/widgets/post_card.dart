@@ -7,6 +7,8 @@ import 'package:locket_clone/app/presentation/home/views/widgets/reply_input.dar
 import 'package:locket_clone/app/domain/models/share.dart'; // THÊM DÒNG NÀY
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
+import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
+import 'package:go_router/go_router.dart';
 
 class PostCard extends StatefulWidget {
   final PageController parentController;
@@ -123,6 +125,98 @@ class _PostCardState extends State<PostCard> {
     }
   }
 
+  void _onDeleteAction({
+    String? shareId,
+    String? postId,
+    required bool isMyPost,
+  }) async {
+    final homeViewModel = context.read<HomeViewModel>();
+    try {
+      if (isMyPost && postId != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                CircularProgressIndicator(color: Colors.white),
+                SizedBox(width: 16),
+                Text('Đang xóa bài đăng của bạn...'),
+              ],
+            ),
+            duration: Duration(minutes: 1),
+          ),
+        );
+        await homeViewModel.deleteMyPost(postId);
+        if (mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Row(
+                children: [
+                  Icon(Icons.check_circle, color: Colors.white),
+                  SizedBox(width: 10),
+                  Text('Đã xóa bài đăng của bạn thành công!'),
+                ],
+              ),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 3),
+            ),
+          );
+          context.goNamed('home');
+        }
+      } else if (!isMyPost && shareId != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                CircularProgressIndicator(color: Colors.white),
+                SizedBox(width: 16),
+                Text('Đang xóa bài đăng được chia sẻ...'),
+              ],
+            ),
+            duration: Duration(minutes: 1),
+          ),
+        );
+        await homeViewModel.deleteShare(shareId);
+        if (mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Row(
+                children: [
+                  Icon(Icons.check_circle, color: Colors.white),
+                  SizedBox(width: 10),
+                  Text('Đã xóa bài đăng được chia sẻ thành công!'),
+                ],
+              ),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 3),
+            ),
+          );
+          context.goNamed('home');
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Không thể xác định bài đăng để xóa.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Lỗi khi xóa bài đăng: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
   Map<String, int> _groupReactions(List<Share>? shares) {
     final Map<String, int> reactionMap = {};
     if (shares != null) {
@@ -169,19 +263,23 @@ class _PostCardState extends State<PostCard> {
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CustomPhotoCard(
-                          imagePath: post.imageUrl,
-                          width: cardWidth,
-                          height: cardHeight,
-                          borderRadius: 50,
-                          overlay: post.caption != null
-                              ? CustomButton(
-                                  label: post.caption,
-                                  btnWidth: 200,
-                                  btnHeight: 40,
-                                  onPressed: () {},
-                                )
-                              : null, // nếu rỗng thì không hiện gì
+                        Stack(
+                          children: [
+                            CustomPhotoCard(
+                              imagePath: post.imageUrl,
+                              width: cardWidth,
+                              height: cardHeight,
+                              borderRadius: 50,
+                              overlay: post.caption != null
+                                  ? CustomButton(
+                                      label: post.caption,
+                                      btnWidth: 200,
+                                      btnHeight: 40,
+                                      onPressed: () {},
+                                    )
+                                  : null, // nếu rỗng thì không hiện gì
+                            ),
+                          ],
                         ),
                         // EMOJI PICKER (CHẾ ĐỘ DỌC)
                         if (widget.postItem is PostReceivedItem)
@@ -424,19 +522,23 @@ class _PostCardState extends State<PostCard> {
                               flex: 3,
                               child: Align(
                                 alignment: Alignment.centerLeft,
-                                child: CustomPhotoCard(
-                                  imagePath: post.imageUrl,
-                                  width: cardWidth,
-                                  height: cardHeight,
-                                  borderRadius: 40,
-                                  overlay: post.caption != null
-                                      ? CustomButton(
-                                          label: post.caption,
-                                          btnWidth: 200,
-                                          btnHeight: 40,
-                                          onPressed: () {},
-                                        )
-                                      : null,
+                                child: Stack(
+                                  children: [
+                                    CustomPhotoCard(
+                                      imagePath: post.imageUrl,
+                                      width: cardWidth,
+                                      height: cardHeight,
+                                      borderRadius: 40,
+                                      overlay: post.caption != null
+                                          ? CustomButton(
+                                              label: post.caption,
+                                              btnWidth: 200,
+                                              btnHeight: 40,
+                                              onPressed: () {},
+                                            )
+                                          : null,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -470,9 +572,31 @@ class _PostCardState extends State<PostCard> {
                 child: orientation == Orientation.portrait
                     ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [BottomBar(imageUrl: post.imageUrl)],
+                        children: [
+                          BottomBar(
+                            imageUrl: post.imageUrl,
+                            shareId: (widget.postItem is PostReceivedItem)
+                                ? (widget.postItem as PostReceivedItem).share.id
+                                : null,
+                            postId: (widget.postItem is PostSentItem)
+                                ? (widget.postItem as PostSentItem).post.id
+                                : null,
+                            isMyPost: widget.postItem is PostSentItem,
+                            onDeleteAction: _onDeleteAction,
+                          ),
+                        ],
                       ) // giữa hoàn toàn theo chiều ngang
-                    : BottomBar(imageUrl: post.imageUrl),
+                    : BottomBar(
+                        imageUrl: post.imageUrl,
+                        shareId: (widget.postItem is PostReceivedItem)
+                            ? (widget.postItem as PostReceivedItem).share.id
+                            : null,
+                        postId: (widget.postItem is PostSentItem)
+                            ? (widget.postItem as PostSentItem).post.id
+                            : null,
+                        isMyPost: widget.postItem is PostSentItem,
+                        onDeleteAction: _onDeleteAction,
+                      ),
               ),
             ),
           ],

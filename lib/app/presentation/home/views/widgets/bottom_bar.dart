@@ -12,16 +12,23 @@ import 'package:share_plus/share_plus.dart';
 
 class BottomBar extends StatelessWidget {
   final String? imageUrl;
-  final String? shareId; // New: Pass shareId for emoji reactions
-  final Function(String emoji)?
-  onEmojiSelected; // New: Callback for emoji selection
+  final String? shareId;
+  final String? postId;
+  final bool isMyPost;
+  final Function(String emoji)? onEmojiSelected;
 
   const BottomBar({
     super.key,
     this.imageUrl,
-    this.shareId, // New
-    this.onEmojiSelected, // New
+    this.shareId,
+    this.postId,
+    this.isMyPost = false,
+    this.onEmojiSelected,
+    this.onDeleteAction,
   });
+
+  final Function({String? shareId, String? postId, required bool isMyPost})?
+  onDeleteAction;
 
   Future<void> _saveImage(BuildContext context) async {
     if (imageUrl == null || imageUrl!.isEmpty) {
@@ -262,6 +269,31 @@ class BottomBar extends StatelessWidget {
                         }
                       },
                     ),
+
+                    if (onDeleteAction != null &&
+                        (shareId != null || postId != null))
+                      ListTile(
+                        leading: Icon(
+                          Icons.delete_forever,
+                          color: AppThemes.colors(context).error,
+                        ),
+                        title: Text(
+                          isMyPost
+                              ? 'Xóa bài đăng của tôi'
+                              : 'Xóa bài đăng được chia sẻ',
+                          style: TextStyle(
+                            color: AppThemes.colors(context).onSurface,
+                          ),
+                        ),
+                        onTap: () {
+                          Navigator.pop(context); // Close the bottom sheet
+                          onDeleteAction!(
+                            shareId: shareId,
+                            postId: postId,
+                            isMyPost: isMyPost,
+                          );
+                        },
+                      ),
 
                     SizedBox(height: 10),
                     TextButton(
