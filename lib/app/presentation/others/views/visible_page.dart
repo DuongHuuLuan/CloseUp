@@ -50,7 +50,7 @@ class VisiblePage extends StatelessWidget {
 
               const SizedBox(height: 15),
               Text(
-                'Khi tắt, những người dùng CloseUp khác sẽ không thể tìm thấy tài khaorn của bạn bằng tên người dùng hoặc thêm bạn qua closeup.cam/kanic.',
+                'Khi tắt, những người dùng CloseUp khác sẽ không thể tìm thấy tài khoản của bạn bằng tên người dùng hoặc thêm bạn qua closeup.cam/kanic.',
                 style: AppFonts.style.bodyLarge
                     .normal(context)
                     .variant(context),
