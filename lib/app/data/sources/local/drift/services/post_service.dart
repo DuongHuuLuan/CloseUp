@@ -23,8 +23,9 @@ class DriftPostService extends DriftService {
             innerJoin(profiles, profiles.id.equalsExp(posts.posterId)),
             leftOuterJoin(shares, shares.postId.equalsExp(posts.id)),
           ])
-          ..orderBy([OrderingTerm.desc(posts.createdAt)])
-          ..groupBy([posts.id]);
+          ..where(posts.posterId.equals(userId))
+          ..orderBy([OrderingTerm.desc(posts.createdAt)]);
+
     return q.watch().map((rows) {
       final Map<String, (PostData, ProfileData, List<ShareData>)> grouped = {};
 
@@ -32,13 +33,20 @@ class DriftPostService extends DriftService {
         final post = row.readTable(posts);
         final user = row.readTable(profiles);
         final share = row.readTableOrNull(shares);
-        final entry = grouped.putIfAbsent(post.id, () => (post, user, []));
-        if (share != null) entry.$3.add(share);
+
+        final entry = grouped.putIfAbsent(
+          post.id,
+          () => (post, user, <ShareData>[]),
+        );
+
+        if (share != null) {
+          entry.$3.add(share);
+        }
       }
 
-      return grouped.values.map((r) {
-        return (post: r.$1, user: r.$2, shares: r.$3);
-      }).toList();
+      return grouped.values
+          .map((r) => (post: r.$1, user: r.$2, shares: r.$3))
+          .toList();
     });
   }
 
