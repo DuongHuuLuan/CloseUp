@@ -18,9 +18,7 @@ class HistoryPage extends StatelessWidget {
     final Map<String, List<Post>> grouped = {};
 
     for (final post in sortedPosts) {
-      final monthKey = DateFormat(
-        'MMMM yyyy',
-      ).format(post.createdAt); // Ví dụ: "Tháng 11 2025"
+      final monthKey = DateFormat('MMMM yyyy').format(post.createdAt);
       grouped.putIfAbsent(monthKey, () => []).add(post);
     }
 
@@ -100,11 +98,17 @@ class HistoryPage extends StatelessWidget {
                                     final sentRecord = vm.sentPosts.firstWhere(
                                       (r) => r.post.id == post.id,
                                     );
+                                    print(
+                                      "DIMEMAY ${sentRecord.shares.length}",
+                                    );
 
                                     context.pushNamed(
                                       'post_detail',
-                                      extra:
-                                          sentRecord, // ĐÚNG: truyền cả post + user + shares
+                                      extra: (
+                                        post: sentRecord.post,
+                                        user: sentRecord.profile,
+                                        shares: sentRecord.shares,
+                                      ),
                                     );
                                   },
                                   child: CustomPhotoCard(
