@@ -36,6 +36,7 @@ class FriendViewModel extends ChangeNotifier {
     final Map<String, RelationItem> sentRequests = {};
 
     final List<RelationItem> processedItems = [];
+    
     for (var item in items) {
       final originalProfile = item.profile;
       String? cachedAvatarUrl = originalProfile.avatarUrl;
@@ -47,8 +48,6 @@ class FriendViewModel extends ChangeNotifier {
         );
       }
 
-      // Assuming Profile has a copyWith method for immutability.
-      // If Profile is mutable or doesn't have copyWith, this line might need adjustment.
       final updatedProfile = originalProfile.copyWith(
         avatarUrl: cachedAvatarUrl,
       );

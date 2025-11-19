@@ -11,6 +11,6 @@ abstract class RelationRepository {
   Future<void> removeFriend(String relationId);
   Future<void> blockFriend(Relation relation);
   Future<void> blockUser(String partnerId);
-  Future<void> unblockUser(String partnerId);
+  Future<void> unblockUser(String relationId);
   Future<void> cancelRequest(String relationId);
 }

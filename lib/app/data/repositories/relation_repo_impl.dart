@@ -125,7 +125,8 @@ class RelationRepoImpl implements RelationRepository {
   }
 
   @override
-  Future<void> unblockUser(String partnerId) {
-    return _remote.relationService.deleteRelation(partnerId);
+  Future<void> unblockUser(String relationId) {
+    if (_userId == null) return Future.value();
+    return _remote.relationService.deleteRelation(relationId);
   }
 }

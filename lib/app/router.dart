@@ -34,6 +34,7 @@ import 'package:locket_clone/app/presentation/others/viewmodels/open_source_vm.d
 import 'package:locket_clone/app/presentation/others/viewmodels/privacy_vm.dart';
 import 'package:locket_clone/app/presentation/others/viewmodels/terms_vm.dart';
 import 'package:locket_clone/app/presentation/others/views/about_page.dart';
+import 'package:locket_clone/app/presentation/others/views/blocked_page.dart';
 import 'package:locket_clone/app/presentation/others/views/visible_page.dart';
 import 'package:locket_clone/app/presentation/others/views/widgets/open_source_licenses_page.dart';
 import 'package:locket_clone/app/presentation/others/views/widgets/privacy_policy_page.dart';
@@ -244,6 +245,7 @@ class AppRouter {
       pageBuilder: (context, state) {
         final authRepo = context.read<AuthRepository>();
         final profileRepo = context.read<ProfileRepository>();
+        final relationRepo = context.read<RelationRepository>();
         final otherRepo = context.read<OtherRepository>();
         return buildPageWithTransition(
           context: context,
@@ -251,7 +253,12 @@ class AppRouter {
           type: TransitionType.slide, // Sử dụng hiệu ứng mặc định
           transitionDuration: const Duration(milliseconds: 500),
           child: ChangeNotifierProvider(
-            create: (_) => SettingsViewModel(authRepo, profileRepo, otherRepo),
+            create: (_) => SettingsViewModel(
+              authRepo,
+              profileRepo,
+              relationRepo,
+              otherRepo,
+            ),
             child: const SettingPage(),
           ),
         );
@@ -273,6 +280,7 @@ class AppRouter {
           pageBuilder: (context, state) {
             final authRepo = context.read<AuthRepository>();
             final profileRepo = context.read<ProfileRepository>();
+            final relationRepo = context.read<RelationRepository>();
             final otherRepo = context.read<OtherRepository>();
             // hiệu ứng slide từ phải sang trái
             return buildPageWithTransition(
@@ -280,8 +288,12 @@ class AppRouter {
               state: state,
               type: TransitionType.slide,
               child: ChangeNotifierProvider(
-                create: (_) =>
-                    SettingsViewModel(authRepo, profileRepo, otherRepo),
+                create: (_) => SettingsViewModel(
+                  authRepo,
+                  profileRepo,
+                  relationRepo,
+                  otherRepo,
+                ),
                 child: const InstalledPluginsPage(),
               ),
             );
@@ -293,6 +305,7 @@ class AppRouter {
           pageBuilder: (context, state) {
             final authRepo = context.read<AuthRepository>();
             final profileRepo = context.read<ProfileRepository>();
+            final relationRepo = context.read<RelationRepository>();
             final otherRepo = context.read<OtherRepository>();
             // hiệu ứng phóng to
             return buildPageWithTransition(
@@ -301,8 +314,12 @@ class AppRouter {
               type: TransitionType.scale,
               transitionDuration: const Duration(milliseconds: 500),
               child: ChangeNotifierProvider(
-                create: (_) =>
-                    SettingsViewModel(authRepo, profileRepo, otherRepo),
+                create: (_) => SettingsViewModel(
+                  authRepo,
+                  profileRepo,
+                  relationRepo,
+                  otherRepo,
+                ),
                 child: const BugReportPage(),
               ),
             );
@@ -314,6 +331,7 @@ class AppRouter {
           pageBuilder: (context, state) {
             final authRepo = context.read<AuthRepository>();
             final profileRepo = context.read<ProfileRepository>();
+            final relationRepo = context.read<RelationRepository>();
             final otherRepo = context.read<OtherRepository>();
             return buildPageWithTransition(
               context: context,
@@ -321,8 +339,12 @@ class AppRouter {
               type: TransitionType.scale, // hiệu ứng phóng to
               transitionDuration: const Duration(milliseconds: 500),
               child: ChangeNotifierProvider(
-                create: (_) =>
-                    SettingsViewModel(authRepo, profileRepo, otherRepo),
+                create: (_) => SettingsViewModel(
+                  authRepo,
+                  profileRepo,
+                  relationRepo,
+                  otherRepo,
+                ),
                 child: const ProposalPage(),
               ),
             );
@@ -350,15 +372,39 @@ class AppRouter {
           pageBuilder: (context, state) {
             final authRepo = context.read<AuthRepository>();
             final profileRepo = context.read<ProfileRepository>();
+            final relationRepo = context.read<RelationRepository>();
             final otherRepo = context.read<OtherRepository>();
             return buildPageWithTransition(
               context: context,
               state: state,
               child: ChangeNotifierProvider(
-                create: (_) =>
-                    SettingsViewModel(authRepo, profileRepo, otherRepo),
+                create: (_) => SettingsViewModel(
+                  authRepo,
+                  profileRepo,
+                  relationRepo,
+                  otherRepo,
+                ),
                 child: VisiblePage(),
               ),
+            );
+          },
+        ),
+        GoRoute(
+          path: 'blocked',
+          name: 'blocked',
+          builder: (context, state) {
+            final authRepo = context.read<AuthRepository>();
+            final profileRepo = context.read<ProfileRepository>();
+            final relationRepo = context.read<RelationRepository>();
+            final otherRepo = context.read<OtherRepository>();
+            return ChangeNotifierProvider(
+              create: (_) => SettingsViewModel(
+                authRepo,
+                profileRepo,
+                relationRepo,
+                otherRepo,
+              ),
+              child: const BlockedPage(),
             );
           },
         ),
@@ -490,13 +536,19 @@ class AppRouter {
       pageBuilder: (context, state) {
         final authRepo = context.read<AuthRepository>();
         final profileRepo = context.read<ProfileRepository>();
+        final relationRepo = context.read<RelationRepository>();
         final otherRepo = context.read<OtherRepository>();
         // hieu ung mac dinh
         return buildPageWithTransition(
           context: context,
           state: state,
           child: ChangeNotifierProvider(
-            create: (_) => SettingsViewModel(authRepo, profileRepo, otherRepo),
+            create: (_) => SettingsViewModel(
+              authRepo,
+              profileRepo,
+              relationRepo,
+              otherRepo,
+            ),
             child: const PluginPage(),
           ),
         );

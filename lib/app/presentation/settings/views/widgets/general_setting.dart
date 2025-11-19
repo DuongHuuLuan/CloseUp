@@ -57,7 +57,7 @@ class GeneralSetting extends StatelessWidget {
               onPressed: vm.isLoading
                   ? null
                   : () async {
-                      await vm.updateUserName(
+                      await vm.updateName(
                         firstName: firstController.text,
                         lastName: lastController.text,
                       );

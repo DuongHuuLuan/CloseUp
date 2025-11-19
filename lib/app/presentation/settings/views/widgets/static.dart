@@ -152,6 +152,16 @@ class PrivateSettingsSection extends StatelessWidget {
 
         const SizedBox(height: 10),
         ListTile(
+          leading: Icon(Icons.block, color: color.onSurfaceVariant),
+          title: Text(
+            'Tài khoản bị chặn',
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
+          ),
+          onTap: () {
+            context.goNamed('blocked');
+          },
+        ),
+        ListTile(
           leading: Icon(Icons.visibility, color: color.onSurfaceVariant),
           title: Text(
             'Hiển thị tài khoản',

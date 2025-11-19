@@ -120,6 +120,18 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
+  Future<void> updateUsername(Profile profile, String newUsername) async {
+    if (_userId == null) return;
+
+    final profileUpdate = profile.copyWith(username: newUsername);
+
+    return _remote.profileService.updateProfile(
+      profileUpdate.profileId,
+      profileUpdate.toJson(),
+    );
+  }
+
+  @override
   Future<void> changeVisible(Profile profile, bool isVisible) async {
     if (_userId == null) return;
 

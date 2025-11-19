@@ -3,23 +3,30 @@ import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/domain/models/plugin.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/models/user.dart';
 import 'package:locket_clone/app/domain/repositories/auth_repo.dart';
 import 'package:locket_clone/app/domain/repositories/other_repo.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 
 class SettingsViewModel extends ChangeNotifier {
   final AuthRepository authRepo;
   final ProfileRepository profileRepo;
+  final RelationRepository relationRepo;
   final OtherRepository otherRepo;
 
   StreamSubscription<Profile?>? _profileSubscription;
+  StreamSubscription<List<RelationItem>>? _blockedUsersSubscription;
 
   User? _user;
   User? get user => _user;
 
   Profile? _profile;
   Profile? get profile => _profile;
+
+  List<RelationItem> _blockedUsers = [];
+  List<RelationItem> get blockedUsers => _blockedUsers;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -33,10 +40,27 @@ class SettingsViewModel extends ChangeNotifier {
   List<PluginModel> _availablePlugin = [];
   List<PluginModel> get availablePlugins => _availablePlugin;
 
-  SettingsViewModel(this.authRepo, this.profileRepo, this.otherRepo) {
+  SettingsViewModel(
+    this.authRepo,
+    this.profileRepo,
+    this.relationRepo,
+    this.otherRepo,
+  ) {
     _profileSubscription = profileRepo.watchMyProfile().listen((data) {
       logd('SettingsViewModel', 'Profile updated: ${data?.id}');
       _profile = data;
+      notifyListeners();
+    });
+    _blockedUsersSubscription = relationRepo.watchRelations().listen((data) {
+      logd('SettingsViewModel', 'Blocked users updated: ${data.length}');
+      _blockedUsers = data
+          .where(
+            (item) =>
+                (item.relation.status == RelationStatus.aBlock ||
+                    item.relation.status == RelationStatus.bBlock) &&
+                item.profile.id != _user?.id,
+          )
+          .toList();
       notifyListeners();
     });
     load();
@@ -83,7 +107,7 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> updateUserName({
+  Future<void> updateName({
     required String firstName,
     required String lastName,
   }) async {
@@ -91,7 +115,6 @@ class SettingsViewModel extends ChangeNotifier {
 
     _isLoading = true;
     _errorMessage = null;
-    // notifyListeners();
 
     try {
       await profileRepo.updateName(_profile!, firstName, lastName);
@@ -111,6 +134,22 @@ class SettingsViewModel extends ChangeNotifier {
     try {
       logd('Email', email);
       await profileRepo.updateEmail(newEmail: email);
+    } catch (error) {
+      _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateUsername({required String username}) async {
+    if (_profile == null) return;
+
+    _isLoading = true;
+
+    try {
+      logd('Username', username);
+      await profileRepo.updateUsername(_profile!, username);
     } catch (error) {
       _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
     } finally {
@@ -155,6 +194,15 @@ class SettingsViewModel extends ChangeNotifier {
     } catch (error) {
       _errorMessage = 'Xóa tài khoản thất bại: ${error.toString()}';
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> unblockUser(Relation relation) async {
+    try {
+      await relationRepo.unblockUser(relation.id);
+    } catch (error) {
+      _errorMessage = 'Mở chặn thất bại: ${error.toString()}';
       notifyListeners();
     }
   }
@@ -248,6 +296,7 @@ class SettingsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _profileSubscription?.cancel();
+    _blockedUsersSubscription?.cancel();
     super.dispose();
   }
 }
