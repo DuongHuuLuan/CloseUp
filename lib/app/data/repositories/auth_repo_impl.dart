@@ -87,6 +87,11 @@ class AuthRepoImpl implements AuthRepository {
   }
 
   @override
+  Future<void> changePassword(String email) async {
+    await remote.authService.requestPasswordReset(email);
+  }
+
+  @override
   Future<void> deleteAccount(User user) async {
     final currentUser = remote.authService.getUserFromStore();
     if (currentUser != null) {

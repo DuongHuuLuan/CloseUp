@@ -111,6 +111,12 @@ class PocketAuthService extends PocketService {
     } catch (_) {}
   }
 
+  Future<void> requestPasswordReset(String email) async {
+    try {
+      await pb.collection(users).requestPasswordReset(email);
+    } catch (_) {}
+  }
+
   Future<void> deleteUser(String userId) async {
     try {
       await pb.collection(users).delete(userId);
