@@ -22,6 +22,15 @@ class NetworkException extends AppException {
   });
 }
 
+class ConnectionException extends AppException {
+  const ConnectionException({
+    super.title = 'Connection Error',
+    super.message = 'Failed to connect to the server. Please try again later.',
+    super.cause,
+    super.stackTrace,
+  });
+}
+
 class SignupException extends AppException {
   const SignupException({
     super.title = 'Signup Error',

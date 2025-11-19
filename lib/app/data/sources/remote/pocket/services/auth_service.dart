@@ -1,4 +1,5 @@
 import 'package:locket_clone/app/core/errors/exceptions.dart';
+import 'package:locket_clone/app/core/helpers/internet_helper.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/service.dart';
 import 'package:pocketbase/pocketbase.dart';
 
@@ -20,7 +21,13 @@ class PocketAuthService extends PocketService {
     } catch (error) {
       if (error is ClientException) {
         if (error.statusCode == 0) {
-          throw NetworkException();
+          final isNetworkActive = await checkNetworkActive();
+          final isNetworkAvailable = await checkNetworkAvailable();
+          if (!isNetworkActive || !isNetworkAvailable) {
+            throw NetworkException();
+          } else {
+            throw ConnectionException();
+          }
         }
 
         if (error.statusCode >= 400 && error.statusCode < 500) {
@@ -44,7 +51,13 @@ class PocketAuthService extends PocketService {
     } catch (error) {
       if (error is ClientException) {
         if (error.statusCode == 0) {
-          throw NetworkException();
+          final isNetworkActive = await checkNetworkActive();
+          final isNetworkAvailable = await checkNetworkAvailable();
+          if (!isNetworkActive || !isNetworkAvailable) {
+            throw NetworkException();
+          } else {
+            throw ConnectionException();
+          }
         }
 
         if (error.statusCode >= 400 && error.statusCode < 500) {
@@ -65,7 +78,13 @@ class PocketAuthService extends PocketService {
     } catch (error) {
       if (error is ClientException) {
         if (error.statusCode == 0) {
-          throw NetworkException();
+          final isNetworkActive = await checkNetworkActive();
+          final isNetworkAvailable = await checkNetworkAvailable();
+          if (!isNetworkActive || !isNetworkAvailable) {
+            throw NetworkException();
+          } else {
+            throw ConnectionException();
+          }
         }
 
         if (error.statusCode >= 400 && error.statusCode < 500) {
