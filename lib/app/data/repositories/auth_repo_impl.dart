@@ -100,8 +100,9 @@ class AuthRepoImpl implements AuthRepository {
     final user = getUserFromStore();
     if (user == null) return false;
     final hasProfileLocal = await local.profileService.hasProfile(user.id);
+    if (hasProfileLocal) return true;
     final hasProfileRemote = await remote.profileService.hasProfile(user.id);
-    return hasProfileLocal || hasProfileRemote;
+    return hasProfileRemote;
   }
 
   @override
