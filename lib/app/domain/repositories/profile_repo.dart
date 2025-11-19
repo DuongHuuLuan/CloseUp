@@ -11,5 +11,6 @@ abstract class ProfileRepository {
   Future<void> changeAvatar(Profile profile, String avatarPath);
   Future<void> updateUsername(Profile profile, String username);
   Future<void> changeVisible(Profile profile, bool isVisible);
+  Future<void> changePassword({required String newEmail});
   Future<void> deleteProfile(Profile profile);
 }

@@ -144,6 +144,11 @@ class ProfileRepoImpl implements ProfileRepository {
   }
 
   @override
+  Future<void> changePassword({required String newEmail}) async {
+    await _remote.authService.requestPasswordReset(newEmail);
+  }
+
+  @override
   Future<void> deleteProfile(Profile profile) async {
     if (_userId == null) return;
 

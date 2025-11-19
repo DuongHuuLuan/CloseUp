@@ -1,7 +1,9 @@
 import 'dart:developer' show log;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/errors/exceptions.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/core/utils/dialog_utils.dart';
 import 'package:locket_clone/app/presentation/auth/viewmodels/auth_vm.dart';
 import 'package:locket_clone/app/router.dart';
@@ -17,6 +19,99 @@ class AuthCard extends StatefulWidget {
 }
 
 class _AuthCardState extends State<AuthCard> {
+  void _showEditEmailDialog(BuildContext context, AuthViewModel vm) {
+    final emailController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(
+            'Gửi yêu cầu lấy lại mật khẩu',
+            style: AppFonts.style.title.normal(dialogContext),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Chúng tôi sẽ gửi liên kết lấy lại mật khẩu đến địa chỉ email hiện tại của bạn:',
+                style: AppFonts.style.bodyLarge
+                    .normal(dialogContext)
+                    .variant(dialogContext),
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: 'Nhập địa chỉ email của bạn',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              onPressed: () => dialogContext.pop(),
+              icon: Text(
+                'Hủy',
+                style: AppFonts.style.bodyLarge.normal(dialogContext),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                try {
+                  await vm.repo.changePassword(emailController.text);
+                  if (dialogContext.mounted) {
+                    dialogContext.pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ' Yêu cầu đã được gửi! Vui lòng kiểm tra hộp thư đến (${emailController.text}) để xác nhận.',
+                        ),
+                        backgroundColor: AppThemes.colors(context).primary,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (dialogContext.mounted) {
+                    dialogContext.pop();
+                    String errorMessage = 'Đã xảy ra lỗi không xác định.';
+                    if (e.toString().contains('Email không hợp lệ')) {
+                      errorMessage = 'Email không hợp lệ hoặc đã được sử dụng.';
+                    } else if (e.toString().contains('Lỗi Mạng')) {
+                      errorMessage = 'Không có kết nối mạng.';
+                    }
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Lỗi: $errorMessage'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: Text(
+                'Gửi Yêu Cầu',
+                style:
+                    // AppFonts.style.bodyLarge
+                    //       .normal(dialogContext)
+                    //       .variant(dialogContext)
+                    AppFonts.style.bodyLarge
+                        .normal(dialogContext)
+                        .primary(dialogContext),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   final GlobalKey<FormState> _formKey = GlobalKey();
   AuthMode _authMode = AuthMode.login;
   final Map<String, String> _authData = {'email': '', 'password': ''};
@@ -125,6 +220,14 @@ class _AuthCardState extends State<AuthCard> {
                   },
                 ),
                 _buildAuthModeSwitchButton(),
+
+                TextButton(
+                  onPressed: () {
+                    final vm = context.read<AuthViewModel>();
+                    _showEditEmailDialog(context, vm);
+                  },
+                  child: Text('Quên mật khẩu'),
+                ),
               ],
             ),
           ),

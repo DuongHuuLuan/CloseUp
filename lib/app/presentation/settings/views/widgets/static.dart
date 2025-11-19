@@ -9,40 +9,6 @@ import 'package:locket_clone/app/presentation/settings/views/widgets/review_app_
 import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 import 'package:provider/provider.dart';
 
-// class GoldSubscriptionButton extends StatelessWidget {
-//   const GoldSubscriptionButton({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return ElevatedButton(
-//       onPressed: () {},
-//       style: ElevatedButton.styleFrom(
-//         backgroundColor: AppColors.secondary,
-//         elevation: 0,
-//         shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(30),
-//           side: const BorderSide(color: AppColors.primary, width: 3),
-//         ),
-//         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-//       ),
-//       child: Row(
-//         mainAxisAlignment: MainAxisAlignment.start,
-//         children: [
-//           Icon(Icons.favorite, color: AppColors.gold, size: 34),
-//           const SizedBox(width: 10),
-//           Column(
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               Text('Get Locket Gold', style: AppFonts.style.headlineSmall),
-//               Text('Unlock the best of Locket', style: AppFonts.style.body),
-//             ],
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
 class InviteFriendsSection extends StatelessWidget {
   const InviteFriendsSection({super.key});
 

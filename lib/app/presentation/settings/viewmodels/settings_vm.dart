@@ -169,6 +169,17 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> changePassword(String email) async {
+    _isLoading = true;
+    try {
+      await profileRepo.changePassword(newEmail: email);
+    } catch (error) {
+      _errorMessage = 'Cập nhật thất bại: ${error.toString()}';
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     _isLoading = true;
     notifyListeners();

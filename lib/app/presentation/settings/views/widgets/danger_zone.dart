@@ -8,6 +8,99 @@ import 'package:locket_clone/app/core/styles/themes.dart';
 class DangerZoneSection extends StatelessWidget {
   const DangerZoneSection({super.key});
 
+  void _showEditEmailDialog(BuildContext context, SettingsViewModel vm) {
+    final email = vm.user?.email ?? '';
+
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(
+            'Gửi yêu cầu đặt lại mật khẩu',
+            style: AppFonts.style.title.normal(dialogContext),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Chúng tôi sẽ gửi liên kết đặt lại mật khẩu đến địa chỉ email hiện tại của bạn:',
+                style: AppFonts.style.bodyLarge
+                    .normal(dialogContext)
+                    .variant(dialogContext),
+              ),
+              const SizedBox(height: 10),
+              // Hiển thị email hiện tại
+              Text(
+                email,
+                style: AppFonts.style.bodyLarge.normal(dialogContext).bold(),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              onPressed: vm.isLoading ? null : () => dialogContext.pop(),
+              icon: Text(
+                'Hủy',
+                style: AppFonts.style.bodyLarge.normal(dialogContext),
+              ),
+            ),
+            TextButton(
+              onPressed: vm.isLoading
+                  ? null
+                  : () async {
+                      try {
+                        await vm.changePassword(email);
+                        if (dialogContext.mounted) {
+                          dialogContext.pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ' Yêu cầu đã được gửi! Vui lòng kiểm tra hộp thư đến (${email}) để xác nhận.',
+                              ),
+                              backgroundColor: AppThemes.colors(
+                                context,
+                              ).primary,
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (dialogContext.mounted) {
+                          dialogContext.pop();
+                          String errorMessage = 'Đã xảy ra lỗi không xác định.';
+                          if (e.toString().contains('Email không hợp lệ')) {
+                            errorMessage =
+                                'Email không hợp lệ hoặc đã được sử dụng.';
+                          } else if (e.toString().contains('Lỗi Mạng')) {
+                            errorMessage = 'Không có kết nối mạng.';
+                          }
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Lỗi: $errorMessage'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      }
+                    },
+              child: Text(
+                vm.isLoading ? 'Đang lưu...' : 'Gửi Yêu Cầu',
+                style: vm.isLoading
+                    ? AppFonts.style.bodyLarge
+                          .normal(dialogContext)
+                          .variant(dialogContext)
+                    : AppFonts.style.bodyLarge
+                          .normal(dialogContext)
+                          .primary(dialogContext),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = AppThemes.colors(context);
@@ -65,6 +158,17 @@ class DangerZoneSection extends StatelessWidget {
             if (confirmDelete) {
               await vm.deleteAccount();
             }
+          },
+        ),
+
+        ListTile(
+          leading: Icon(Icons.lock_reset, color: color.onSurfaceVariant),
+          title: Text(
+            'Đổi mật khẩu',
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
+          ),
+          onTap: () {
+            return _showEditEmailDialog(context, vm);
           },
         ),
 

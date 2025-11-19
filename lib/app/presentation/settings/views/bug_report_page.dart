@@ -118,17 +118,6 @@ class _BugReportPageState extends State<BugReportPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Container(
-                        //   width: 40,
-                        //   height: 4,
-                        //   margin: const EdgeInsets.only(top: 8, bottom: 16),
-                        //   decoration: BoxDecoration(
-                        //     color:
-                        //         Theme.of(context).brightness == Brightness.dark
-                        //         ? const Color(0xFF333333)
-                        //         : const Color(0xFFE0E0E0),
-                        //   ),
-                        // ),
                         Text(
                           'Báo cáo sự cố',
                           style: AppFonts.style.headline.normal(context).bold(),
