@@ -16,6 +16,7 @@ class PostDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("DUMANO ${sentPost.shares.length}");
     final post = sentPost.post;
     final user = sentPost.user;
     final shares = sentPost.shares;
@@ -32,15 +33,13 @@ class PostDetailPage extends StatelessWidget {
     final String displayName = '${user.firstName} ${user.lastName}'.trim();
     final String fallbackName = user.username;
 
-    final file = File(post.imageUrl!); // vẫn dùng imageUrl như local path
+    final file = File(post.imageUrl);
     final bool fileExists = file.existsSync();
 
     final bool hasCaption =
         post.caption != null && post.caption!.trim().isNotEmpty;
     return Scaffold(
-      backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close, color: Colors.white, size: 28),

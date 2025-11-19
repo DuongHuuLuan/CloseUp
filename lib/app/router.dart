@@ -156,10 +156,11 @@ class AppRouter {
       pageBuilder: (context, state) {
         final sentPost =
             state.extra as ({Post post, Profile user, List<Share> shares});
+
         return buildPageWithTransition(
           context: context,
           state: state,
-          type: TransitionType.fade, // hiệu ứng mờ dần
+          type: TransitionType.fade,
           transitionDuration: const Duration(milliseconds: 500),
           child: PostDetailPage(sentPost: sentPost),
         );

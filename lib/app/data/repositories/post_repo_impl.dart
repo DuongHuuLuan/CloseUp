@@ -65,7 +65,7 @@ class PostRepoImpl implements PostRepository {
 
   @override
   Future<List<PostSentItem>> getPostsSent() {
-    return watchPostsSent().first;
+    return watchPostsSent().last;
   }
 
   Future<void> syncPosts() async {

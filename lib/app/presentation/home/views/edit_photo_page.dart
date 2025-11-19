@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
@@ -39,6 +40,7 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
   late final TextEditingController _captionController;
   final List<Sticker> _stickers = [];
   Sticker? _selectedSticker;
+  bool _isLoading = false; // Add loading state
 
   double _previewWidth = 300;
   double _previewHeight = 300;
@@ -160,9 +162,14 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
   // --- MAIN BUILD ---
   @override
   Widget build(BuildContext context) {
+    final colors = AppThemes.colors(context);
+    final theme = AppThemes.theme(context);
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -190,76 +197,95 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                   btnHeight: 40,
                   btnWidth: 40,
                   radius: 20,
-                  onPressed: () async {
-                    final editedPath = await _saveEditedImage();
-                    if (editedPath.isEmpty) {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Lưu thất bại')),
-                      );
-                      return;
-                    }
+                  onPressed: _isLoading
+                      ? null
+                      : () async {
+                          setState(() {
+                            _isLoading = true;
+                          });
+                          try {
+                            final editedPath = await _saveEditedImage();
+                            if (editedPath.isEmpty) {
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Lưu thất bại')),
+                              );
+                              return;
+                            }
 
-                    final postRepo = context.read<PostRepository>();
-                    final profileRepo = context.read<ProfileRepository>();
-                    final Profile? myProfile = await profileRepo.getMyProfile();
-                    if (!mounted || myProfile == null) return;
+                            final postRepo = context.read<PostRepository>();
+                            final profileRepo = context
+                                .read<ProfileRepository>();
+                            final Profile? myProfile = await profileRepo
+                                .getMyProfile();
+                            if (!mounted || myProfile == null) return;
 
-                    final File imageFileForUpload = File(editedPath);
+                            final File imageFileForUpload = File(editedPath);
 
-                    Post post = Post(
-                      posterId: myProfile.id,
-                      imageUrl: '',
-                      caption: _captionController.text.trim().isNotEmpty
-                          ? _captionController.text.trim()
-                          : null,
-                      createdAt: DateTime.now(),
-                      updatedAt: DateTime.now(),
-                    );
+                            Post post = Post(
+                              posterId: myProfile.id,
+                              imageUrl: '',
+                              caption: _captionController.text.trim().isNotEmpty
+                                  ? _captionController.text.trim()
+                                  : null,
+                              createdAt: DateTime.now(),
+                              updatedAt: DateTime.now(),
+                            );
 
-                    post = await postRepo.upsert(post, imageFileForUpload);
+                            post = await postRepo.upsert(
+                              post,
+                              imageFileForUpload,
+                            );
 
-                    final List<Profile> receivers = _sendToAll
-                        ? _allFriends
-                        : _selectedFriends;
-                    final now = DateTime.now().millisecondsSinceEpoch;
-                    final random = Random();
-                    debugPrint(
-                      '🟢 [SHARE] Receivers count: ${receivers.length}',
-                    );
-                    for (var r in receivers) {
-                      debugPrint('🟢 [SHARE] Receiver id: ${r.id}');
-                    }
-                    for (int i = 0; i < receivers.length; i++) {
-                      final receiver = receivers[i];
-                      final share = Share(
-                        id: '${now}_${random.nextInt(999999)}_$i', // đảm bảo khác nhau trong vòng lặp
-                        postId: post.id!,
-                        receiverId: receiver.id,
-                        emoji: null,
-                        createdAt: DateTime.now(),
-                        updatedAt: DateTime.now(),
-                      );
+                            final List<Profile> receivers = _sendToAll
+                                ? _allFriends
+                                : _selectedFriends;
+                            final now = DateTime.now().millisecondsSinceEpoch;
+                            final random = Random();
 
-                      try {
-                        await postRepo.insertShare(share);
+                            for (int i = 0; i < receivers.length; i++) {
+                              final receiver = receivers[i];
+                              final share = Share(
+                                id: '${now}_${random.nextInt(999999)}_$i', // đảm bảo khác nhau trong vòng lặp
+                                postId: post.id!,
+                                receiverId: receiver.id,
+                                emoji: null,
+                                createdAt: DateTime.now(),
+                                updatedAt: DateTime.now(),
+                              );
 
-                        print('✅ Share inserted for receiver: ${receiver.id}');
-                      } catch (e, st) {
-                        print('❌ Failed to insert share: $e\n$st');
-                      }
-                    }
+                              try {
+                                await postRepo.insertShare(share);
+                              } catch (e, st) {
+                                debugPrint("Share insert error: $e, $st");
+                              }
+                            }
 
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Đã lưu bài post thành công'),
-                      ),
-                    );
-                    context.pop();
-                  },
-                  icon: Icons.check,
-                  iconColor: Colors.white,
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Đã lưu bài post thành công'),
+                              ),
+                            );
+                            context.pop();
+                          } finally {
+                            setState(() {
+                              _isLoading = false;
+                            });
+                          }
+                        },
+                  icon: _isLoading ? null : Icons.check,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: Colors
+                                .white, // Customize loading indicator color
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : null,
                 ),
               ],
             ),
@@ -367,7 +393,8 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                     right: 0,
                     child: Container(
                       padding: const EdgeInsets.all(12.0),
-                      color: Colors.black.withAlpha(77),
+                      color: colors.surfaceVariant.withOpacity(0.4),
+
                       child: CustomSearch(
                         controller: _captionController,
                         hintText: "Nhập tiêu đề....",
@@ -399,7 +426,8 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
             if (_activeTool == EditTool.sticker)
               Container(
                 height: 120,
-                color: Colors.white,
+                color: colors.surface,
+
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
@@ -417,7 +445,8 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                       onTap: () => _addSticker(emoji),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.grey[200],
+                          color: colors.surfaceVariant,
+
                           borderRadius: BorderRadius.circular(12),
                         ),
                         alignment: Alignment.center,

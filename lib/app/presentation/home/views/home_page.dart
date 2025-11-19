@@ -212,11 +212,23 @@ class _HomeState extends State<Home> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.close, size: 18),
+            if (newPosts.isLoading)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+            else if (newPosts.newCount <= 0)
+              const Icon(Icons.close, size: 18),
             const SizedBox(width: 6),
             Text(
-              newPosts.newCount > 0
-                  ? '${newPosts.newCount} New Post${newPosts.newCount > 1 ? 's' : ''}'
+              newPosts.isLoading
+                  ? 'Loading...'
+                  : newPosts.newCount > 0
+                  ? '${newPosts.newCount} Post${newPosts.newCount > 1 ? 's' : ''}'
                   : 'History',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
@@ -227,8 +239,49 @@ class _HomeState extends State<Home> {
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  // Declare variables to hold the providers for the listener
+  late PageControllerProvider _pageControllerProvider;
+  late NewPostsNotifier _newPostsNotifier;
+
+  @override
+  void initState() {
+    super.initState();
+    // Use addPostFrameCallback to ensure context is fully initialized
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pageControllerProvider = context.read<PageControllerProvider>();
+      _newPostsNotifier = context.read<NewPostsNotifier>();
+
+      _pageControllerProvider.pageController.addListener(_onPageChanged);
+    });
+  }
+
+  void _onPageChanged() {
+    // Check if the pageController is attached and has a page value
+    if (!_pageControllerProvider.pageController.hasClients ||
+        _pageControllerProvider.pageController.page == null) {
+      return;
+    }
+
+    if (_pageControllerProvider.pageController.page == 0) {
+      // When user returns to the camera page (page 0), refresh new post count
+      final vm = context.read<HomeViewModel>();
+      _newPostsNotifier.updateNewPosts(vm.sentPosts, vm.receivedPosts);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageControllerProvider.pageController.removeListener(_onPageChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -287,10 +340,6 @@ class HomePage extends StatelessWidget {
                       itemCount: allPosts.length + 1,
                       itemBuilder: (context, index) {
                         if (index == 0) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            context.read<NewPostsNotifier>().markActive();
-                          });
-
                           return const Home();
                         }
 

@@ -22,7 +22,7 @@ class BottomBar extends StatelessWidget {
     this.imageUrl,
     this.shareId,
     this.postId,
-    this.isMyPost = false,
+    required this.isMyPost,
     this.onEmojiSelected,
     this.onDeleteAction,
   });
@@ -194,7 +194,6 @@ class BottomBar extends StatelessWidget {
                             return;
                           }
 
-                          // ✅ Gọi share_plus để chia sẻ ảnh
                           await Share.shareXFiles([
                             XFile(file.path),
                           ], text: 'Chia sẻ ảnh từ Locket Clone 💛');
