@@ -31,6 +31,16 @@ class DriftProfileService extends DriftService {
     return 0;
   }
 
+  Future<bool> hasProfile(String id) async {
+    logd('DriftProfileService', 'Checking existence of profile: $id');
+    try {
+      final query = db.select(profiles)..where((t) => t.id.equals(id));
+      final result = await query.getSingleOrNull();
+      return result != null;
+    } catch (_) {}
+    return false;
+  }
+
   Future<List<String>> getIdList() async {
     logd('DriftProfileService', 'Getting profile id list');
     try {
