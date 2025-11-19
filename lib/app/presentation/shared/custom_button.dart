@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:locket_clone/app/presentation/shared/custom_avatar.dart';
 
 class CustomButton extends StatelessWidget {
   final String? label;
@@ -16,6 +17,7 @@ class CustomButton extends StatelessWidget {
   final Color? iconColor;
   final double? radius;
   final String? userName;
+  final Widget? child; // Add child property
 
   const CustomButton({
     super.key,
@@ -33,39 +35,21 @@ class CustomButton extends StatelessWidget {
     this.iconColor,
     this.labelColor,
     this.userName,
+    this.child, // Add child to constructor
   });
 
   @override
   Widget build(BuildContext context) {
     Widget? leading;
 
-    if (imagePath != null && imagePath!.isNotEmpty) {
-      final bool isLocalFile =
-          !imagePath!.startsWith('http') && imagePath!.startsWith('/');
-      leading = ClipRRect(
-        borderRadius: BorderRadius.circular(radius!),
-        child: isLocalFile
-            ? Image.file(
-                File(imagePath!),
-                width: imageWidth ?? btnWidth,
-                height: imageHeight ?? btnHeight,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const SizedBox.shrink();
-                },
-              )
-            : Image.network(
-                imagePath!,
-                width: imageWidth ?? btnWidth,
-                height: imageHeight ?? btnHeight,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const SizedBox.shrink();
-                },
-              ),
+    if (imagePath != null || (userName != null && userName!.isNotEmpty)) {
+      leading = CustomAvatar(
+        context: context,
+        diameter: btnWidth ?? 55, // Sử dụng btnWidth làm đường kính mặc định
+        name: userName ?? '',
+        imageUrl: imagePath,
+        statusThick: 0, // Không cần viền trạng thái cho CustomButton
       );
-    } else if (userName != null && userName!.isNotEmpty) {
-      leading = const SizedBox.shrink();
     } else if (icon != null) {
       leading = Icon(icon, size: iconSize, color: iconColor);
     }
@@ -85,48 +69,23 @@ class CustomButton extends StatelessWidget {
           alignment: Alignment.center,
         ),
         child: Center(
-          child: (leading != null && label != null)
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    leading,
-                    const SizedBox(width: 6),
-                    Text(label!, style: TextStyle(color: labelColor)),
-                  ],
-                )
-              : (label != null)
-              ? Text(label!, style: TextStyle(color: labelColor))
-              : (leading ?? const SizedBox()),
+          child:
+              child ?? // Use child if provided
+              ((leading != null && label != null)
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        leading,
+                        const SizedBox(width: 6),
+                        Text(label!, style: TextStyle(color: labelColor)),
+                      ],
+                    )
+                  : (label != null)
+                  ? Text(label!, style: TextStyle(color: labelColor))
+                  : (leading ?? const SizedBox())),
         ),
       ),
     );
-  }
-
-  Widget _buildTextAvatar(BuildContext context, String name) {
-    return Container(
-      width: imageWidth ?? btnWidth,
-      height: imageHeight ?? btnHeight,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Theme.of(context).primaryColor,
-        borderRadius: BorderRadius.circular(radius!),
-      ),
-      child: Text(
-        _defaultImage(name),
-        style: TextStyle(
-          color: labelColor ?? Colors.white,
-          fontSize: (imageHeight ?? btnHeight ?? 24) / 2.5,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  String _defaultImage(String name) {
-    final parts = name.trim().split(RegExp(r'\\s+'));
-    if (parts.isEmpty) return "";
-    if (parts.length == 1) return parts[0][0].toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 }
