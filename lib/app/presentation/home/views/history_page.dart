@@ -108,7 +108,7 @@ class HistoryPage extends StatelessWidget {
                                     );
                                   },
                                   child: CustomPhotoCard(
-                                    imagePath: post.imageUrl!,
+                                    imagePath: post.imageUrl,
                                     height: double.infinity,
                                     width: double.infinity,
                                     borderRadius: 12,

@@ -97,7 +97,6 @@ class HomeViewModel extends ChangeNotifier {
 
     // Thêm bài gửi đi mà chưa có trong all
     for (var item in _sentPosts) {
-      if (item.shares.isEmpty) continue;
       final alreadyExists = all.any((e) => e.post.id == item.post.id);
       if (!alreadyExists) all.add(item);
     }
@@ -106,6 +105,9 @@ class HomeViewModel extends ChangeNotifier {
 
     _allPosts = all;
     newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
+    debugPrint(
+      '🚀 [HomeViewModel] _updateAllPosts: _allPosts.length = ${_allPosts.length}',
+    );
     notifyListeners();
   }
 
@@ -129,6 +131,58 @@ class HomeViewModel extends ChangeNotifier {
       _isLoading = false;
       newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
       notifyListeners();
+    }
+  }
+
+  Future<void> deleteShare(String shareId) async {
+    try {
+      debugPrint('🚀 [HomeViewModel] Deleting share with ID: $shareId');
+      debugPrint(
+        '🚀 [HomeViewModel] _allPosts.length before deleteShare: ${_allPosts.length}',
+      );
+      await postRepo.deleteShare(shareId);
+      debugPrint(
+        '🚀 [HomeViewModel] Share deleted from repo. Recalculating posts...',
+      );
+
+      _setupSubscriptions();
+      await load();
+      debugPrint(
+        '🚀 [HomeViewModel] _allPosts.length after deleteShare and load: ${_allPosts.length}',
+      );
+      notifyListeners();
+      debugPrint(
+        '🚀 [HomeViewModel] notifyListeners() called after deleteShare',
+      );
+    } catch (e) {
+      debugPrint('HomeViewModel.deleteShare() error: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteMyPost(String postId) async {
+    try {
+      debugPrint('🚀 [HomeViewModel] Deleting my post with ID: $postId');
+      debugPrint(
+        '🚀 [HomeViewModel] _allPosts.length before deleteMyPost: ${_allPosts.length}',
+      );
+      await postRepo.deleteMyPost(postId);
+      debugPrint(
+        '🚀 [HomeViewModel] My post deleted from repo. Recalculating posts...',
+      );
+
+      _setupSubscriptions();
+      await load();
+      debugPrint(
+        '🚀 [HomeViewModel] _allPosts.length after deleteMyPost and load: ${_allPosts.length}',
+      );
+      notifyListeners();
+      debugPrint(
+        '🚀 [HomeViewModel] notifyListeners() called after deleteMyPost',
+      );
+    } catch (e) {
+      debugPrint('HomeViewModel.deleteMyPost() error: $e');
+      rethrow;
     }
   }
 

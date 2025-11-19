@@ -20,4 +20,10 @@ abstract class PostRepository {
     String content,
   );
   Future<void> sendEmoji(Share share, String emoji);
+  Future<void> deleteShare(
+    String shareId,
+  ); // For deleting a specific share (e.g., received post)
+  Future<void> deleteMyPost(
+    String postId,
+  ); // For deleting a post owned by the user
 }
