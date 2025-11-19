@@ -125,6 +125,7 @@ class SettingPage extends StatelessWidget {
 
                     GeneralSetting(),
                     SupportSettingsSection(),
+                    PrivateSettingsSection(),
                     AboutSettingsSection(),
                     DangerZoneSection(),
 

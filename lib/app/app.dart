@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Locket Clone',
+      title: 'CloseUP',
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       theme: AppThemes.lightTheme,

@@ -34,6 +34,7 @@ import 'package:locket_clone/app/presentation/others/viewmodels/open_source_vm.d
 import 'package:locket_clone/app/presentation/others/viewmodels/privacy_vm.dart';
 import 'package:locket_clone/app/presentation/others/viewmodels/terms_vm.dart';
 import 'package:locket_clone/app/presentation/others/views/about_page.dart';
+import 'package:locket_clone/app/presentation/others/views/visible_page.dart';
 import 'package:locket_clone/app/presentation/others/views/widgets/open_source_licenses_page.dart';
 import 'package:locket_clone/app/presentation/others/views/widgets/privacy_policy_page.dart';
 import 'package:locket_clone/app/presentation/others/views/widgets/terms_of_use_page.dart';
@@ -339,6 +340,24 @@ class AppRouter {
               child: ChangeNotifierProvider(
                 create: (_) => LogsViewModel(otherRepo),
                 child: const LogPage(),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: 'visible',
+          name: 'visible',
+          pageBuilder: (context, state) {
+            final authRepo = context.read<AuthRepository>();
+            final profileRepo = context.read<ProfileRepository>();
+            final otherRepo = context.read<OtherRepository>();
+            return buildPageWithTransition(
+              context: context,
+              state: state,
+              child: ChangeNotifierProvider(
+                create: (_) =>
+                    SettingsViewModel(authRepo, profileRepo, otherRepo),
+                child: VisiblePage(),
               ),
             );
           },

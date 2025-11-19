@@ -135,6 +135,37 @@ class SupportSettingsSection extends StatelessWidget {
   }
 }
 
+class PrivateSettingsSection extends StatelessWidget {
+  const PrivateSettingsSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppThemes.colors(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Text(
+          'Riêng tư & bảo mật',
+          style: AppFonts.style.titleLarge.normal(context).bold(),
+        ),
+
+        const SizedBox(height: 10),
+        ListTile(
+          leading: Icon(Icons.visibility, color: color.onSurfaceVariant),
+          title: Text(
+            'Hiển thị tài khoản',
+            style: AppFonts.style.bodyLarge.normal(context).bold(),
+          ),
+          onTap: () {
+            context.goNamed('visible');
+          },
+        ),
+      ],
+    );
+  }
+}
+
 class AboutSettingsSection extends StatelessWidget {
   const AboutSettingsSection({super.key});
 

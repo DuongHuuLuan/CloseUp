@@ -119,6 +119,17 @@ class SettingsViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> changeVisible(bool isVisible) async {
+    try {
+      await profileRepo.changeVisible(_profile!, isVisible);
+    } catch (error) {
+      _errorMessage = 'Cập nhật thất bại : ${error.toString()}';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> logout() async {
     _isLoading = true;
     notifyListeners();
