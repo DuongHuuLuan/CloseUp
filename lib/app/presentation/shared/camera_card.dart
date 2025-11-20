@@ -36,24 +36,29 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     cameraProvider = context.read<CameraProvider>();
-    cameraProvider.resetCamera();
+    if (!cameraProvider.isInitialized) {
+      cameraProvider.initCamera();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    cameraProvider.controller?.dispose(); // Giải phóng buffer
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!cameraProvider.isInitialized) return;
-
     if (state == AppLifecycleState.inactive) {
       cameraProvider.controller?.pausePreview();
     } else if (state == AppLifecycleState.resumed) {
-      cameraProvider.controller?.resumePreview();
+      // Khi ứng dụng trở lại, kiểm tra xem camera đã được khởi tạo hay chưa
+      // Nếu chưa hoặc controller bị hủy, khởi tạo lại
+      if (cameraProvider.controller == null || !cameraProvider.isInitialized) {
+        cameraProvider.initCamera();
+      } else {
+        cameraProvider.controller?.resumePreview();
+      }
     }
   }
 
@@ -176,18 +181,38 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
             child: const Center(child: CircularProgressIndicator()),
           );
         } else {
-          childWidget = ClipRRect(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            child: SizedBox(
-              height: (widget.height != null && widget.height! > 0)
-                  ? widget.height
-                  : null,
-              width: (widget.width != null && widget.width! > 0)
-                  ? widget.width
-                  : null,
-              child: CameraPreview(cameraProvider.controller!),
-            ),
-          );
+          final controller = cameraProvider.controller;
+          final isControllerReady =
+              controller != null && controller.value.isInitialized;
+
+          if (!isControllerReady) {
+            // Hiện loading placeholder nếu controller chưa sẵn sàng
+            childWidget = Container(
+              height: widget.height,
+              width: widget.width,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(widget.borderRadius),
+              ),
+              child: const Center(child: CircularProgressIndicator()),
+            );
+          } else {
+            childWidget = ClipRRect(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+              child: SizedBox(
+                height: (widget.height != null && widget.height! > 0)
+                    ? widget.height
+                    : null,
+                width: (widget.width != null && widget.width! > 0)
+                    ? widget.width
+                    : null,
+                child: AspectRatio(
+                  aspectRatio: controller!.value.aspectRatio,
+                  child: CameraPreview(controller!),
+                ),
+              ),
+            );
+          }
         }
 
         return Stack(
