@@ -235,10 +235,19 @@ class _PostCardState extends State<PostCard> {
 
     if (orientation == Orientation.portrait) {
       cardWidth = screenSize.width * 0.9;
-      cardHeight = screenSize.height * 0.45;
+      cardHeight =
+          cardWidth; // Đặt chiều cao bằng chiều rộng để tạo hình vuông, tận dụng không gian tốt hơn
     } else {
-      cardWidth = screenSize.width * 0.45;
-      cardHeight = screenSize.height * 0.4;
+      // Chế độ ngang (Landscape)
+      // Trong chế độ ngang, chúng ta muốn hình ảnh lớn hơn và chiếm nhiều không gian hơn.
+      // Kích thước của card sẽ được tính dựa trên một phần lớn của chiều cao màn hình khả dụng
+      // để đảm bảo nó không quá nhỏ và duy trì tỷ lệ khung hình vuông.
+      final double availableVerticalSpace =
+          screenSize.height -
+          (2 * 20); // Trừ padding dọc (20px trên, 20px dưới)
+      cardHeight =
+          availableVerticalSpace * 0.8; // Sử dụng 80% không gian dọc khả dụng
+      cardWidth = cardHeight; // Đặt chiều rộng bằng chiều cao để tạo hình vuông
     }
     final reactionMap = _groupReactions(widget.allRelatedShares);
     return LayoutBuilder(
