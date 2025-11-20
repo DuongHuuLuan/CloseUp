@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/domain/repositories/post_repo.dart';
-import 'package:provider/provider.dart';
 
 class ReactionBar extends StatelessWidget {
   final String shareId;

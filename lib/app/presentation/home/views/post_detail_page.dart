@@ -9,6 +9,8 @@ import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 
+import '../../shared/custom_button.dart';
+
 class PostDetailPage extends StatelessWidget {
   final ({Post post, Profile user, List<Share> shares}) sentPost;
 
@@ -16,13 +18,13 @@ class PostDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("DUMANO ${sentPost.shares.length}");
     final post = sentPost.post;
     final user = sentPost.user;
     final shares = sentPost.shares;
 
-    // Gom nhóm cảm xúc
     final Map<String, int> reactionMap = {};
+    final Map<String, List<Share>> reactionUsers = {};
+
     for (final share in shares) {
       final emoji = share.emoji;
       if (emoji != null && emoji.trim().isNotEmpty) {
@@ -30,6 +32,12 @@ class PostDetailPage extends StatelessWidget {
       }
     }
 
+    for (final share in shares) {
+      final emoji = share.emoji;
+      if (emoji != null && emoji.trim().isNotEmpty) {
+        reactionUsers.putIfAbsent(emoji, () => []).add(share);
+      }
+    }
     final String displayName = '${user.firstName} ${user.lastName}'.trim();
     final String fallbackName = user.username;
 
@@ -103,24 +111,12 @@ class PostDetailPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.white24,
-                    backgroundImage: user.avatarUrl != null
-                        ? NetworkImage(user.avatarUrl!)
-                        : null,
-                    child: user.avatarUrl == null
-                        ? Text(
-                            user.firstName.isNotEmpty
-                                ? user.firstName[0].toUpperCase()
-                                : '?',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          )
-                        : null,
+                  CustomButton(
+                    imagePath: user.avatarUrl,
+                    btnHeight: 40,
+                    btnWidth: 40,
+                    radius: 40,
+                    userName: user.firstName,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -181,6 +177,7 @@ class PostDetailPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
+
                     Wrap(
                       spacing: 12,
                       runSpacing: 8,
@@ -201,6 +198,7 @@ class PostDetailPage extends StatelessWidget {
                                 entry.key,
                                 style: const TextStyle(fontSize: 18),
                               ),
+
                               const SizedBox(width: 6),
                               Text(
                                 entry.value.toString(),
@@ -210,6 +208,50 @@ class PostDetailPage extends StatelessWidget {
                                   fontSize: 15,
                                 ),
                               ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: reactionMap.entries.map((entry) {
+                        final emoji = entry.key;
+                        final users = reactionUsers[emoji] ?? [];
+
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "$emoji được thả bởi:",
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+
+                              // Danh sách người
+                              ...users.map((s) {
+                                final display = "${s.receiverId}".trim();
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: 8,
+                                    bottom: 4,
+                                  ),
+                                  child: Text(
+                                    "• $display",
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                );
+                              }),
                             ],
                           ),
                         );

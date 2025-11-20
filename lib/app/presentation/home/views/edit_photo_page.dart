@@ -163,7 +163,7 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppThemes.colors(context);
-    final theme = AppThemes.theme(context);
+    // final theme = AppThemes.theme(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -318,7 +318,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // 1. Photo Preview
                   RepaintBoundary(
                     key: _previewKey,
                     child: PhotoPreviewCard(
@@ -344,7 +343,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                     ),
                   ),
 
-                  // 2. Nút xóa sticker
                   if (_selectedSticker != null)
                     Positioned(
                       top: 12,
@@ -369,7 +367,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                       ),
                     ),
 
-                  // 3. Friend Selection Row
                   Positioned(
                     bottom: 90,
                     left: 0,

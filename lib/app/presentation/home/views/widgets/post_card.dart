@@ -4,7 +4,7 @@ import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:locket_clone/app/presentation/shared/custom_photo_card.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/bottom_bar.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/reply_input.dart';
-import 'package:locket_clone/app/domain/models/share.dart'; // THÊM DÒNG NÀY
+import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:provider/provider.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
@@ -19,7 +19,7 @@ class PostCard extends StatefulWidget {
     super.key,
     required this.parentController,
     required this.postItem,
-    this.allRelatedShares, // THÊM DÒNG NÀY
+    this.allRelatedShares,
   });
 
   @override
@@ -39,7 +39,7 @@ class _PostCardState extends State<PostCard> {
     '✨',
     '🤩',
     '😎',
-  ]; // Danh sách các emoji
+  ];
 
   @override
   void initState() {
@@ -60,20 +60,15 @@ class _PostCardState extends State<PostCard> {
     final postRepo = context.read<PostRepository>();
     print('PostCard: _onReply called with content: $content');
 
-    // Kiểm tra xem postItem có phải là PostReceivedItem hay không
     if (widget.postItem is PostReceivedItem) {
-      print('PostCard: postItem is PostReceivedItem');
       final PostReceivedItem receivedItem = widget.postItem;
       final posterId = receivedItem.post.posterId;
       final shareId = receivedItem.share.id;
-      print('PostCard: posterId: $posterId, shareId: $shareId');
 
       try {
         await postRepo.replyPostReceived(posterId, shareId, content);
         onSuccess?.call();
-        print('PostCard: replyPostReceived successful.');
       } catch (e) {
-        print('PostCard: Error calling replyPostReceived: $e');
         if (mounted) {
           ScaffoldMessenger.of(
             context,
@@ -84,7 +79,7 @@ class _PostCardState extends State<PostCard> {
       print(
         'PostCard: postItem is NOT PostReceivedItem. Type: ${widget.postItem.runtimeType}',
       );
-      // Xử lý trường hợp không phải là PostReceivedItem (ví dụ: PostSentItem)
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Không thể trả lời bài đăng này.')),
@@ -107,7 +102,6 @@ class _PostCardState extends State<PostCard> {
           ).showSnackBar(SnackBar(content: Text('Đã gửi emoji: $emoji')));
         }
       } catch (e) {
-        print('PostCard: Error sending emoji: $e');
         if (mounted) {
           ScaffoldMessenger.of(
             context,
@@ -232,12 +226,6 @@ class _PostCardState extends State<PostCard> {
 
   @override
   Widget build(BuildContext context) {
-    print(
-      'PostCard: build called. postItem runtimeType: ${widget.postItem.runtimeType}',
-    );
-    print(
-      'PostCard: postItem is PostReceivedItem: ${widget.postItem is PostReceivedItem}',
-    );
     final post = widget.postItem.post;
     final user = widget.postItem.profile;
     final orientation = MediaQuery.of(context).orientation;
@@ -277,11 +265,11 @@ class _PostCardState extends State<PostCard> {
                                       btnHeight: 40,
                                       onPressed: () {},
                                     )
-                                  : null, // nếu rỗng thì không hiện gì
+                                  : null,
                             ),
                           ],
                         ),
-                        // EMOJI PICKER (CHẾ ĐỘ DỌC)
+
                         if (widget.postItem is PostReceivedItem)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 1.0),
@@ -333,18 +321,18 @@ class _PostCardState extends State<PostCard> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        entry.key, // Biểu tượng cảm xúc
+                                        entry.key,
                                         style: const TextStyle(fontSize: 16),
                                       ),
                                       const SizedBox(width: 4),
-                                      Text(
-                                        entry.value.toString(), // Số lượng
-                                        style: const TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+                                      // Text(
+                                      //   entry.value.toString(), // Số lượng
+                                      //   style: const TextStyle(
+                                      //     color: Colors.white70,
+                                      //     fontSize: 12,
+                                      //     fontWeight: FontWeight.bold,
+                                      //   ),
+                                      // ),
                                     ],
                                   ),
                                 );
