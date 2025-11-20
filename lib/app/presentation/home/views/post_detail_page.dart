@@ -48,7 +48,7 @@ class PostDetailPage extends StatelessWidget {
       appBar: AppBar(
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.white, size: 28),
+          icon: const Icon(Icons.close, size: 28),
           onPressed: () => context.pop(),
         ),
       ),
@@ -59,46 +59,33 @@ class PostDetailPage extends StatelessWidget {
             // === ẢNH CHÍNH ===
             Padding(
               padding: const EdgeInsets.all(20),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: fileExists
-                    ? Image.file(
-                        file,
-                        fit: BoxFit.contain,
-                        width: double.infinity,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.error, color: Colors.red, size: 48),
-                                SizedBox(height: 8),
-                                Text(
-                                  'Không tải được ảnh',
-                                  style: TextStyle(color: Colors.white70),
-                                ),
-                              ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.8,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: fileExists
+                          ? Image.file(
+                              file,
+                              fit: BoxFit.contain,
+                              width: double.infinity,
+                            )
+                          : const Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.image_not_supported, size: 48),
+                                  SizedBox(height: 8),
+                                  Text('File không tồn tại'),
+                                ],
+                              ),
                             ),
-                          );
-                        },
-                      )
-                    : const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.image_not_supported,
-                              color: Colors.white54,
-                              size: 48,
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'File không tồn tại',
-                              style: TextStyle(color: Colors.white70),
-                            ),
-                          ],
-                        ),
-                      ),
+                    ),
+                  );
+                },
               ),
             ),
 
@@ -121,7 +108,7 @@ class PostDetailPage extends StatelessWidget {
                     child: Text(
                       displayName.isNotEmpty ? displayName : fallbackName,
                       style: const TextStyle(
-                        color: Colors.white70,
+                        // color: Colors.white70,
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -141,14 +128,14 @@ class PostDetailPage extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
+                    // color: Colors.white.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white24),
                   ),
                   child: Text(
                     post.caption!.trim(),
                     style: const TextStyle(
-                      color: Colors.white,
+                      // color: Colors.white,
                       fontSize: 16,
                       height: 1.6,
                     ),
@@ -169,7 +156,7 @@ class PostDetailPage extends StatelessWidget {
                     const Text(
                       'Cảm xúc',
                       style: TextStyle(
-                        color: Colors.white70,
+                        // color: Colors.white70,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -186,7 +173,6 @@ class PostDetailPage extends StatelessWidget {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
@@ -200,9 +186,8 @@ class PostDetailPage extends StatelessWidget {
                               Text(
                                 entry.value.toString(),
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  // color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 15,
                                 ),
                               ),
                             ],
@@ -222,14 +207,7 @@ class PostDetailPage extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                "$emoji được thả bởi:",
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              Text("$emoji được thả bởi:"),
                               const SizedBox(height: 6),
 
                               ...users.map((s) {
@@ -245,13 +223,7 @@ class PostDetailPage extends StatelessWidget {
                                     builder: (context, snap) {
                                       if (snap.connectionState !=
                                           ConnectionState.done) {
-                                        return const Text(
-                                          'Đang tải...',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 14,
-                                          ),
-                                        );
+                                        return const Text('Đang tải...');
                                       }
                                       final profile = snap.data;
                                       final displayName =
@@ -262,13 +234,7 @@ class PostDetailPage extends StatelessWidget {
                                               .isNotEmpty
                                           ? '${profile!.firstName} ${profile.lastName}'
                                           : (profile?.username ?? s.receiverId);
-                                      return Text(
-                                        displayName,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                        ),
-                                      );
+                                      return Text(displayName);
                                     },
                                   ),
                                 );

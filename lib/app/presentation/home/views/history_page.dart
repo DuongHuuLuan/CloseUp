@@ -33,7 +33,6 @@ class HistoryPage extends StatelessWidget {
     final groupedPosts = _groupPostsByMonth(posts);
 
     return Scaffold(
-      backgroundColor: Colors.black,
       body: SafeArea(
         child: Column(
           children: [
@@ -43,7 +42,7 @@ class HistoryPage extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                  icon: const Icon(Icons.close, size: 28),
                   onPressed: () => context.pop(),
                 ),
               ),
@@ -51,12 +50,7 @@ class HistoryPage extends StatelessWidget {
 
             Expanded(
               child: posts.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Chưa có ảnh nào được lưu',
-                        style: TextStyle(color: Colors.white70, fontSize: 16),
-                      ),
-                    )
+                  ? const Center(child: Text('Chưa có ảnh nào được lưu'))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       itemCount: groupedPosts.keys.length,
@@ -73,7 +67,6 @@ class HistoryPage extends StatelessWidget {
                               child: Text(
                                 monthKey,
                                 style: const TextStyle(
-                                  color: Colors.white,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -97,9 +90,6 @@ class HistoryPage extends StatelessWidget {
                                   onTap: () {
                                     final sentRecord = vm.sentPosts.firstWhere(
                                       (r) => r.post.id == post.id,
-                                    );
-                                    print(
-                                      "DIMEMAY ${sentRecord.shares.length}",
                                     );
 
                                     context.pushNamed(
