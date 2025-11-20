@@ -11,6 +11,6 @@ class AppStrings {
   static const String chatPageTitle = 'Tin Nhắn';
   static const String emptyChatTitle = 'Bắt đầu cuộc hội thoại!';
   static const String emptyChatBody =
-      'Trả lời một Locket của {name} để bắt đầu trò chuyện';
+      'Trả lời một CloseUp của {name} để bắt đầu trò chuyện';
   static const String chatInputPlaceHolder = 'Gửi tin nhắn...';
 }

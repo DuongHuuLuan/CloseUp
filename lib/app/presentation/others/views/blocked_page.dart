@@ -31,7 +31,6 @@ class BlockedPage extends StatelessWidget {
                     final blockedItem = blockedList[index];
                     return ListTile(
                       leading: CustomAvatar(
-                        context: context,
                         name: getFullName(
                           blockedItem.profile.firstName,
                           blockedItem.profile.lastName,

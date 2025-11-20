@@ -59,7 +59,7 @@ class _ConversationInputState extends State<ConversationInput> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: colors.onInverseSurface,
-                      hintText: AppStrings.chatInputPlaceHolder,
+                      hintText: 'Gửi tin nhắn...',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(30),
                         borderSide: BorderSide.none,

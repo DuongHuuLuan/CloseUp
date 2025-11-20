@@ -43,7 +43,6 @@ class CustomButton extends StatelessWidget {
 
     if (imagePath != null || (userName != null && userName!.isNotEmpty)) {
       leading = CustomAvatar(
-        context: context,
         diameter: btnWidth ?? 55, // Sử dụng btnWidth làm đường kính mặc định
         name: userName ?? '',
         imageUrl: imagePath,

@@ -218,7 +218,6 @@ class _SearchMode extends StatelessWidget {
               }
               return ListTile(
                 leading: CustomAvatar(
-                  context: context,
                   name: getFullName(result.firstName, result.lastName),
                   imageUrl: result.avatarUrl,
                   activated: false,
@@ -428,7 +427,6 @@ class _FriendTile extends StatelessWidget {
     final pid = item.profile.id;
     return ListTile(
       leading: CustomAvatar(
-        context: context,
         name: fullName,
         imageUrl: item.profile.avatarUrl,
         activated: false,
