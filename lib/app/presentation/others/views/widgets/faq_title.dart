@@ -18,7 +18,6 @@ class _FaqTitleState extends State<FaqTitle> {
   @override
   Widget build(BuildContext context) {
     final color = AppThemes.colors(context);
-    // final titleBg = color.surface;
     final qStyle = AppFonts.style.bodyLarge
         .normal(context)
         .bold()

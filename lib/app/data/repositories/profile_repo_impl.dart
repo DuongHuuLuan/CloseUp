@@ -99,7 +99,7 @@ class ProfileRepoImpl implements ProfileRepository {
     );
 
     return _remote.profileService.updateProfile(
-      _userId!,
+      profile.profileId,
       profileUpdate.toJson(),
     );
   }

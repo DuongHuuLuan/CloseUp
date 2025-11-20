@@ -19,7 +19,7 @@ class AuthCard extends StatefulWidget {
 }
 
 class _AuthCardState extends State<AuthCard> {
-  void _showEditEmailDialog(BuildContext context, AuthViewModel vm) {
+  void _showEdiPasswordDialog(BuildContext context, AuthViewModel vm) {
     final emailController = TextEditingController();
 
     showDialog(
@@ -224,7 +224,7 @@ class _AuthCardState extends State<AuthCard> {
                 TextButton(
                   onPressed: () {
                     final vm = context.read<AuthViewModel>();
-                    _showEditEmailDialog(context, vm);
+                    _showEdiPasswordDialog(context, vm);
                   },
                   child: Text('Quên mật khẩu'),
                 ),
