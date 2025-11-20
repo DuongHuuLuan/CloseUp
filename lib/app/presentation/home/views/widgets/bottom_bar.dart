@@ -142,168 +142,172 @@ class BottomBar extends StatelessWidget {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      margin: EdgeInsets.all(12),
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    ListTile(
-                      leading: Icon(
-                        Icons.share,
-                        color: AppThemes.colors(context).primary,
-                      ),
-                      title: Text(
-                        'Chia sẻ',
-                        style: TextStyle(
-                          color: AppThemes.colors(context).onSurface,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        margin: EdgeInsets.all(12),
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-
-                      onTap: () async {
-                        Navigator.pop(context);
-                        if (imageUrl == null || imageUrl!.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Không có ảnh để chia sẻ'),
-                            ),
-                          );
-                          return;
-                        }
-
-                        try {
-                          // ✅ Xử lý đường dẫn local (bỏ "file://")
-                          final filePath = imageUrl!.replaceFirst(
-                            'file://',
-                            '',
-                          );
-
-                          // ✅ Kiểm tra file tồn tại
-                          final file = File(filePath);
-                          if (!await file.exists()) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('File không tồn tại'),
-                              ),
-                            );
-                            return;
-                          }
-
-                          await Share.shareXFiles([
-                            XFile(file.path),
-                          ], text: 'Chia sẻ ảnh từ Locket Clone 💛');
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Lỗi khi chia sẻ: $e'),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      },
-                    ),
-
-                    ListTile(
-                      leading: Icon(
-                        Icons.download,
-                        color: AppThemes.colors(context).tertiary,
-                      ),
-                      title: Text('Lưu ảnh'),
-                      onTap: () {
-                        Navigator.pop(context);
-                        _saveImage(context);
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(
-                        Icons.flag,
-                        color: AppThemes.colors(context).secondary,
-                      ),
-                      title: const Text('Báo cáo'),
-                      onTap: () async {
-                        Navigator.pop(context);
-
-                        if (imageUrl == null || imageUrl!.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Không có ảnh để báo cáo'),
-                            ),
-                          );
-                          return;
-                        }
-
-                        try {
-                          // Xử lý đường dẫn local (loại bỏ file://)
-                          final filePath = imageUrl!.replaceFirst(
-                            'file://',
-                            '',
-                          );
-                          final file = File(filePath);
-
-                          if (!await file.exists()) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Không tìm thấy ảnh để báo cáo'),
-                              ),
-                            );
-                            return;
-                          }
-
-                          // Share ảnh, cho phép chọn app (Gmail, Messenger, v.v.)
-                          await Share.shareXFiles(
-                            [XFile(file.path)],
-                            subject: 'Báo cáo ảnh vi phạm',
-                            text:
-                                'Ảnh vi phạm được đính kèm.\nVui lòng kiểm tra và xử lý.',
-                          );
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Lỗi khi chia sẻ: $e')),
-                          );
-                        }
-                      },
-                    ),
-
-                    if (onDeleteAction != null &&
-                        (shareId != null || postId != null))
                       ListTile(
                         leading: Icon(
-                          Icons.delete_forever,
-                          color: AppThemes.colors(context).error,
+                          Icons.share,
+                          color: AppThemes.colors(context).primary,
                         ),
                         title: Text(
-                          isMyPost
-                              ? 'Xóa bài đăng của tôi'
-                              : 'Xóa bài đăng được chia sẻ',
+                          'Chia sẻ',
                           style: TextStyle(
                             color: AppThemes.colors(context).onSurface,
                           ),
                         ),
-                        onTap: () {
-                          Navigator.pop(context); // Close the bottom sheet
-                          onDeleteAction!(
-                            shareId: shareId,
-                            postId: postId,
-                            isMyPost: isMyPost,
-                          );
+
+                        onTap: () async {
+                          Navigator.pop(context);
+                          if (imageUrl == null || imageUrl!.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Không có ảnh để chia sẻ'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          try {
+                            // ✅ Xử lý đường dẫn local (bỏ "file://")
+                            final filePath = imageUrl!.replaceFirst(
+                              'file://',
+                              '',
+                            );
+
+                            // ✅ Kiểm tra file tồn tại
+                            final file = File(filePath);
+                            if (!await file.exists()) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('File không tồn tại'),
+                                ),
+                              );
+                              return;
+                            }
+
+                            await Share.shareXFiles([
+                              XFile(file.path),
+                            ], text: 'Chia sẻ ảnh từ Locket Clone 💛');
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Lỗi khi chia sẻ: $e'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
                         },
                       ),
 
-                    SizedBox(height: 10),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        'Hủy',
-                        style: TextStyle(color: Colors.grey[600]),
+                      ListTile(
+                        leading: Icon(
+                          Icons.download,
+                          color: AppThemes.colors(context).tertiary,
+                        ),
+                        title: Text('Lưu ảnh'),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _saveImage(context);
+                        },
                       ),
-                    ),
-                    SizedBox(height: 20),
-                  ],
+                      ListTile(
+                        leading: Icon(
+                          Icons.flag,
+                          color: AppThemes.colors(context).secondary,
+                        ),
+                        title: const Text('Báo cáo'),
+                        onTap: () async {
+                          Navigator.pop(context);
+
+                          if (imageUrl == null || imageUrl!.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Không có ảnh để báo cáo'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          try {
+                            // Xử lý đường dẫn local (loại bỏ file://)
+                            final filePath = imageUrl!.replaceFirst(
+                              'file://',
+                              '',
+                            );
+                            final file = File(filePath);
+
+                            if (!await file.exists()) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Không tìm thấy ảnh để báo cáo',
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+
+                            // Share ảnh, cho phép chọn app (Gmail, Messenger, v.v.)
+                            await Share.shareXFiles(
+                              [XFile(file.path)],
+                              subject: 'Báo cáo ảnh vi phạm',
+                              text:
+                                  'Ảnh vi phạm được đính kèm.\nVui lòng kiểm tra và xử lý.',
+                            );
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Lỗi khi chia sẻ: $e')),
+                            );
+                          }
+                        },
+                      ),
+
+                      if (onDeleteAction != null &&
+                          (shareId != null || postId != null))
+                        ListTile(
+                          leading: Icon(
+                            Icons.delete_forever,
+                            color: AppThemes.colors(context).error,
+                          ),
+                          title: Text(
+                            isMyPost
+                                ? 'Xóa bài đăng của tôi'
+                                : 'Xóa bài đăng được chia sẻ',
+                            style: TextStyle(
+                              color: AppThemes.colors(context).onSurface,
+                            ),
+                          ),
+                          onTap: () {
+                            Navigator.pop(context); // Close the bottom sheet
+                            onDeleteAction!(
+                              shareId: shareId,
+                              postId: postId,
+                              isMyPost: isMyPost,
+                            );
+                          },
+                        ),
+
+                      SizedBox(height: 10),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          'Hủy',
+                          style: TextStyle(color: Colors.grey[600]),
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                    ],
+                  ),
                 ),
               ),
             ),
