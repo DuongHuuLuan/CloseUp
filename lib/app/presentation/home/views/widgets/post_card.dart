@@ -497,7 +497,7 @@ class _PostCardState extends State<PostCard> {
                                                 Text(
                                                   entry.value.toString(),
                                                   style: const TextStyle(
-                                                    color: Colors.white70,
+                                                    // color: Colors.white70,
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.bold,
                                                   ),
