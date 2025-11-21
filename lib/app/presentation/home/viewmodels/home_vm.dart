@@ -244,18 +244,17 @@ class HomeViewModel extends ChangeNotifier {
     return future;
   }
 
-  /// Helper trả về tên hiển thị (String). Luôn trả Future để view xử lý async.
   Future<String> getDisplayName(String id) async {
-    // Kiểm tra cache trước
-    final cached = getProfileCached(id);
-    if (cached != null) {
-      final name = '${cached.firstName ?? ''} ${cached.lastName ?? ''}'.trim();
-      return name.isNotEmpty ? name : (cached.username ?? id);
-    }
+    try {
+      final profile = await profileRepo.getProfile(id);
+      if (profile == null) return id;
 
-    final profile = await fetchProfile(id);
-    if (profile == null) return id;
-    final name = '${profile.firstName ?? ''} ${profile.lastName ?? ''}'.trim();
-    return name.isNotEmpty ? name : (profile.username ?? id);
+      final name = '${profile.firstName ?? ''} ${profile.lastName ?? ''}'
+          .trim();
+      return name.isNotEmpty ? name : (profile.username ?? id);
+    } catch (e) {
+      debugPrint('Error fetching profile for $id: $e');
+      return id;
+    }
   }
 }

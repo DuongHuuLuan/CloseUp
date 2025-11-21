@@ -165,8 +165,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
               ),
             ],
           );
-        } else if (!cameraProvider.isInitialized ||
-            cameraProvider.controller == null) {
+        } else if (!cameraProvider.isReady) {
           childWidget = Container(
             height: widget.height,
             width: widget.width,

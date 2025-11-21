@@ -1,6 +1,8 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
+enum CameraStatus { loading, ready, error }
+
 class CameraProvider extends ChangeNotifier {
   List<CameraDescription>? _cameras;
   CameraController? _controller;
@@ -13,25 +15,40 @@ class CameraProvider extends ChangeNotifier {
   bool get isFlashOn => _isFlashOn;
 
   bool _isInitializing = false; // tránh init nhiều lần
+  bool get isReady => _status == CameraStatus.ready;
 
-  // Khởi tạo camera an toàn
+  CameraStatus _status = CameraStatus.loading;
+  CameraStatus get status => _status;
+
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
+
   Future<void> initCamera({
     CameraLensDirection dir = CameraLensDirection.back,
   }) async {
     if (_isInitializing) return;
     _isInitializing = true;
 
+    _status = CameraStatus.loading;
+    _errorMessage = null;
+    notifyListeners();
+
     try {
       _cameras ??= await availableCameras();
-      if (_cameras!.isEmpty) return;
+      if (_cameras == null || _cameras!.isEmpty) {
+        _status = CameraStatus.error;
+        _errorMessage = 'Không tìm thấy camera';
+        return;
+      }
 
-      // Chọn camera theo direction
       final camera = _cameras!.firstWhere(
         (c) => c.lensDirection == dir,
         orElse: () => _cameras!.first,
       );
 
-      _controller?.dispose();
+      // dispose controller cũ
+      await _controller?.dispose();
+
       _controller = CameraController(
         camera,
         ResolutionPreset.high,
@@ -40,11 +57,14 @@ class CameraProvider extends ChangeNotifier {
 
       await _controller!.initialize();
       _isInitialized = true;
-      notifyListeners();
+      _status = CameraStatus.ready;
     } catch (e) {
+      _status = CameraStatus.error;
+      _errorMessage = e.toString();
       debugPrint('Camera init error: $e');
     } finally {
       _isInitializing = false;
+      notifyListeners();
     }
   }
 
@@ -73,6 +93,7 @@ class CameraProvider extends ChangeNotifier {
         !_controller!.value.isInitialized ||
         _controller!.value.isTakingPicture)
       return null;
+
     try {
       final file = await _controller!.takePicture();
       lastPicture = file;
@@ -102,13 +123,22 @@ class CameraProvider extends ChangeNotifier {
   }
 
   Future<void> resetCamera() async {
+    if (_isInitializing) return;
+
+    _errorMessage = null;
+    _status = CameraStatus.loading;
+    notifyListeners();
+
     try {
       await _controller?.dispose();
       _controller = null;
       _isInitialized = false;
+
       await initCamera();
-      notifyListeners();
     } catch (e) {
+      _status = CameraStatus.error;
+      _errorMessage = e.toString();
+      notifyListeners();
       debugPrint('Camera reset error: $e');
     }
   }

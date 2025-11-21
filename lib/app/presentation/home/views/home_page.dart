@@ -247,14 +247,13 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // Declare variables to hold the providers for the listener
   late PageControllerProvider _pageControllerProvider;
   late NewPostsNotifier _newPostsNotifier;
 
   @override
   void initState() {
     super.initState();
-    // Use addPostFrameCallback to ensure context is fully initialized
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _pageControllerProvider = context.read<PageControllerProvider>();
       _newPostsNotifier = context.read<NewPostsNotifier>();
@@ -264,14 +263,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onPageChanged() {
-    // Check if the pageController is attached and has a page value
     if (!_pageControllerProvider.pageController.hasClients ||
         _pageControllerProvider.pageController.page == null) {
       return;
     }
 
     if (_pageControllerProvider.pageController.page == 0) {
-      // When user returns to the camera page (page 0), refresh new post count
       final vm = context.read<HomeViewModel>();
       _newPostsNotifier.updateNewPosts(vm.sentPosts, vm.receivedPosts);
     }
@@ -287,8 +284,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
     final pageControllerProvider = context.watch<PageControllerProvider>();
-    final postRepo = context
-        .read<PostRepository>(); // Lấy PostRepository từ context
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
@@ -345,25 +341,17 @@ class _HomePageState extends State<HomePage> {
 
                         final item = allPosts[index - 1];
 
-                        // Xác định danh sách các Share liên quan cho PostCard
                         List<Share> relatedShares = [];
                         if (item is PostSentItem) {
-                          // Nếu là PostSentItem (bài của người dùng hiện tại),
-                          // thì lấy tất cả các shares đã gửi cho bài đó.
                           relatedShares = item.shares;
                         } else if (item is PostReceivedItem) {
-                          // Nếu là PostReceivedItem (bài người dùng nhận),
-                          // thì chỉ lấy share của người dùng hiện tại (nếu có).
-                          if (item.share != null) {
-                            relatedShares = [item.share!];
-                          }
+                          relatedShares = [item.share];
                         }
 
                         return PostCard(
                           parentController:
                               pageControllerProvider.pageController,
-                          postItem:
-                              item, // Truyền trực tiếp đối tượng item gốc (PostSentItem hoặc PostReceivedItem)
+                          postItem: item,
                           allRelatedShares: relatedShares,
                         );
                       },
