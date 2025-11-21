@@ -19,7 +19,7 @@ class Share {
     String? id,
     String? postId,
     String? receiverId,
-    String? emoji,
+    String? emoji = '',
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -27,7 +27,7 @@ class Share {
       id: id ?? this.id,
       postId: postId ?? this.postId,
       receiverId: receiverId ?? this.receiverId,
-      emoji: emoji ?? this.emoji,
+      emoji: (emoji == null) ? emoji : (emoji.isNotEmpty ? emoji : this.emoji),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

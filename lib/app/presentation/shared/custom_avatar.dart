@@ -75,7 +75,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:locket_clone/app/core/helpers/image_cache_helper.dart'; // Import hàm cache
+import 'package:locket_clone/app/core/helpers/image_cache_helper.dart';
 
 class CustomAvatar extends StatelessWidget {
   const CustomAvatar({
@@ -121,10 +121,11 @@ class CustomAvatar extends StatelessWidget {
             shape: BoxShape.circle,
             color: colors.surface,
           ),
-          child: ClipOval(
+          child: CircleAvatar(
+            backgroundColor: colors.onInverseSurface,
             child: imageUrl != null && imageUrl!.isNotEmpty
                 ? FutureBuilder<String>(
-                    future: cacheImageAndGetPath(imageUrl!), // Cache ảnh
+                    future: cacheImageAndGetPath(imageUrl!),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return Center(

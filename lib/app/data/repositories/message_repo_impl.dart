@@ -57,7 +57,7 @@ class MessageRepoImpl implements MessageRepository {
   }
 
   @override
-  Future<void> sendEmoji(Message message, String emoji) {
+  Future<void> sendEmoji(Message message, String? emoji) {
     if (_userId == null) return Future.value();
 
     final messageUpdate = message.copyWith(emoji: emoji);
@@ -69,7 +69,7 @@ class MessageRepoImpl implements MessageRepository {
   }
 
   @override
-  Future<void> revokeMessage(Message message) async {
+  Future<void> recallMessage(Message message) async {
     if (_userId == null) return Future.value();
 
     final messageRevoke = message.copyWith(available: false);

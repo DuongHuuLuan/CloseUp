@@ -233,7 +233,7 @@ class AppRouter {
             create: (_) =>
                 ConversationViewModel(profileRepo, messageRepo, partnerId)
                   ..load(),
-            child: const ConversationPage(),
+            child: const SafeArea(child: ConversationPage()),
           ),
         );
       },

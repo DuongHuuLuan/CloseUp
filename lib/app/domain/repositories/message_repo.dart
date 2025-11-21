@@ -8,8 +8,8 @@ typedef MessageItem = ({Message message, Post? post});
 abstract class MessageRepository {
   Stream<List<MessageItem>> watchMessages(String partnerId);
   Future<void> sendMessage(String partnerId, String content);
-  Future<void> sendEmoji(Message message, String emoji);
-  Future<void> revokeMessage(Message message);
+  Future<void> sendEmoji(Message message, String? emoji);
+  Future<void> recallMessage(Message message);
   Future<void> seenMessages(List<MessageItem> messages);
   Stream<List<ConversationItem>> watchConversations();
   Future<List<ConversationItem>> getConversations();

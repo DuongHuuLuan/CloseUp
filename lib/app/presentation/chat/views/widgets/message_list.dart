@@ -5,10 +5,18 @@ import 'package:locket_clone/app/presentation/chat/views/widgets/message_empty.d
 import 'package:locket_clone/app/presentation/chat/views/widgets/message_tile.dart';
 
 class MessageList extends StatelessWidget {
-  const MessageList({super.key, required this.partner, required this.messages});
+  const MessageList({
+    super.key,
+    required this.partner,
+    required this.messages,
+    this.onReact,
+    this.onRecall,
+  });
 
   final Profile partner;
   final List<MessageItem> messages;
+  final Future<void> Function(MessageItem item, String? emoji)? onReact;
+  final Future<void> Function(MessageItem item)? onRecall;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +30,8 @@ class MessageList extends StatelessWidget {
                 messages: messages,
                 index: index,
                 partner: partner,
+                onReact: onReact,
+                onRecall: onRecall,
               );
             },
           );

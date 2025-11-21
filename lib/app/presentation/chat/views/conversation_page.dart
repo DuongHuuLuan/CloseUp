@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keyboard_height_plugin/keyboard_height_plugin.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/conversation_info.dart';
@@ -9,26 +10,33 @@ import 'package:provider/provider.dart';
 
 class ConversationPage extends StatefulWidget {
   const ConversationPage({super.key});
+
   @override
   State<ConversationPage> createState() => _ConversationPageState();
 }
 
 class _ConversationPageState extends State<ConversationPage> {
-  final _controller = TextEditingController();
-  final _focus = FocusNode();
+  late final KeyboardHeightPlugin _keyboardHeightPlugin;
+  double _keyboardHeight = 0;
 
   @override
-  void dispose() {
-    _controller.dispose();
-    _focus.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _keyboardHeightPlugin = KeyboardHeightPlugin();
+
+    _keyboardHeightPlugin.onKeyboardHeightChanged((double height) {
+      setState(() {
+        _keyboardHeight = height;
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = Provider.of<ConversationViewModel>(context, listen: false);
+
     return Scaffold(
-      resizeToAvoidBottomInset: true,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: Selector<ConversationViewModel, Profile?>(
           selector: (context, vm) => vm.partner,
@@ -39,26 +47,53 @@ class _ConversationPageState extends State<ConversationPage> {
           },
         ),
       ),
-      body: Selector<ConversationViewModel, (Profile?, List<MessageItem>)>(
-        selector: (context, vm) => (vm.partner, vm.messages),
-        builder: (context, data, child) {
-          final partner = data.$1;
-          final messages = data.$2;
-          return partner == null
-              ? const SizedBox.shrink()
-              : MessageList(partner: partner, messages: messages);
-        },
-      ),
-      bottomNavigationBar: Selector<ConversationViewModel, List<MessageItem>>(
-        selector: (context, vm) => vm.messages,
-        builder: (context, messages, child) {
-          // return messages.isEmpty
-          //     ? const SizedBox.shrink()
-          //     : ChatInput(onSend: (text) async => await vm.sendMessage(text));
-          return ConversationInput(
-            onSend: (text) async => await vm.sendMessage(text),
-          );
-        },
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: _keyboardHeight > 0 ? _keyboardHeight + 16 : 0,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child:
+                    Selector<
+                      ConversationViewModel,
+                      (Profile?, List<MessageItem>)
+                    >(
+                      selector: (context, vm) => (vm.partner, vm.messages),
+                      builder: (context, data, child) {
+                        final partner = data.$1;
+                        final messages = data.$2;
+                        return partner == null
+                            ? const SizedBox.shrink()
+                            : MessageList(
+                                partner: partner,
+                                messages: messages,
+                                onReact: (item, emoji) async {
+                                  await vm.sendEmoji(item.message, emoji);
+                                },
+                                onRecall: (item) async {
+                                  await vm.recallMessage(item.message);
+                                },
+                              );
+                      },
+                    ),
+              ),
+              Selector<ConversationViewModel, bool>(
+                selector: (context, vm) => vm.messages.isNotEmpty,
+                builder: (context, hasMessages, child) {
+                  return hasMessages
+                      ? ConversationInput(
+                          onSend: (text) async => vm.sendMessage(text),
+                        )
+                      : const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

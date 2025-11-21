@@ -53,12 +53,12 @@ class ConversationViewModel extends ChangeNotifier {
     await load();
   }
 
-  Future<void> sendEmoji(Message message, String emoji) async {
+  Future<void> sendEmoji(Message message, String? emoji) async {
     await messageRepo.sendEmoji(message, emoji);
   }
 
-  Future<void> revokeMessage(Message message) async {
-    await messageRepo.revokeMessage(message);
+  Future<void> recallMessage(Message message) async {
+    await messageRepo.recallMessage(message);
   }
 
   @override
