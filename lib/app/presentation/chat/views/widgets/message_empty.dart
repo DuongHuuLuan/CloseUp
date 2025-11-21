@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/core/constants/strings.dart' show AppStrings;
 import 'package:locket_clone/app/core/helpers/string_helper.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';

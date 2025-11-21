@@ -1,4 +1,3 @@
-import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/service.dart';
 import 'package:pocketbase/pocketbase.dart';
 
