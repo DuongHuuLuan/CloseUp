@@ -95,6 +95,7 @@ class AppRouter {
       pageBuilder: (context, state) {
         final postRepo = context.read<PostRepository>();
         final relationRepo = context.read<RelationRepository>();
+        final profileRepo = context.read<ProfileRepository>();
         return buildPageWithTransition(
           // hiệu ứng mặc định
           context: context,
@@ -120,6 +121,7 @@ class AppRouter {
                       postRepo,
                       relationRepo,
                       Provider.of<NewPostsNotifier>(context, listen: false),
+                      profileRepo,
                     ),
                   ),
                 ],

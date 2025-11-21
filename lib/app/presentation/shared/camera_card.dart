@@ -36,7 +36,6 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     cameraProvider = context.read<CameraProvider>();
-    // Khởi tạo camera khi page lần đầu build
     cameraProvider.resetCamera();
   }
 

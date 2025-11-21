@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
+import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
+import 'package:provider/provider.dart';
 
 import '../../shared/custom_button.dart';
 
@@ -21,9 +24,24 @@ class PostDetailPage extends StatelessWidget {
     final post = sentPost.post;
     final user = sentPost.user;
     final shares = sentPost.shares;
-
     final Map<String, int> reactionMap = {};
     final Map<String, List<Share>> reactionUsers = {};
+
+    // Try to read HomeViewModel; nếu không có, sẽ để null và fallback later.
+    HomeViewModel? homeVm;
+    try {
+      homeVm = context.read<HomeViewModel>();
+    } catch (_) {
+      homeVm = null;
+    }
+
+    // Try to read ProfileRepository as fallback (nếu HomeViewModel không có).
+    ProfileRepository? profileRepo;
+    try {
+      profileRepo = context.read<ProfileRepository>();
+    } catch (_) {
+      profileRepo = null;
+    }
 
     for (final share in shares) {
       final emoji = share.emoji;
@@ -234,24 +252,101 @@ class PostDetailPage extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
 
-                              // Danh sách người
                               ...users.map((s) {
-                                final display = "${s.receiverId}".trim();
+                                if (homeVm != null) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 8,
+                                      bottom: 4,
+                                    ),
+                                    child: FutureBuilder<String>(
+                                      future: homeVm.getDisplayName(
+                                        s.receiverId,
+                                      ),
+                                      builder: (context, snap) {
+                                        if (snap.connectionState !=
+                                            ConnectionState.done) {
+                                          return const Text(
+                                            'Đang tải...',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                            ),
+                                          );
+                                        }
+                                        final display =
+                                            snap.data ?? s.receiverId;
+                                        return Text(
+                                          display,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                }
 
+                                // Nếu HomeViewModel không có, fallback sang ProfileRepository nếu có
+                                if (profileRepo != null) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 8,
+                                      bottom: 4,
+                                    ),
+                                    child: FutureBuilder<Profile?>(
+                                      future: profileRepo.getProfile(
+                                        s.receiverId,
+                                      ),
+                                      builder: (context, snap) {
+                                        if (snap.connectionState !=
+                                            ConnectionState.done) {
+                                          return const Text(
+                                            'Đang tải...',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                            ),
+                                          );
+                                        }
+                                        final p = snap.data;
+                                        final display =
+                                            p != null &&
+                                                (p.firstName
+                                                        ?.trim()
+                                                        .isNotEmpty ??
+                                                    false)
+                                            ? '${p.firstName} ${p.lastName}'
+                                                  .trim()
+                                            : (p?.username ?? s.receiverId);
+                                        return Text(
+                                          display,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                }
+
+                                // Fallback cuối cùng: hiển thị id
                                 return Padding(
                                   padding: const EdgeInsets.only(
                                     left: 8,
                                     bottom: 4,
                                   ),
                                   child: Text(
-                                    "• $display",
+                                    s.receiverId,
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 14,
                                     ),
                                   ),
                                 );
-                              }),
+                              }).toList(),
                             ],
                           ),
                         );
