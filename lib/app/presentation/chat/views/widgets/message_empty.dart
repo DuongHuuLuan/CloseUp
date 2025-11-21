@@ -18,7 +18,6 @@ class MessageEmpty extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CustomAvatar(
-              context: context,
               name: getFullName(partner.firstName, partner.lastName),
               imageUrl: partner.avatarUrl,
               activated: false,
@@ -30,7 +29,7 @@ class MessageEmpty extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              AppStrings.emptyChatTitle,
+              'Bắt đầu cuộc hội thoại!',
               style: AppFonts.style.headline.normal(context),
             ),
           ],
@@ -39,7 +38,7 @@ class MessageEmpty extends StatelessWidget {
         Container(
           constraints: BoxConstraints(maxWidth: 260),
           child: Text(
-            AppStrings.emptyChatBody.replaceAll('{name}', partner.firstName),
+            'Trả lời một CloseUp của ${partner.firstName} để bắt đầu trò chuyện',
             style: AppFonts.style.titleLarge.variant(context),
             textAlign: TextAlign.center,
           ),

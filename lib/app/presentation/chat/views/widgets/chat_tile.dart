@@ -27,7 +27,6 @@ class ChatTile extends StatelessWidget {
         : false;
     return ListTile(
       leading: CustomAvatar(
-        context: context,
         name: getFullName(chat.profile.firstName, chat.profile.lastName),
         imageUrl: chat.profile.avatarUrl,
         activated: status,

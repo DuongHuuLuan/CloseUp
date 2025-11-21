@@ -14,7 +14,6 @@ class ConversationInfo extends StatelessWidget {
       spacing: 8,
       children: [
         CustomAvatar(
-          context: context,
           name: getFullName(partner.firstName, partner.lastName),
           imageUrl: partner.avatarUrl,
           diameter: 40,

@@ -89,7 +89,6 @@ class MessageTile extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CustomAvatar(
-                              context: context,
                               name: getFullName(
                                 partner.firstName,
                                 partner.lastName,
@@ -135,7 +134,6 @@ class MessageTile extends StatelessWidget {
               children: [
                 if (isPartner)
                   CustomAvatar(
-                    context: context,
                     name: getFullName(partner.firstName, partner.lastName),
                     imageUrl: partner.avatarUrl,
                     diameter: 40,

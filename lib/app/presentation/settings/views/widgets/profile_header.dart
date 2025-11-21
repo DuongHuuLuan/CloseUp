@@ -18,7 +18,6 @@ class ProfileHeader extends StatelessWidget {
         child: Column(
           children: [
             CustomAvatar(
-              context: context,
               name: getFullName(profile?.firstName, profile?.lastName),
               diameter: 120,
               statusThick: 4,

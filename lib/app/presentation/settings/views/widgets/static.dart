@@ -27,7 +27,6 @@ class InviteFriendsSection extends StatelessWidget {
           Row(
             children: [
               CustomAvatar(
-                context: context,
                 name: fullName,
                 diameter: 40,
                 statusThick: 2,

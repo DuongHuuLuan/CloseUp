@@ -27,7 +27,7 @@ class _ChatPageState extends State<ChatPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          AppStrings.chatPageTitle,
+          'Tin Nhắn',
           style: AppFonts.style.headlineSmall.normal(context),
         ),
       ),
