@@ -1,17 +1,18 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:locket_clone/app/data/repositories/profile_repo_impl.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/relation.dart';
+import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
-import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
+import 'package:locket_clone/app/domain/repositories/share_repo.dart';
 
 class HomeViewModel extends ChangeNotifier {
   final PostRepository postRepo;
+  final ShareRepository shareRepo;
   final RelationRepository relationRepo;
-  final NewPostsNotifier newPostsNotifier;
   final ProfileRepository profileRepo;
 
   StreamSubscription<List<PostReceivedItem>>? _receivedSubscription;
@@ -39,8 +40,8 @@ class HomeViewModel extends ChangeNotifier {
 
   HomeViewModel(
     this.postRepo,
+    this.shareRepo,
     this.relationRepo,
-    this.newPostsNotifier,
     this.profileRepo,
   ) {
     _setupSubscriptions();
@@ -117,7 +118,7 @@ class HomeViewModel extends ChangeNotifier {
     all.sort((a, b) => b.post.createdAt.compareTo(a.post.createdAt));
 
     _allPosts = all;
-    newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
+    updateNewPosts(_sentPosts, _receivedPosts);
     debugPrint(
       '🚀 [HomeViewModel] _updateAllPosts: _allPosts.length = ${_allPosts.length}',
     );
@@ -139,9 +140,21 @@ class HomeViewModel extends ChangeNotifier {
       debugPrint('HomeViewModel.load() error: $e');
     } finally {
       _isLoading = false;
-      newPostsNotifier.updateNewPosts(_sentPosts, _receivedPosts);
+      updateNewPosts(_sentPosts, _receivedPosts);
       notifyListeners();
     }
+  }
+
+  Future<void> sendEmoji(Share share, String emoji) async {
+    await shareRepo.sendEmoji(share, emoji);
+  }
+
+  Future<void> replyPostReceived(
+    String posterId,
+    String shareId,
+    String content,
+  ) async {
+    await shareRepo.replyPostReceived(posterId, shareId, content);
   }
 
   Future<void> deleteShare(String shareId) async {
@@ -150,7 +163,7 @@ class HomeViewModel extends ChangeNotifier {
       debugPrint(
         '🚀 [HomeViewModel] _allPosts.length before deleteShare: ${_allPosts.length}',
       );
-      await postRepo.deleteShare(shareId);
+      await shareRepo.deleteShare(shareId);
       debugPrint(
         '🚀 [HomeViewModel] Share deleted from repo. Recalculating posts...',
       );
@@ -255,6 +268,71 @@ class HomeViewModel extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error fetching profile for $id: $e');
       return id;
+    }
+  }
+
+  DateTime? _lastActiveTime;
+  int _newCount = 0;
+  bool _isPostLoading = true;
+
+  int get newCount => _newCount;
+  bool get isPostLoading => _isPostLoading;
+
+  void markActive() {
+    _lastActiveTime = DateTime.now();
+    _newCount = 0;
+    notifyListeners();
+  }
+
+  void updateNewPosts(
+    List<PostSentItem> sentPosts,
+    List<PostReceivedItem> receivedPosts,
+  ) {
+    // _isLoading được khởi tạo là true.
+    // Nó sẽ được đặt thành false sau khi tính toán lần đầu tiên.
+
+    final allPosts = <dynamic>[...sentPosts, ...receivedPosts];
+    debugPrint(
+      'NewPostsNotifier: updateNewPosts received ${allPosts.length} total posts.',
+    );
+    debugPrint('NewPostsNotifier: _lastActiveTime is $_lastActiveTime');
+
+    int calculatedNewPosts = 0;
+
+    if (_lastActiveTime == null) {
+      // Nếu chưa bao giờ được đánh dấu là active, tất cả các bài đăng hiện tại đều được coi là mới
+      calculatedNewPosts = allPosts.length;
+    } else {
+      // Ngược lại, đếm các bài đăng được tạo sau thời gian active cuối cùng
+      calculatedNewPosts = allPosts.where((item) {
+        final createdAt = item.post.createdAt;
+        final isNew = createdAt.isAfter(_lastActiveTime!);
+        debugPrint(
+          '  Post ID: ${item.post.id}, CreatedAt: $createdAt, IsAfterLastActive: $isNew',
+        );
+        return isNew;
+      }).length;
+    }
+
+    debugPrint('NewPostsNotifier: Calculated new posts: $calculatedNewPosts');
+
+    bool changed = false;
+    if (_newCount != calculatedNewPosts) {
+      _newCount = calculatedNewPosts;
+      debugPrint('NewPostsNotifier: _newCount updated to $_newCount');
+      changed = true;
+    } else {
+      debugPrint('NewPostsNotifier: _newCount remains $_newCount');
+    }
+
+    // Đặt _isLoading thành false sau khi tính toán lần đầu hoặc nếu nó đang tải
+    if (_isPostLoading) {
+      _isPostLoading = false;
+      changed = true;
+    }
+
+    if (changed) {
+      notifyListeners(); // Chỉ thông báo nếu _newCount hoặc _isLoading thay đổi
     }
   }
 }

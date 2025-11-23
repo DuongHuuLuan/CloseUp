@@ -27,8 +27,8 @@ class RelationRepoImpl implements RelationRepository {
           (rows) => rows
               .map(
                 (r) => (
-                  relation: r.relation.toRelationModel(),
-                  profile: r.user.toProfileModel(),
+                  relation: r.relation.toRelation(),
+                  profile: r.user.toProfile(),
                 ),
               )
               .toList(),

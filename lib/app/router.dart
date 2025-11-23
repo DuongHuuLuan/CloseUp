@@ -10,6 +10,7 @@ import 'package:locket_clone/app/domain/repositories/other_repo.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
+import 'package:locket_clone/app/domain/repositories/share_repo.dart';
 import 'package:locket_clone/app/manager.dart';
 import 'package:locket_clone/app/presentation/auth/viewmodels/auth_vm.dart';
 import 'package:locket_clone/app/presentation/auth/views/first_login.dart';
@@ -22,9 +23,9 @@ import 'package:locket_clone/app/presentation/chat/views/chat_page.dart';
 import 'package:locket_clone/app/presentation/chat/views/conversation_page.dart';
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/friends/views/friend_page.dart';
+import 'package:locket_clone/app/presentation/home/viewmodels/edit_vm.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
-import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/history_page.dart';
 import 'package:locket_clone/app/presentation/home/views/home_page.dart';
@@ -94,6 +95,7 @@ class AppRouter {
       name: 'home',
       pageBuilder: (context, state) {
         final postRepo = context.read<PostRepository>();
+        final shareRepo = context.read<ShareRepository>();
         final relationRepo = context.read<RelationRepository>();
         final profileRepo = context.read<ProfileRepository>();
         return buildPageWithTransition(
@@ -111,7 +113,6 @@ class AppRouter {
 
               return MultiProvider(
                 providers: [
-                  ChangeNotifierProvider(create: (_) => NewPostsNotifier()),
                   ChangeNotifierProvider(create: (_) => CameraProvider()),
                   ChangeNotifierProvider<PageControllerProvider>(
                     create: (_) => PageControllerProvider(),
@@ -119,8 +120,8 @@ class AppRouter {
                   ChangeNotifierProvider(
                     create: (context) => HomeViewModel(
                       postRepo,
+                      shareRepo,
                       relationRepo,
-                      Provider.of<NewPostsNotifier>(context, listen: false),
                       profileRepo,
                     ),
                   ),
@@ -437,8 +438,8 @@ class AppRouter {
       name: 'edit_photo',
       pageBuilder: (context, state) {
         final imagePath = state.extra is String ? state.extra as String : null;
+        final postRepo = context.read<PostRepository>();
 
-        // Không dùng context.read ở đây!
         return buildPageWithTransition(
           context: context,
           state: state,
@@ -453,7 +454,10 @@ class AppRouter {
               Provider(create: (_) => context.read<PostRepository>()),
               Provider(create: (_) => context.read<ProfileRepository>()),
             ],
-            child: EditPhotoPage(imagePath: imagePath),
+            child: ChangeNotifierProvider(
+              create: (_) => EditViewModel(postRepo),
+              child: EditPhotoPage(imagePath: imagePath),
+            ),
           ),
         );
       },

@@ -66,7 +66,11 @@ class _PostCardState extends State<PostCard> {
       final shareId = receivedItem.share.id;
 
       try {
-        await postRepo.replyPostReceived(posterId, shareId, content);
+        await context.read<HomeViewModel>().replyPostReceived(
+          posterId,
+          shareId,
+          content,
+        );
         onSuccess?.call();
       } catch (e) {
         if (mounted) {
@@ -95,7 +99,7 @@ class _PostCardState extends State<PostCard> {
       final share = receivedItem.share;
 
       try {
-        await postRepo.sendEmoji(share, emoji);
+        await context.read<HomeViewModel>().sendEmoji(share, emoji);
         if (mounted) {
           ScaffoldMessenger.of(
             context,

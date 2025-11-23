@@ -43,6 +43,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    cameraProvider.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -144,8 +145,6 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
                       createdAt: DateTime.now(),
                       updatedAt: DateTime.now(),
                     );
-
-                    await repo.upsert(post);
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(

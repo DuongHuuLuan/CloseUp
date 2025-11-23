@@ -6,8 +6,8 @@ import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/data/sources/remote/remote.dart';
 import 'package:locket_clone/app/data/sources/source.dart';
-import 'package:locket_clone/app/domain/models/message.dart';
 import 'package:locket_clone/app/domain/models/post.dart';
+import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 
@@ -22,15 +22,40 @@ class PostRepoImpl implements PostRepository {
   String? get _userId => _remote.userId;
 
   @override
-  Future<Post> upsert(Post post, [File? file]) async {
+  Future<void> createPost(
+    String? caption,
+    File? file,
+    List<Profile> profiles,
+  ) async {
     if (_userId == null) throw Exception('User is not authenticated.');
 
-    final result = post.id == null
-        ? await _remote.postService.createPost(post.toMap(), file)
-        : await _remote.postService.updatePost(post.id!, post.toMap(), file);
+    final post = Post(
+      id: '',
+      posterId: _userId!,
+      caption: caption,
+      imageUrl: '',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
 
-    await syncPosts(); // cập nhật lại local
-    return result;
+    final postCreated = await _remote.postService.createPost(
+      post.toJson(),
+      file,
+    );
+
+    if (postCreated.id.isNotEmpty) {
+      for (final profile in profiles) {
+        final share = Share(
+          id: '',
+          postId: postCreated.id,
+          receiverId: profile.id,
+          emoji: null,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+        await _remote.shareService.createShare(share.toJson());
+      }
+    }
   }
 
   @override
@@ -42,8 +67,8 @@ class PostRepoImpl implements PostRepository {
     ) async* {
       final processedItems = await Future.wait(
         rows.map((r) async {
-          final originalPost = r.post.toPostModel();
-          final originalProfile = r.user.toProfileModel();
+          final originalPost = r.post.toPost();
+          final originalProfile = r.user.toProfile();
 
           final cachedPostImageUrl = await cacheImageAndGetPath(
             originalPost.imageUrl,
@@ -55,7 +80,7 @@ class PostRepoImpl implements PostRepository {
           return (
             post: originalPost.copyWith(imageUrl: cachedPostImageUrl),
             profile: originalProfile.copyWith(avatarUrl: cachedProfileImageUrl),
-            shares: r.shares.map((s) => s.toShareModel()).toList(),
+            shares: r.shares.map((s) => s.toShare()).toList(),
           );
         }).toList(),
       );
@@ -68,18 +93,6 @@ class PostRepoImpl implements PostRepository {
     return watchPostsSent().last;
   }
 
-  Future<void> syncPosts() async {
-    if (_userId == null) return;
-
-    final remoteRecords = await _remote.postService.getPosts();
-    if (remoteRecords != null && remoteRecords.isNotEmpty) {
-      final remotePosts = remoteRecords
-          .map((r) => Post.fromRecordModel(r))
-          .toList();
-      await _local.postService.upsertPost(remotePosts);
-    }
-  }
-
   @override
   Stream<List<PostReceivedItem>> watchPostReceived() {
     if (_userId == null) return Stream.value([]);
@@ -89,8 +102,8 @@ class PostRepoImpl implements PostRepository {
     ) async* {
       final processedItems = await Future.wait(
         rows.map((r) async {
-          final originalPost = r.post.toPostModel();
-          final originalProfile = r.user.toProfileModel();
+          final originalPost = r.post.toPost();
+          final originalProfile = r.user.toProfile();
 
           final cachedPostImageUrl = await cacheImageAndGetPath(
             originalPost.imageUrl,
@@ -102,7 +115,7 @@ class PostRepoImpl implements PostRepository {
           return (
             post: originalPost.copyWith(imageUrl: cachedPostImageUrl),
             profile: originalProfile.copyWith(avatarUrl: cachedProfileImageUrl),
-            share: r.share.toShareModel(),
+            share: r.share.toShare(),
           );
         }).toList(),
       );
@@ -116,58 +129,8 @@ class PostRepoImpl implements PostRepository {
   }
 
   @override
-  Future<void> replyPostReceived(
-    String posterId,
-    String shareId,
-    String content,
-  ) {
-    if (_userId == null) return Future.value();
-
-    final replyMessage = Message(
-      id: '',
-      senderId: _userId!,
-      receiverId: posterId,
-      content: content,
-      seen: false,
-      emoji: null,
-      shareId: shareId,
-      available: true,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-
-    return _remote.messageService.createMessage(replyMessage.toJson());
-  }
-
-  @override
-  Future<void> insertShare(Share share) {
-    if (_userId == null) return Future.value();
-    return _remote.shareService.createShare(share.toJson());
-  }
-
-  @override
-  Future<void> sendEmoji(Share share, String emoji) {
-    if (_userId == null || share.receiverId != _userId) return Future.value();
-    final shareUpdate = share.copyWith(emoji: emoji);
-    return _remote.shareService.updateShare(share.id, shareUpdate.toJson());
-  }
-
-  @override
-  Future<void> deleteShare(String shareId) async {
-    if (_userId == null) throw Exception('User is not authenticated.');
-
-    await _remote.postService.deleteShare(shareId);
-    await _local.postService.deleteShareById(shareId);
-    await syncPosts(); // cập nhật danh sách sau khi xóa
-  }
-
-  @override
   Future<void> deleteMyPost(String postId) async {
     if (_userId == null) throw Exception('User is not authenticated.');
-
     await _remote.postService.deleteMyPost(postId);
-    await _local.postService.deleteById(postId);
-
-    await syncPosts(); // cập nhật lại local sau khi xóa post
   }
 }

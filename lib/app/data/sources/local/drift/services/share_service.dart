@@ -4,6 +4,15 @@ import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 class DriftShareService extends DriftService {
   DriftShareService(super.db);
 
+  Stream<List<ShareData>> watchSharesByPostId(String postId) {
+    try {
+      return (db.select(
+        db.shares,
+      )..where((s) => s.postId.equals(postId))).watch();
+    } catch (_) {}
+    return Stream.value([]);
+  }
+
   Future<void> upsertShare(SharesCompanion s) async {
     try {
       await db.into(shares).insertOnConflictUpdate(s);
@@ -17,7 +26,10 @@ class DriftShareService extends DriftService {
   }
 
   Future<List<String>> getIdList() async {
-    final results = await db.select(shares).get();
-    return results.map((row) => row.id).toList();
+    try {
+      final results = await db.select(shares).get();
+      return results.map((row) => row.id).toList();
+    } catch (_) {}
+    return [];
   }
 }

@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/home_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/camera_provider.dart';
-import 'package:locket_clone/app/presentation/home/views/helper/new_posts_notifier.dart';
 import 'package:locket_clone/app/presentation/home/views/helper/page_controller_provider.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/post_card.dart';
 import 'package:locket_clone/app/presentation/shared/camera_card.dart';
@@ -192,12 +191,11 @@ class _HomeState extends State<Home> {
   }
 
   Widget _buildBottomRow(BuildContext context) {
-    final newPosts = context.watch<NewPostsNotifier>();
     final pageProvider = context.read<PageControllerProvider>();
 
     return GestureDetector(
       onTap: () {
-        newPosts.markActive();
+        context.read<HomeViewModel>().markActive();
         pageProvider.goToPage(1);
       },
       child: Container(
@@ -209,30 +207,41 @@ class _HomeState extends State<Home> {
             width: 0.5,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (newPosts.isLoading)
-              const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+        child: Selector<HomeViewModel, (bool, int)>(
+          selector: (_, vm) => (vm.isPostLoading, vm.newCount),
+          builder: (context, data, child) {
+            final isPostLoading = data.$1;
+            final newCount = data.$2;
+
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isPostLoading)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                else if (newCount <= 0)
+                  const Icon(Icons.close, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  isPostLoading
+                      ? 'Loading...'
+                      : newCount > 0
+                      ? '$newCount Post${newCount > 1 ? 's' : ''}'
+                      : 'History',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              )
-            else if (newPosts.newCount <= 0)
-              const Icon(Icons.close, size: 18),
-            const SizedBox(width: 6),
-            Text(
-              newPosts.isLoading
-                  ? 'Loading...'
-                  : newPosts.newCount > 0
-                  ? '${newPosts.newCount} Post${newPosts.newCount > 1 ? 's' : ''}'
-                  : 'History',
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -248,7 +257,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late PageControllerProvider _pageControllerProvider;
-  late NewPostsNotifier _newPostsNotifier;
 
   @override
   void initState() {
@@ -256,8 +264,6 @@ class _HomePageState extends State<HomePage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _pageControllerProvider = context.read<PageControllerProvider>();
-      _newPostsNotifier = context.read<NewPostsNotifier>();
-
       _pageControllerProvider.pageController.addListener(_onPageChanged);
     });
   }
@@ -270,7 +276,6 @@ class _HomePageState extends State<HomePage> {
 
     if (_pageControllerProvider.pageController.page == 0) {
       final vm = context.read<HomeViewModel>();
-      _newPostsNotifier.updateNewPosts(vm.sentPosts, vm.receivedPosts);
     }
   }
 

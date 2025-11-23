@@ -28,8 +28,8 @@ class MessageRepoImpl implements MessageRepository {
           (dataList) => dataList
               .map(
                 (data) => (
-                  message: data.message.toMessageModel(),
-                  post: data.post?.toPostModel(),
+                  message: data.message.toMessage(),
+                  post: data.post?.toPost(),
                 ),
               )
               .toList(),
@@ -107,8 +107,8 @@ class MessageRepoImpl implements MessageRepository {
           (rows) => rows
               .map(
                 (row) => (
-                  profile: row.profile.toProfileModel(),
-                  message: row.message?.toMessageModel(),
+                  profile: row.profile.toProfile(),
+                  message: row.message?.toMessage(),
                 ),
               )
               .toList(),

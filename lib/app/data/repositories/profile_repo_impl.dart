@@ -42,7 +42,7 @@ class ProfileRepoImpl implements ProfileRepository {
   Stream<Profile?> watchProfile(String partnerId) {
     return _local.profileService
         .watchProfile(partnerId)
-        .map((profile) => profile?.toProfileModel());
+        .map((profile) => profile?.toProfile());
   }
 
   @override

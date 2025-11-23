@@ -10,7 +10,6 @@ import 'package:locket_clone/app/domain/models/message.dart';
 
 extension ProfileToLocal on Profile {
   ProfilesCompanion toRow() {
-    print('[DEBUG] toRow: id=$id, profileId=$profileId, avatarUrl=$avatarUrl');
     return ProfilesCompanion(
       id: Value(id),
       profileId: Value(profileId),
@@ -26,7 +25,7 @@ extension ProfileToLocal on Profile {
 }
 
 extension LocalToProfile on ProfileData {
-  Profile toProfileModel() {
+  Profile toProfile() {
     return Profile(
       id: id,
       profileId: profileId,
@@ -55,7 +54,7 @@ extension FriendToLocal on Relation {
 }
 
 extension LocalToFriend on RelationData {
-  Relation toRelationModel() {
+  Relation toRelation() {
     return Relation(
       id: id,
       aUserId: aUserId,
@@ -81,7 +80,7 @@ extension PostToLocal on Post {
 }
 
 extension LocalToPost on PostData {
-  Post toPostModel() {
+  Post toPost() {
     return Post(
       id: id,
       posterId: posterId,
@@ -107,7 +106,7 @@ extension ShareToLocal on Share {
 }
 
 extension LocalToShare on ShareData {
-  Share toShareModel() {
+  Share toShare() {
     return Share(
       id: id,
       postId: postId,
@@ -137,7 +136,7 @@ extension MessageToLocal on Message {
 }
 
 extension LocalToMessage on MessageData {
-  Message toMessageModel() {
+  Message toMessage() {
     return Message(
       id: id,
       senderId: senderId,

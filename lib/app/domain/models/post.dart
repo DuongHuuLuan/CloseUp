@@ -1,7 +1,7 @@
 import 'package:pocketbase/pocketbase.dart';
 
 class Post {
-  final String? id; // sửa thành nullable
+  final String id;
   final String posterId;
   final String imageUrl;
   final String? caption;
@@ -9,10 +9,10 @@ class Post {
   final DateTime updatedAt;
 
   Post({
-    this.id,
+    required this.id,
     required this.posterId,
     required this.imageUrl,
-    this.caption,
+    required this.caption,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -38,7 +38,7 @@ class Post {
     String? id,
     String? posterId,
     String? imageUrl,
-    String? caption,
+    String? caption = '',
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -46,24 +46,11 @@ class Post {
       id: id ?? this.id,
       posterId: posterId ?? this.posterId,
       imageUrl: imageUrl ?? this.imageUrl,
-      caption: caption ?? this.caption,
+      caption: (caption == null)
+          ? caption
+          : (caption.isNotEmpty ? caption : this.caption),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'posterId': posterId,
-      // Note: When sending to PocketBase, the field name for the image file is typically 'image' not 'imageUrl'.
-      // The imageUrl property in the Post model is the full URL, not just the file name.
-      // You might need to adjust this based on how you handle image files in your PocketBase schema.
-      // If 'imageUrl' directly corresponds to a PocketBase text field, then it's fine.
-      // If it's a file field, then 'image' should probably hold the file ID/name.
-      'image': imageUrl,
-      if (caption != null) 'caption': caption,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt.toIso8601String(),
-    };
   }
 }

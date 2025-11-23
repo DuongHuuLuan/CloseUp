@@ -6,6 +6,17 @@ import 'package:locket_clone/app/data/sources/local/drift/base/service.dart';
 class DriftRelationService extends DriftService {
   DriftRelationService(super.db);
 
+  Future<RelationData?> getById(String id) async {
+    logd('DriftRelationService', 'Getting friend by ID: $id');
+    try {
+      final query = (db.select(
+        relations,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      return query;
+    } catch (_) {}
+    return null;
+  }
+
   Future<void> upsert(RelationsCompanion f) async {
     logd('DriftRelationService', 'Upserting friend: ${f.id.value}');
     try {

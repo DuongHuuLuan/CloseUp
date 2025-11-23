@@ -54,11 +54,13 @@ class AppManager extends ChangeNotifier {
   void _startAutoRefresh() {
     authRepo.autoRefreshAuth(Duration(minutes: 5), (error) async {
       if (error is AuthException) {
-        await showErrorDialog(
-          AppRouter.context!,
-          title: error.title,
-          message: error.message,
-        );
+        if (AppRouter.context != null) {
+          await showErrorDialog(
+            AppRouter.context!,
+            title: error.title,
+            message: error.message,
+          );
+        }
         authRepo.logout();
       }
     });
