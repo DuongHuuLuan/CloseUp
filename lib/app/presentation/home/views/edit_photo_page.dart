@@ -583,6 +583,15 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                       ),
                     ),
                   ),
+                  EditToolSlider(
+                    activeTool: _activeTool,
+                    brightness: _brightness,
+                    opacity: _opacity,
+                    rotation: _rotation,
+                    onBrightnessChanged: (v) => setState(() => _brightness = v),
+                    onOpacityChanged: (v) => setState(() => _opacity = v),
+                    onRotationChanged: (v) => setState(() => _rotation = v),
+                  ),
 
                   const SizedBox(height: 16), // Thêm khoảng cách
                   _buildBottomTools(context), // Thêm các công cụ chỉnh sửa
