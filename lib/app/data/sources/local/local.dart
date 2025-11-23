@@ -34,6 +34,7 @@ class LocalDataSource {
       customService = DriftCustomService(_db);
 
   static LocalDataSource? _instance;
+  static LocalDataSource? _backgroundInstance;
 
   static Future<LocalDataSource> getInstance() async {
     if (_instance != null) return _instance!;
@@ -45,8 +46,19 @@ class LocalDataSource {
     return _instance!;
   }
 
+  static Future<LocalDataSource> getBackgroundInstance() async {
+    if (_backgroundInstance != null) return _backgroundInstance!;
+
+    final fileName = dotenv.env['DRIFTBASE_NAME'] ?? 'app.db';
+    final local = await DriftConnection.open(fileName);
+
+    _backgroundInstance = LocalDataSource._(local);
+    return _backgroundInstance!;
+  }
+
   void dispose() {
     DriftConnection.close(_db);
     _instance = null;
+    _backgroundInstance = null;
   }
 }

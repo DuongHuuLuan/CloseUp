@@ -33,6 +33,7 @@ class RemoteDataSource {
       realtimeService = PocketRealtimeService(_pb);
 
   static RemoteDataSource? _instance;
+  static RemoteDataSource? _backgroundInstance;
 
   static Future<RemoteDataSource> getInstance() async {
     if (_instance != null) return _instance!;
@@ -44,8 +45,19 @@ class RemoteDataSource {
     return _instance!;
   }
 
+  static Future<RemoteDataSource> getBackgroundInstance() async {
+    if (_backgroundInstance != null) return _backgroundInstance!;
+
+    final baseUrl = dotenv.env['POCKETBASE_URL'] ?? 'http://10.0.2.2:8090';
+    final remote = await PocketConnection.open(baseUrl);
+
+    _backgroundInstance = RemoteDataSource._(remote);
+    return _backgroundInstance!;
+  }
+
   void dispose() {
     PocketConnection.close(_pb);
     _instance = null;
+    _backgroundInstance = null;
   }
 }

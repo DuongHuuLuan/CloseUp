@@ -1,10 +1,14 @@
+import 'package:locket_clone/app/platform/background_platform.dart';
 import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/local/local.dart';
 import 'package:locket_clone/app/data/sources/remote/remote.dart';
 import 'package:locket_clone/app/data/sources/source.dart';
+import 'package:locket_clone/app/domain/models/post.dart';
+import 'package:locket_clone/app/domain/models/relation.dart';
 import 'package:locket_clone/app/domain/repositories/live_repo.dart';
+import 'package:locket_clone/app/platform/notification_platform.dart';
 
 class LiveRepoImpl implements LiveRepository {
   final LocalDataSource _local;
@@ -65,28 +69,33 @@ class LiveRepoImpl implements LiveRepository {
   void _subscribeRelations() {
     if (_userId == null) return;
     _remote.realtimeService.subscribeRelations((action, record) async {
+      final relation = record?.toRelation();
+      Relation? beforeRelation;
+
+      logd('LiveRepoImpl', 'Relation $action: ${relation?.id}');
+
       switch (action) {
         case 'create':
-          if (record != null) {
-            final relation = record.toRelation();
+        case 'update':
+          if (relation != null) {
+            logd('LiveRepoImpl', 'UserId: $_userId');
 
             final partnerId = relation.aUserId == _userId
                 ? relation.bUserId
                 : relation.aUserId;
 
-            final profile = await _remote.profileService.getProfile(partnerId);
+            final profile = await _remote.profileService
+                .getProfile(partnerId)
+                .then((value) => value?.toProfile());
+
+            beforeRelation = await _local.relationService
+                .getById(relation.id)
+                .then((value) => value?.toRelation());
 
             if (profile != null) {
-              await _local.profileService.upsertProfile(
-                profile.toProfile().toRow(),
-              );
+              await _local.profileService.upsertProfile(profile.toRow());
               await _local.relationService.upsert(relation.toRow());
             }
-          }
-          break;
-        case 'update':
-          if (record != null) {
-            await _local.relationService.upsert(record.toRelation().toRow());
           }
           break;
         case 'delete':
@@ -95,23 +104,56 @@ class LiveRepoImpl implements LiveRepository {
           }
           break;
       }
+
+      if (relation != null) {
+        String? content;
+
+        bool isAUser = relation.aUserId == _userId;
+        bool isBUser = relation.bUserId == _userId;
+
+        final sender = await _local.profileService.getProfileName(
+          isAUser ? relation.bUserId : relation.aUserId,
+        );
+
+        if (action == 'create') {
+          bool isARequest = relation.status == RelationStatus.aRequest;
+          bool isBRequest = relation.status == RelationStatus.bRequest;
+          if (isAUser && isBRequest || isBUser && isARequest) {
+            content = 'Đã gửi cho bạn một lời mời kết bạn';
+          }
+        } else if (action == 'update' &&
+            beforeRelation != null &&
+            relation.status == RelationStatus.accepted) {
+          bool isARequest = beforeRelation.status == RelationStatus.aRequest;
+          bool isBRequest = beforeRelation.status == RelationStatus.bRequest;
+          if (isAUser && isARequest || isBUser && isBRequest) {
+            content = 'Đã chấp nhận lời mời kết bạn của bạn';
+          }
+        }
+
+        if (sender != null && content != null) {
+          NotificationPlatform.show(sender: sender, content: content);
+        }
+      }
     });
   }
 
   void _subscribePosts() {
     if (_userId == null) return;
     _remote.realtimeService.subscribePosts((action, record) async {
+      final post = record?.toPost();
+
       switch (action) {
         case 'create':
         case 'update':
-          if (record != null) {
-            logd('LiveRepoImpl', 'Post updated: ${record.id}');
-            await _local.postService.upsertPost([record.toPost()]);
+          if (post != null) {
+            logd('LiveRepoImpl', 'Post updated: ${post.id}');
+            await _local.postService.upsertPost(post.toRow());
           }
           break;
         case 'delete':
-          if (record != null) {
-            await _local.postService.deleteById(record.id);
+          if (post != null) {
+            await _local.postService.deleteById(post.id);
           }
           break;
       }
@@ -121,26 +163,47 @@ class LiveRepoImpl implements LiveRepository {
   void _subscribeShares() {
     if (_userId == null) return;
     _remote.realtimeService.subscribeShares((action, record) async {
+      final share = record?.toShare();
+      Post? post;
+
       switch (action) {
         case 'create':
         case 'update':
-          if (record != null) {
-            logd('LiveRepoImpl', 'Share updated: ${record.id}');
-            final post = await _remote.postService.getPost(
-              record.toShare().postId,
-            );
+          if (share != null) {
+            post = await _remote.postService
+                .getPost(share.postId)
+                .then((value) => value?.toPost());
 
             if (post != null) {
-              await _local.postService.upsertPost([post.toPost()]);
-              await _local.shareService.upsertShare(record.toShare().toRow());
+              await _local.postService.upsertPost(post.toRow());
+              await _local.shareService.upsertShare(share.toRow());
             }
           }
           break;
         case 'delete':
-          if (record != null) {
-            await _local.shareService.deleteById(record.id);
+          if (share != null) {
+            await _local.shareService.deleteById(share.id);
           }
           break;
+      }
+
+      if (share != null && post != null) {
+        String? sender;
+        String? content;
+
+        if (action == 'create' && share.receiverId == _userId) {
+          sender = await _local.profileService.getProfileName(post.posterId);
+          content = 'Đã chia sẻ cho bạn một bài viết';
+        } else if (action == 'update' &&
+            post.posterId == _userId &&
+            share.emoji != null) {
+          sender = await _local.profileService.getProfileName(share.receiverId);
+          content = 'Đã thả cảm xúc ${share.emoji} cho bài viết của bạn';
+        }
+
+        if (sender != null && content != null) {
+          NotificationPlatform.show(sender: sender, content: content);
+        }
       }
     });
   }
@@ -148,20 +211,42 @@ class LiveRepoImpl implements LiveRepository {
   void _subscribeMessages() {
     if (_userId == null) return;
     _remote.realtimeService.subscribeMessages((action, record) async {
+      final message = record?.toMessage();
+
       switch (action) {
         case 'create':
         case 'update':
-          if (record != null) {
-            await _local.messageService.upsertMessage(
-              record.toMessage().toRow(),
-            );
+          if (message != null) {
+            await _local.messageService.upsertMessage(message.toRow());
           }
           break;
         case 'delete':
-          if (record != null) {
-            await _local.messageService.deleteById(record.id);
+          if (message != null) {
+            await _local.messageService.deleteById(message.id);
           }
           break;
+      }
+
+      final isPartner = message != null && message.senderId != _userId;
+      final isAvailable = message != null && message.available;
+
+      if (isPartner && isAvailable) {
+        final sender = await _local.profileService.getProfileName(
+          message.senderId,
+        );
+        String? content;
+
+        if (action == 'create') {
+          content = 'Đã gửi tin nhắn: ${message.content}';
+        } else if (action == 'update' &&
+            message.senderId == _userId &&
+            message.emoji != null) {
+          content = 'Đã thả cảm xúc ${message.emoji} cho tin nhắn của bạn';
+        }
+
+        if (sender != null && content != null) {
+          NotificationPlatform.show(sender: sender, content: content);
+        }
       }
     });
   }
@@ -234,7 +319,7 @@ class LiveRepoImpl implements LiveRepository {
 
     for (final post in posts) {
       logd('LiveRepoImpl', 'Sync post: ${post.id}');
-      await _local.postService.upsertPost([post.toPost()]);
+      await _local.postService.upsertPost(post.toPost().toRow());
       oldPostIds.remove(post.id);
     }
 
