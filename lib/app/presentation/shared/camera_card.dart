@@ -43,7 +43,7 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    cameraProvider.dispose();
+    // cameraProvider.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

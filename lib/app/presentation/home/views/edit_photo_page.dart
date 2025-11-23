@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/sticker.dart';
@@ -151,7 +152,9 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
       onPressed: () => _toggleTool(tool),
       btnHeight: 50,
       btnWidth: 50,
-      iconColor: isActive ? Colors.white : Colors.black,
+      iconColor: isActive
+          ? AppThemes.colors(context).primary
+          : AppThemes.colors(context).onSurface,
     );
   }
 
@@ -301,8 +304,9 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                       onStickerDeleted: (sticker) {
                         setState(() {
                           _stickers.remove(sticker);
-                          if (_selectedSticker == sticker)
+                          if (_selectedSticker == sticker) {
                             _selectedSticker = null;
+                          }
                         });
                       },
                       onStickerMatrixChanged: _onStickerMatrixChanged,

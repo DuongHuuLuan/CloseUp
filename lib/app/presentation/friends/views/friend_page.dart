@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/helpers/string_helper.dart';
+import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
@@ -81,6 +82,34 @@ class _FriendPageState extends State<FriendPage> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Text(
+                      'Bạn bè',
+                      style: AppFonts.style.headline.normal(context).bold(),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        context.pop();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
         body: SafeArea(
           child: NotificationListener<OverscrollNotification>(
             onNotification: (overscroll) {
@@ -93,16 +122,16 @@ class _FriendPageState extends State<FriendPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 12),
-                const Text(
-                  'Your Friends',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
-                ),
                 const SizedBox(height: 4),
-                const Text(
-                  'x out of 20 friends added',
-                  textAlign: TextAlign.center,
+                Selector<FriendViewModel, int>(
+                  selector: (_, vm) => vm.friends.length,
+                  builder: (context, friendCount, child) {
+                    return Text(
+                      'Bạn có $friendCount người bạn',
+                      textAlign: TextAlign.center,
+                      style: AppFonts.style.title.normal(context).bold(),
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 Padding(
@@ -192,17 +221,15 @@ class _SearchMode extends StatelessWidget {
         physics: physics,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         children: [
-          const Text(
-            'Find friends from other apps',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-          ),
-          const SizedBox(height: 12),
+          // const Text(
+          //   'Find friends from other apps',
+          //   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+          // ),
+          // const SizedBox(height: 12),
 
-          const _ShareVerticalButtons(),
-
-          const SizedBox(height: 16),
+          // const _ShareVerticalButtons(),
           Text(
-            query.trim().isEmpty ? 'Gợi ý' : 'Kết quả cho “$query”',
+            'Kết quả tìm kiếm',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           const SizedBox(height: 8),
@@ -213,7 +240,7 @@ class _SearchMode extends StatelessWidget {
               if (result == null) {
                 return const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: Text('No results found')),
+                  child: Center(child: Text('Không có kết quả')),
                 );
               }
               return ListTile(
@@ -257,15 +284,13 @@ class _NormalMode extends StatelessWidget {
         physics: physics,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         children: [
-          const Text(
-            'Find friends from other apps',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-          ),
-          const SizedBox(height: 12),
+          // const Text(
+          //   'Find friends from other apps',
+          //   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+          // ),
+          // const SizedBox(height: 12),
 
-          const _ShareWrapButtons(),
-          const SizedBox(height: 16),
-
+          // const _ShareWrapButtons(),
           Selector<FriendViewModel, List<RelationItem>>(
             selector: (context, vm) => vm.receivedRequests.values.toList(),
             builder: (context, items, child) {
@@ -274,7 +299,7 @@ class _NormalMode extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Friend Requests',
+                    'Yêu cầu kết bạn',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   const SizedBox(height: 8),
@@ -300,7 +325,7 @@ class _NormalMode extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Your Friends',
+                    'Đã kết bạn',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   const SizedBox(height: 8),
@@ -326,7 +351,7 @@ class _NormalMode extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Sent Requests',
+                    'Lời mời đã gửi',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   const SizedBox(height: 8),

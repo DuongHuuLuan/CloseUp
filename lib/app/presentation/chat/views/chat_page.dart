@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
 import 'package:locket_clone/app/presentation/chat/viewmodels/chat_vm.dart';
 import 'package:locket_clone/app/presentation/chat/views/widgets/chat_list.dart';
@@ -25,6 +26,12 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pop();
+          },
+        ),
         title: Text(
           'Tin Nhắn',
           style: AppFonts.style.headlineSmall.normal(context),
