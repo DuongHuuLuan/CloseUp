@@ -13,6 +13,7 @@ import 'package:locket_clone/app/domain/models/sticker.dart';
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
+import 'package:locket_clone/app/presentation/home/viewmodels/edit_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/edit_tool_slider.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/friend_selection_row.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/photo_preview_card.dart';
@@ -270,61 +271,30 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                               return;
                             }
 
-                            final postRepo = context.read<PostRepository>();
-                            final profileRepo = context
-                                .read<ProfileRepository>();
-                            final Profile? myProfile = await profileRepo
-                                .getMyProfile();
-                            if (!mounted || myProfile == null) return;
-
+                            final caption =
+                                _captionController.text.trim().isNotEmpty
+                                ? _captionController.text.trim()
+                                : null;
                             final File imageFileForUpload = File(editedPath);
-
-                            Post post = Post(
-                              posterId: myProfile.id,
-                              imageUrl: '',
-                              caption: _captionController.text.trim().isNotEmpty
-                                  ? _captionController.text.trim()
-                                  : null,
-                              createdAt: DateTime.now(),
-                              updatedAt: DateTime.now(),
-                            );
-
-                            post = await postRepo.upsert(
-                              post,
-                              imageFileForUpload,
-                            );
 
                             final List<Profile> receivers = _sendToAll
                                 ? _allFriends
                                 : _selectedFriends;
-                            final now = DateTime.now().millisecondsSinceEpoch;
-                            final random = Random();
 
-                            for (int i = 0; i < receivers.length; i++) {
-                              final receiver = receivers[i];
-                              final share = Share(
-                                id: '${now}_${random.nextInt(999999)}_$i',
-                                postId: post.id!,
-                                receiverId: receiver.id,
-                                emoji: null,
-                                createdAt: DateTime.now(),
-                                updatedAt: DateTime.now(),
-                              );
-
-                              try {
-                                await postRepo.insertShare(share);
-                              } catch (e, st) {
-                                debugPrint("Share insert error: $e, $st");
-                              }
-                            }
-
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Đã lưu bài post thành công'),
-                              ),
+                            await context.read<EditViewModel>().createPost(
+                              caption,
+                              imageFileForUpload,
+                              receivers,
                             );
-                            context.pop();
+
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Đã lưu bài post thành công'),
+                                ),
+                              );
+                              context.pop();
+                            }
                           } finally {
                             setState(() {
                               _isLoading = false;
