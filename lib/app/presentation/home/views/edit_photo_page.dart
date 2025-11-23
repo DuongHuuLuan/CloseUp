@@ -1,14 +1,18 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
+import 'dart:math'; // Import for Random
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locket_clone/app/core/styles/colors.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
+import 'package:locket_clone/app/domain/models/post.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
+import 'package:locket_clone/app/domain/models/share.dart';
 import 'package:locket_clone/app/domain/models/sticker.dart';
+import 'package:locket_clone/app/domain/repositories/post_repo.dart';
+import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
-import 'package:locket_clone/app/presentation/home/viewmodels/edit_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/edit_tool_slider.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/friend_selection_row.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/photo_preview_card.dart';
@@ -59,7 +63,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
     super.dispose();
   }
 
-  // --- LOGIC METHODS ---
   Future<String> _saveEditedImage() async {
     try {
       final boundary =
@@ -92,7 +95,7 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
   void _addSticker(String emoji) {
     setState(() {
       final newSticker = Sticker(
-        id: DateTime.now().millisecondsSinceEpoch,
+        id: DateTime.now().millisecondsSinceEpoch + Random().nextInt(1000000),
         emoji: emoji,
         matrix: Matrix4.identity()..scale(1.0),
       );
@@ -144,7 +147,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
     });
   }
 
-  // --- WIDGET BUILDERS ---
   Widget _toolButton(IconData icon, EditTool tool) {
     final isActive = _activeTool == tool;
     return CustomButton(
@@ -152,19 +154,74 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
       onPressed: () => _toggleTool(tool),
       btnHeight: 50,
       btnWidth: 50,
-      iconColor: isActive
-          ? AppThemes.colors(context).primary
-          : AppThemes.colors(context).onSurface,
+      iconColor: isActive ? Colors.white : Colors.black,
     );
   }
 
-  // --- MAIN BUILD ---
+  Widget _buildBottomTools(BuildContext context) {
+    final colors = AppThemes.colors(context);
+
+    return Container(
+      color: colors.surface,
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_activeTool == EditTool.sticker)
+              Container(
+                height: 77,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: GridView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 1,
+                    childAspectRatio: 1,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: _emojiList.length,
+                  itemBuilder: (context, i) => GestureDetector(
+                    onTap: () => _addSticker(_emojiList[i]),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: colors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _emojiList[i],
+                        style: const TextStyle(fontSize: 36),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _toolButton(Icons.wb_sunny_outlined, EditTool.brightness),
+                  _toolButton(Icons.opacity, EditTool.opacity),
+                  _toolButton(Icons.rotate_90_degrees_ccw, EditTool.rotation),
+                  _toolButton(Icons.emoji_emotions_outlined, EditTool.sticker),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppThemes.colors(context);
-    // final theme = AppThemes.theme(context);
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: colors.surface,
@@ -187,6 +244,7 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                       final file = File(widget.imagePath!);
                       if (await file.exists()) await file.delete();
                     }
+
                     if (mounted) context.pop();
                   },
                   icon: Icons.close,
@@ -202,7 +260,6 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                           setState(() {
                             _isLoading = true;
                           });
-
                           try {
                             final editedPath = await _saveEditedImage();
                             if (editedPath.isEmpty) {
@@ -213,30 +270,61 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                               return;
                             }
 
-                            final caption =
-                                _captionController.text.trim().isNotEmpty
-                                ? _captionController.text.trim()
-                                : null;
+                            final postRepo = context.read<PostRepository>();
+                            final profileRepo = context
+                                .read<ProfileRepository>();
+                            final Profile? myProfile = await profileRepo
+                                .getMyProfile();
+                            if (!mounted || myProfile == null) return;
+
                             final File imageFileForUpload = File(editedPath);
+
+                            Post post = Post(
+                              posterId: myProfile.id,
+                              imageUrl: '',
+                              caption: _captionController.text.trim().isNotEmpty
+                                  ? _captionController.text.trim()
+                                  : null,
+                              createdAt: DateTime.now(),
+                              updatedAt: DateTime.now(),
+                            );
+
+                            post = await postRepo.upsert(
+                              post,
+                              imageFileForUpload,
+                            );
 
                             final List<Profile> receivers = _sendToAll
                                 ? _allFriends
                                 : _selectedFriends;
+                            final now = DateTime.now().millisecondsSinceEpoch;
+                            final random = Random();
 
-                            await context.read<EditViewModel>().createPost(
-                              caption,
-                              imageFileForUpload,
-                              receivers,
-                            );
-
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Đã lưu bài post thành công'),
-                                ),
+                            for (int i = 0; i < receivers.length; i++) {
+                              final receiver = receivers[i];
+                              final share = Share(
+                                id: '${now}_${random.nextInt(999999)}_$i',
+                                postId: post.id!,
+                                receiverId: receiver.id,
+                                emoji: null,
+                                createdAt: DateTime.now(),
+                                updatedAt: DateTime.now(),
                               );
-                              context.pop();
+
+                              try {
+                                await postRepo.insertShare(share);
+                              } catch (e, st) {
+                                debugPrint("Share insert error: $e, $st");
+                              }
                             }
+
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Đã lưu bài post thành công'),
+                              ),
+                            );
+                            context.pop();
                           } finally {
                             setState(() {
                               _isLoading = false;
@@ -249,8 +337,7 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
                           width: 24,
                           height: 24,
                           child: CircularProgressIndicator(
-                            color: Colors
-                                .white, // Customize loading indicator color
+                            color: Colors.white,
                             strokeWidth: 2,
                           ),
                         )
@@ -261,187 +348,300 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
           ],
         ),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // === KHỞI TẠO FRIEND VIEWMODEL TRONG BUILD ===
+      body: OrientationBuilder(
+        builder: (context, orientation) {
+          final colors = AppThemes.colors(context);
+          final isLandscape = orientation == Orientation.landscape;
+
           final friendVM = context.watch<FriendViewModel>();
           final friends = friendVM.friendProfiles;
-
-          // Cập nhật danh sách bạn bè chỉ khi thay đổi (tránh loop)
           if (_allFriends.length != friends.length ||
               !_allFriends.every((f) => friends.any((ff) => ff.id == f.id))) {
             _allFriends = friends;
-            if (_sendToAll) {
-              _selectedFriends = List.from(_allFriends);
-            }
+            if (_sendToAll) _selectedFriends = List.from(_allFriends);
           }
 
-          double width = constraints.maxWidth * 0.9;
-          double height = constraints.maxHeight * 0.7;
-          _previewWidth = width;
-          _previewHeight = height;
-
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Stack(
-                alignment: Alignment.center,
+          if (isLandscape) {
+            return SafeArea(
+              child: Row(
                 children: [
-                  RepaintBoundary(
-                    key: _previewKey,
-                    child: PhotoPreviewCard(
-                      imagePath: widget.imagePath,
-                      width: width,
-                      height: height,
-                      borderRadius: 24,
-                      rotation: _rotation,
-                      brightness: _brightness,
-                      opacity: _opacity,
-                      stickers: _stickers,
-                      selectedSticker: _selectedSticker,
-                      onStickerSelected: (sticker) =>
-                          setState(() => _selectedSticker = sticker),
-                      onStickerDeleted: (sticker) {
-                        setState(() {
-                          _stickers.remove(sticker);
-                          if (_selectedSticker == sticker) {
-                            _selectedSticker = null;
-                          }
-                        });
+                  Expanded(
+                    flex: 3,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final maxW = constraints.maxWidth;
+                        final maxH = constraints.maxHeight - 40;
+                        double side = min(maxW, maxH);
+                        if (side < 120) side = 120;
+
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: side,
+                              maxHeight: side,
+                              minWidth: side,
+                              minHeight: side,
+                            ),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                RepaintBoundary(
+                                  key: _previewKey,
+                                  child: PhotoPreviewCard(
+                                    imagePath: widget.imagePath,
+                                    width: side,
+                                    height: side,
+                                    borderRadius: 24,
+                                    rotation: _rotation,
+                                    brightness: _brightness,
+                                    opacity: _opacity,
+                                    stickers: _stickers,
+                                    selectedSticker: _selectedSticker,
+                                    onStickerSelected: (s) =>
+                                        setState(() => _selectedSticker = s),
+                                    onStickerDeleted: (s) {
+                                      setState(() {
+                                        _stickers.remove(s);
+                                        if (_selectedSticker == s)
+                                          _selectedSticker = null;
+                                      });
+                                    },
+                                    onStickerMatrixChanged:
+                                        _onStickerMatrixChanged,
+                                  ),
+                                ),
+                                if (_selectedSticker != null)
+                                  Positioned(
+                                    top: 20,
+                                    right: 20,
+                                    child: _DeleteStickerButton(
+                                      onDelete: _deleteSelectedSticker,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
                       },
-                      onStickerMatrixChanged: _onStickerMatrixChanged,
                     ),
                   ),
 
-                  if (_selectedSticker != null)
-                    Positioned(
-                      top: 12,
-                      right: 12,
-                      child: GestureDetector(
-                        onTap: _deleteSelectedSticker,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: const BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(color: Colors.black26, blurRadius: 4),
-                            ],
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: 240,
+                      maxWidth: MediaQuery.of(context).size.width * 0.4,
+                    ),
+                    child: Container(
+                      color: colors.surface,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: CustomSearch(
+                              controller: _captionController,
+                              hintText: "Nhập tiêu đề...",
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.close,
-                            size: 22,
-                            color: Colors.white,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: FriendSelectionRow(
+                              allFriends: _allFriends,
+                              selectedFriends: _selectedFriends,
+                              sendToAll: _sendToAll,
+                              onToggleSelectAll: _toggleSelectAll,
+                              onToggleFriend: _toggleFriend,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  EditToolSlider(
+                                    activeTool: _activeTool,
+                                    brightness: _brightness,
+                                    opacity: _opacity,
+                                    rotation: _rotation,
+                                    onBrightnessChanged: (v) =>
+                                        setState(() => _brightness = v),
+                                    onOpacityChanged: (v) =>
+                                        setState(() => _opacity = v),
+                                    onRotationChanged: (v) =>
+                                        setState(() => _rotation = v),
+                                  ),
+                                  if (_activeTool == EditTool.sticker)
+                                    Container(
+                                      height: 60,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      child: GridView.builder(
+                                        scrollDirection: Axis.horizontal,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                        ),
+                                        gridDelegate:
+                                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                              crossAxisCount: 1,
+                                              childAspectRatio: 1,
+                                              crossAxisSpacing: 12,
+                                              mainAxisSpacing: 12,
+                                            ),
+                                        itemCount: _emojiList.length,
+                                        itemBuilder: (context, i) =>
+                                            GestureDetector(
+                                              onTap: () =>
+                                                  _addSticker(_emojiList[i]),
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: colors.surfaceVariant,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  _emojiList[i],
+                                                  style: const TextStyle(
+                                                    fontSize: 36,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                _toolButton(
+                                  Icons.wb_sunny_outlined,
+                                  EditTool.brightness,
+                                ),
+                                _toolButton(Icons.opacity, EditTool.opacity),
+                                _toolButton(
+                                  Icons.rotate_90_degrees_ccw,
+                                  EditTool.rotation,
+                                ),
+                                _toolButton(
+                                  Icons.emoji_emotions_outlined,
+                                  EditTool.sticker,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          } else {
+            return Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        RepaintBoundary(
+                          key: _previewKey,
+                          child: PhotoPreviewCard(
+                            imagePath: widget.imagePath,
+                            width: double.infinity,
+                            height: double.infinity,
+                            borderRadius: 24,
+                            rotation: _rotation,
+                            brightness: _brightness,
+                            opacity: _opacity,
+                            stickers: _stickers,
+                            selectedSticker: _selectedSticker,
+                            onStickerSelected: (s) =>
+                                setState(() => _selectedSticker = s),
+                            onStickerDeleted: (s) {
+                              setState(() {
+                                _stickers.remove(s);
+                                if (_selectedSticker == s)
+                                  _selectedSticker = null;
+                              });
+                            },
+                            onStickerMatrixChanged: _onStickerMatrixChanged,
                           ),
                         ),
-                      ),
-                    ),
-
-                  Positioned(
-                    bottom: 90,
-                    left: 0,
-                    right: 0,
-                    child: SizedBox(
-                      height: 68,
-                      child: FriendSelectionRow(
-                        allFriends: _allFriends,
-                        selectedFriends: _selectedFriends,
-                        sendToAll: _sendToAll,
-                        onToggleSelectAll: _toggleSelectAll,
-                        onToggleFriend: _toggleFriend,
-                      ),
+                        if (_selectedSticker != null)
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: _DeleteStickerButton(
+                              onDelete: _deleteSelectedSticker,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-
-                  // 4. Caption Input
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 68,
+                    child: FriendSelectionRow(
+                      allFriends: _allFriends,
+                      selectedFriends: _selectedFriends,
+                      sendToAll: _sendToAll,
+                      onToggleSelectAll: _toggleSelectAll,
+                      onToggleFriend: _toggleFriend,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  AnimatedPadding(
+                    duration: const Duration(milliseconds: 200),
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).viewInsets.bottom * 0.6,
+                    ),
                     child: Container(
-                      padding: const EdgeInsets.all(12.0),
+                      padding: const EdgeInsets.all(12),
                       color: colors.surfaceVariant.withOpacity(0.4),
-
                       child: CustomSearch(
                         controller: _captionController,
                         hintText: "Nhập tiêu đề....",
                       ),
                     ),
                   ),
+
+                  const SizedBox(height: 16), // Thêm khoảng cách
+                  _buildBottomTools(context), // Thêm các công cụ chỉnh sửa
                 ],
               ),
-            ),
-          );
+            );
+          }
         },
       ),
-      bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 1. Slider chỉnh sửa
-            EditToolSlider(
-              activeTool: _activeTool,
-              brightness: _brightness,
-              opacity: _opacity,
-              rotation: _rotation,
-              onBrightnessChanged: (v) => setState(() => _brightness = v),
-              onOpacityChanged: (v) => setState(() => _opacity = v),
-              onRotationChanged: (v) => setState(() => _rotation = v),
-            ),
+    );
+  }
+}
 
-            // 2. Sticker Grid
-            if (_activeTool == EditTool.sticker)
-              Container(
-                height: 120,
-                color: colors.surface,
+class _DeleteStickerButton extends StatelessWidget {
+  final VoidCallback onDelete;
 
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: GridView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 1,
-                    childAspectRatio: 1,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                  ),
-                  itemCount: _emojiList.length,
-                  itemBuilder: (context, index) {
-                    final emoji = _emojiList[index];
-                    return GestureDetector(
-                      onTap: () => _addSticker(emoji),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: colors.surfaceVariant,
+  const _DeleteStickerButton({required this.onDelete});
 
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          emoji,
-                          style: const TextStyle(fontSize: 32),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-            // 3. Tool Buttons
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _toolButton(Icons.wb_sunny_outlined, EditTool.brightness),
-                  _toolButton(Icons.opacity, EditTool.opacity),
-                  _toolButton(Icons.rotate_90_degrees_ccw, EditTool.rotation),
-                  _toolButton(Icons.emoji_emotions_outlined, EditTool.sticker),
-                ],
-              ),
-            ),
-          ],
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onDelete,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: const BoxDecoration(
+          color: Colors.red,
+          shape: BoxShape.circle,
         ),
+        child: const Icon(Icons.close, size: 20, color: Colors.white),
       ),
     );
   }
