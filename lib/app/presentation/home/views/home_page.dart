@@ -1,4 +1,3 @@
-// home_page.dart
 // ignore_for_file: deprecated_member_use
 import 'package:locket_clone/app/domain/repositories/post_repo.dart';
 import 'package:native_device_orientation/native_device_orientation.dart';
@@ -275,6 +274,7 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (_pageControllerProvider.pageController.page == 0) {
+      // ignore: unused_local_variable
       final vm = context.read<HomeViewModel>();
     }
   }

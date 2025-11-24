@@ -29,12 +29,11 @@ class _ReplyInputState extends State<ReplyInput> {
   void _sendMessage() {
     final content = _textEditingController.text.trim();
     if (content.isNotEmpty) {
-      print('ReplyInput: Calling onSend with content: $content');
       widget.onSend?.call(
         content,
         onSuccess: () {
           _textEditingController.clear();
-          widget.focusNode.unfocus(); // Tùy chọn: unfocus sau khi gửi
+          widget.focusNode.unfocus();
         },
       );
     }

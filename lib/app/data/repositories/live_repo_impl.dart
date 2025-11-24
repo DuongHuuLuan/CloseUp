@@ -1,4 +1,3 @@
-import 'package:locket_clone/app/platform/background_platform.dart';
 import 'package:locket_clone/app/core/utils/debug.dart';
 import 'package:locket_clone/app/data/sources/local/drift/base/mappers.dart';
 import 'package:locket_clone/app/data/sources/remote/pocket/base/mappers.dart';

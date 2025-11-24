@@ -1,7 +1,7 @@
+// ignore_for_file: unnecessary_to_list_in_spreads
+
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
-import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
-import 'package:provider/provider.dart';
 
 class FriendSelectionRow extends StatelessWidget {
   final List<Profile> selectedFriends;
@@ -89,16 +89,12 @@ class FriendSelectionRow extends StatelessWidget {
                         : null,
                     child:
                         (friend.avatarUrl == null || friend.avatarUrl!.isEmpty)
-                        ? Text(
-                            (friend.username ?? friend.id)
-                                .substring(0, 1)
-                                .toUpperCase(),
-                          )
+                        ? Text((friend.username).substring(0, 1).toUpperCase())
                         : null,
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    friend.username ?? friend.id,
+                    friend.username,
                     style: TextStyle(
                       color: selected ? Colors.white : Colors.black,
                     ),

@@ -1,3 +1,5 @@
+// ignore_for_file: empty_catches
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -120,13 +122,9 @@ class OtherRepoImpl implements OtherRepository {
 
           final log = _parseSingleFile(version, fileContent);
           allLogs.add(log);
-        } catch (error) {
-          print('Lỗi khi tải file log $filename: $error');
-        }
+        } catch (error) {}
       }
-    } catch (error) {
-      print('Lỗi khi tải file index $_indexAssetPath: $error');
-    }
+    } catch (error) {}
     allLogs.sort((a, b) => b.version.compareTo(a.version));
     return allLogs;
   }

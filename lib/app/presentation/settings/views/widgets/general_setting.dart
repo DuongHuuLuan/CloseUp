@@ -1,3 +1,5 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';

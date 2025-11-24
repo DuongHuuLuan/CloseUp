@@ -92,13 +92,12 @@ class PocketProfileService extends PocketService {
       throw Exception('Phiên xác thực không hợp lệ.');
     }
 
-    print('[DEBUG] updateAvatarProfile: Token = ${pb.authStore.token}');
     try {
       final request = http.MultipartRequest(
         'PATCH',
         Uri.parse('${pb.baseUrl}/api/collections/profiles/records/$profileId'),
       );
-      print("profileId: $profileId");
+
       request.files.add(
         await http.MultipartFile.fromPath('avatar', imageFile.path),
       );

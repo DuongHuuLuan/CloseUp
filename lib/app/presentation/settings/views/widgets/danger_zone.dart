@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_brace_in_string_interps, use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:provider/provider.dart';

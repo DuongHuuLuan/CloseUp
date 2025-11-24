@@ -1,3 +1,5 @@
+// ignore_for_file: empty_catches, use_build_context_synchronously
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/utils/debug.dart';
@@ -78,22 +80,17 @@ class SettingsViewModel extends ChangeNotifier {
     try {
       _profile = await profileRepo.getMyProfile();
       notifyListeners();
-    } catch (e) {
-      print('[ERROR] refreshProfile: $e');
-    }
+    } catch (e) {}
   }
 
   Future<void> changeAvatar(String imagePath) async {
     if (_profile == null) return;
     try {
-      print("Profile: $_profile");
       await profileRepo.changeAvatar(_profile!, imagePath);
 
       await refreshProfile();
       notifyListeners();
-      print(
-        '[DEBUG] SettingsViewModel: New profile avatarUrl = ${_profile?.avatarUrl}',
-      );
+
       notifyListeners();
     } catch (error) {
       _errorMessage = 'Cập nhật ảnh thất bại: ${error.toString()}';
@@ -264,7 +261,7 @@ class SettingsViewModel extends ChangeNotifier {
     if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: const Text(
+          content: Text(
             'Chức năng đánh giá sẽ khả dụng sau khi ứng dụng được phát hành.',
           ),
         ),
@@ -288,7 +285,6 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      print('Đang gửi : $description');
       await Future.delayed(const Duration(seconds: 2));
     } catch (error) {
       _errorMessage = 'Lỗi: ${error.toString()}';

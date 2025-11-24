@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable
+
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';
@@ -58,7 +60,6 @@ class _PostCardState extends State<PostCard> {
 
   void _onReply(String content, {Function? onSuccess}) async {
     final postRepo = context.read<PostRepository>();
-    print('PostCard: _onReply called with content: $content');
 
     if (widget.postItem is PostReceivedItem) {
       final PostReceivedItem receivedItem = widget.postItem;
@@ -80,10 +81,6 @@ class _PostCardState extends State<PostCard> {
         }
       }
     } else {
-      print(
-        'PostCard: postItem is NOT PostReceivedItem. Type: ${widget.postItem.runtimeType}',
-      );
-
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Không thể trả lời bài đăng này.')),

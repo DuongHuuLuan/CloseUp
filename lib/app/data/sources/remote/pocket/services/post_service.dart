@@ -68,10 +68,9 @@ class PocketPostService extends PocketService {
         withToken: true,
       );
       record.set('imageUrl', imageUrl.isNotEmpty ? imageUrl : null);
-      // Assuming Post has a factory constructor like Post.fromRecordModel(RecordModel record)
+
       return Post.fromRecordModel(record);
-    } catch (e, st) {
-      print('PocketBase createPost error: $e\n$st');
+    } catch (e) {
       rethrow;
     }
   }
@@ -89,7 +88,7 @@ class PocketPostService extends PocketService {
         final length = await file.length();
         files.add(
           http.MultipartFile(
-            'image', // tên field trong PocketBase
+            'image',
             stream,
             length,
             filename: file.path.split('/').last,
@@ -99,11 +98,7 @@ class PocketPostService extends PocketService {
 
       final record = await pb
           .collection(posts)
-          .update(
-            id,
-            body: body,
-            files: files, // luôn là List<MultipartFile>
-          );
+          .update(id, body: body, files: files);
 
       final imageUrl = await getPocketbaseImageUrl(
         pb,
@@ -112,10 +107,9 @@ class PocketPostService extends PocketService {
         withToken: true,
       );
       record.set('imageUrl', imageUrl.isNotEmpty ? imageUrl : null);
-      // Assuming Post has a factory constructor like Post.fromRecordModel(RecordModel record)
+
       return Post.fromRecordModel(record);
-    } catch (e, st) {
-      print('PocketBase updatePost error: $e\n$st');
+    } catch (e) {
       rethrow;
     }
   }
@@ -124,7 +118,6 @@ class PocketPostService extends PocketService {
     try {
       await pb.collection(posts).delete(postId);
     } catch (e) {
-      print('Error deleting post: $e');
       rethrow;
     }
   }
@@ -133,7 +126,6 @@ class PocketPostService extends PocketService {
     try {
       await pb.collection('shares').delete(shareId);
     } catch (e) {
-      print('Error deleting share: $e');
       rethrow;
     }
   }

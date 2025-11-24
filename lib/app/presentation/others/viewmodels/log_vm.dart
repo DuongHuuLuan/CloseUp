@@ -29,7 +29,6 @@ class LogsViewModel extends ChangeNotifier {
     } catch (error) {
       _errorMessage = 'Không thể tải lịch sử cập nhật: $error';
       _state = LogsState.error;
-      print(_errorMessage);
     }
     notifyListeners();
   }

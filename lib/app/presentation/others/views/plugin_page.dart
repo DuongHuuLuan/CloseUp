@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, control_flow_in_finally
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/presentation/shared/custom_button.dart';

@@ -1,3 +1,5 @@
+// ignore_for_file: depend_on_referenced_packages, use_build_context_synchronously
+
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:locket_clone/app/presentation/shared/custom_button.dart';
 import 'package:provider/provider.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class BottomBar extends StatelessWidget {
   final String? imageUrl;
@@ -29,8 +32,28 @@ class BottomBar extends StatelessWidget {
 
   final Function({String? shareId, String? postId, required bool isMyPost})?
   onDeleteAction;
+  Future<bool> _requestPermission() async {
+    if (Platform.isAndroid) {
+      if (await Permission.photos.isGranted) return true;
+
+      final photos = await Permission.photos.request();
+      if (photos.isGranted) return true;
+
+      // Android < 13
+      final storage = await Permission.storage.request();
+      return storage.isGranted;
+    }
+
+    return false;
+  }
 
   Future<void> _saveImage(BuildContext context) async {
+    if (!await _requestPermission()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Ứng dụng không có quyền lưu ảnh")),
+      );
+      return;
+    }
     if (imageUrl == null || imageUrl!.isEmpty) {
       ScaffoldMessenger.of(
         context,
@@ -52,7 +75,9 @@ class BottomBar extends StatelessWidget {
         ),
       );
 
-      final filePath = imageUrl!.replaceFirst('file://', '');
+      final filePath = imageUrl!.startsWith('file://')
+          ? imageUrl!.replaceFirst('file://', '')
+          : imageUrl!;
 
       final bytes = await File(filePath).readAsBytes();
 
@@ -178,13 +203,11 @@ class BottomBar extends StatelessWidget {
                           }
 
                           try {
-                            // ✅ Xử lý đường dẫn local (bỏ "file://")
                             final filePath = imageUrl!.replaceFirst(
                               'file://',
                               '',
                             );
 
-                            // ✅ Kiểm tra file tồn tại
                             final file = File(filePath);
                             if (!await file.exists()) {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -239,7 +262,6 @@ class BottomBar extends StatelessWidget {
                           }
 
                           try {
-                            // Xử lý đường dẫn local (loại bỏ file://)
                             final filePath = imageUrl!.replaceFirst(
                               'file://',
                               '',
@@ -257,7 +279,6 @@ class BottomBar extends StatelessWidget {
                               return;
                             }
 
-                            // Share ảnh, cho phép chọn app (Gmail, Messenger, v.v.)
                             await Share.shareXFiles(
                               [XFile(file.path)],
                               subject: 'Báo cáo ảnh vi phạm',
@@ -288,7 +309,7 @@ class BottomBar extends StatelessWidget {
                             ),
                           ),
                           onTap: () {
-                            Navigator.pop(context); // Close the bottom sheet
+                            Navigator.pop(context);
                             onDeleteAction!(
                               shareId: shareId,
                               postId: postId,

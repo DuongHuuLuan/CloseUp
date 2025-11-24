@@ -1,6 +1,4 @@
-// lib/app/presentation/home/views/post_detail_page.dart
-
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, unnecessary_to_list_in_spreads
 
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -186,7 +184,6 @@ class PostDetailPage extends StatelessWidget {
                               Text(
                                 entry.value.toString(),
                                 style: const TextStyle(
-                                  // color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

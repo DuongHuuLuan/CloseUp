@@ -1,17 +1,18 @@
+// ignore_for_file: prefer_final_fields, use_build_context_synchronously, curly_braces_in_flow_control_structures
+
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
-import 'dart:math'; // Import for Random
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
-import 'package:locket_clone/app/domain/models/post.dart';
+
 import 'package:locket_clone/app/domain/models/profile.dart';
-import 'package:locket_clone/app/domain/models/share.dart';
+
 import 'package:locket_clone/app/domain/models/sticker.dart';
-import 'package:locket_clone/app/domain/repositories/post_repo.dart';
-import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
+
 import 'package:locket_clone/app/presentation/friends/viewmodels/friend_vm.dart';
 import 'package:locket_clone/app/presentation/home/viewmodels/edit_vm.dart';
 import 'package:locket_clone/app/presentation/home/views/widgets/edit_tool_slider.dart';
@@ -42,12 +43,13 @@ class _EditPhotoPageState extends State<EditPhotoPage> {
   late final TextEditingController _captionController;
   final List<Sticker> _stickers = [];
   Sticker? _selectedSticker;
-  bool _isLoading = false; // Add loading state
+  bool _isLoading = false;
 
+  // ignore: unused_field
   double _previewWidth = 300;
+  // ignore: unused_field
   double _previewHeight = 300;
 
-  // Share selection state (sẽ được khởi tạo trong build)
   bool _sendToAll = true;
   List<Profile> _selectedFriends = [];
   List<Profile> _allFriends = [];

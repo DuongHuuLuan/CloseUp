@@ -1,4 +1,4 @@
-// ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member, use_build_context_synchronously
+// ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member, use_build_context_synchronously, unused_local_variable
 
 import 'dart:io';
 
@@ -206,8 +206,8 @@ class _CameraCardState extends State<CameraCard> with WidgetsBindingObserver {
                     ? widget.width
                     : null,
                 child: AspectRatio(
-                  aspectRatio: controller!.value.aspectRatio,
-                  child: CameraPreview(controller!),
+                  aspectRatio: controller.value.aspectRatio,
+                  child: CameraPreview(controller),
                 ),
               ),
             );

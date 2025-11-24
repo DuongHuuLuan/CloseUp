@@ -13,7 +13,6 @@ class LocalDataSource {
   final DriftBase _db;
   int get versionId => _db.schemaVersion;
 
-  //TODO(Test): Chỉ public trong giai đoạn test
   DriftBase get db => _db;
 
   final DriftUserService authService;

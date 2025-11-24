@@ -1,3 +1,5 @@
+// ignore_for_file: unused_field, unnecessary_underscores
+
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/domain/models/sticker.dart';
 import 'package:matrix_gesture_detector/matrix_gesture_detector.dart';
@@ -40,25 +42,19 @@ class _DraggableStickerState extends State<DraggableStickerWidget> {
   }
 
   void _onMatrixUpdate(Matrix4 matrix, dynamic _, dynamic __, dynamic ___) {
-    // Không cần setState ở đây vì MatrixGestureDetector sẽ build lại
-    // Tuy nhiên, chúng ta cần cập nhật matrix trong model và gọi callback
     widget.onMatrixChanged(matrix);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Để đảm bảo cập nhật hình ảnh, chúng ta dùng sticker.matrix thay vì _matrix
-    // vì sticker.matrix được cập nhật qua callback trong EditPhotoPage.
-    // Hoặc giữ lại biến _matrix và cập nhật nó trong didUpdateWidget
     return MatrixGestureDetector(
       onMatrixUpdate: _onMatrixUpdate,
       child: Transform(
-        transform: widget.sticker.matrix, // Dùng trực tiếp matrix từ model
+        transform: widget.sticker.matrix,
         alignment: Alignment.center,
         child: GestureDetector(
           onTap: widget.onTap,
           child: Center(
-            // Đặt Center ở đây để sticker có thể được đặt bất cứ đâu
             child: Stack(
               clipBehavior: Clip.none,
               children: [

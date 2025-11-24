@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/models/relation.dart';
@@ -34,7 +33,6 @@ class HomeViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  // ----- Profile cache & in-flight map -----
   final Map<String, Profile?> _profileCache = {};
   final Map<String, Future<Profile?>> _inFlightProfileRequests = {};
 
@@ -84,21 +82,11 @@ class HomeViewModel extends ChangeNotifier {
     });
 
     _receivedSubscription = postRepo.watchPostReceived().listen((event) {
-      debugPrint('🚀 [RECEIVED raw] count=${event.length}');
-      for (var e in event) {
-        debugPrint(
-          '   postId=${e.post.id}, receiverId=${e.share.receiverId}, postCreated=${e.post.createdAt}',
-        );
-      }
-
       _receivedPosts = _filterAndLimitByShareId(
         event,
         (item) => item.post.createdAt,
       );
 
-      debugPrint(
-        '🚀 [_receivedPosts after filter] count=${_receivedPosts.length}',
-      );
       _updateAllPosts();
     });
   }
@@ -106,10 +94,8 @@ class HomeViewModel extends ChangeNotifier {
   void _updateAllPosts() {
     final List<dynamic> all = [];
 
-    // Thêm tất cả bài nhận được
     all.addAll(_receivedPosts);
 
-    // Thêm bài gửi đi mà chưa có trong all
     for (var item in _sentPosts) {
       final alreadyExists = all.any((e) => e.post.id == item.post.id);
       if (!alreadyExists) all.add(item);
@@ -119,9 +105,7 @@ class HomeViewModel extends ChangeNotifier {
 
     _allPosts = all;
     updateNewPosts(_sentPosts, _receivedPosts);
-    debugPrint(
-      '🚀 [HomeViewModel] _updateAllPosts: _allPosts.length = ${_allPosts.length}',
-    );
+
     notifyListeners();
   }
 
@@ -159,52 +143,26 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> deleteShare(String shareId) async {
     try {
-      debugPrint('🚀 [HomeViewModel] Deleting share with ID: $shareId');
-      debugPrint(
-        '🚀 [HomeViewModel] _allPosts.length before deleteShare: ${_allPosts.length}',
-      );
       await shareRepo.deleteShare(shareId);
-      debugPrint(
-        '🚀 [HomeViewModel] Share deleted from repo. Recalculating posts...',
-      );
 
       _setupSubscriptions();
       await load();
-      debugPrint(
-        '🚀 [HomeViewModel] _allPosts.length after deleteShare and load: ${_allPosts.length}',
-      );
+
       notifyListeners();
-      debugPrint(
-        '🚀 [HomeViewModel] notifyListeners() called after deleteShare',
-      );
     } catch (e) {
-      debugPrint('HomeViewModel.deleteShare() error: $e');
       rethrow;
     }
   }
 
   Future<void> deleteMyPost(String postId) async {
     try {
-      debugPrint('🚀 [HomeViewModel] Deleting my post with ID: $postId');
-      debugPrint(
-        '🚀 [HomeViewModel] _allPosts.length before deleteMyPost: ${_allPosts.length}',
-      );
       await postRepo.deleteMyPost(postId);
-      debugPrint(
-        '🚀 [HomeViewModel] My post deleted from repo. Recalculating posts...',
-      );
 
       _setupSubscriptions();
       await load();
-      debugPrint(
-        '🚀 [HomeViewModel] _allPosts.length after deleteMyPost and load: ${_allPosts.length}',
-      );
+
       notifyListeners();
-      debugPrint(
-        '🚀 [HomeViewModel] notifyListeners() called after deleteMyPost',
-      );
     } catch (e) {
-      debugPrint('HomeViewModel.deleteMyPost() error: $e');
       rethrow;
     }
   }
@@ -217,39 +175,28 @@ class HomeViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  // -----------------------
-  // Profile related methods (MVVM)
-  // -----------------------
-
-  /// Trả về profile đã cache (nếu có) hoặc null nếu chưa có.
   Profile? getProfileCached(String id) => _profileCache[id];
 
-  /// Trả về Future<Profile?>; nếu đã có in-flight request thì trả lại chính Future đó (de-dupe).
   Future<Profile?> fetchProfile(String id) {
-    // nếu đã cache thì trả về ngay
     if (_profileCache.containsKey(id)) {
       return Future.value(_profileCache[id]);
     }
 
-    // nếu đang có request thì trả lại Future đang chạy
     if (_inFlightProfileRequests.containsKey(id)) {
       return _inFlightProfileRequests[id]!;
     }
 
-    // khởi tạo request và lưu vào in-flight map
     final future = profileRepo
         .getProfile(id)
         .then((p) {
           _profileCache[id] = p;
           _inFlightProfileRequests.remove(id);
-          // không gọi notifyListeners() cho mỗi profile riêng lẻ để tránh re-build quá mức,
-          // nhưng nếu bạn muốn UI cập nhật tự động khi profile về thì uncomment dòng sau:
-          // notifyListeners();
+
           return p;
         })
         .catchError((e) {
           _inFlightProfileRequests.remove(id);
-          debugPrint('HomeViewModel.fetchProfile error for $id: $e');
+
           return null;
         });
 
@@ -262,11 +209,9 @@ class HomeViewModel extends ChangeNotifier {
       final profile = await profileRepo.getProfile(id);
       if (profile == null) return id;
 
-      final name = '${profile.firstName ?? ''} ${profile.lastName ?? ''}'
-          .trim();
-      return name.isNotEmpty ? name : (profile.username ?? id);
+      final name = '${profile.firstName} ${profile.lastName}'.trim();
+      return name.isNotEmpty ? name : (profile.username);
     } catch (e) {
-      debugPrint('Error fetching profile for $id: $e');
       return id;
     }
   }
@@ -288,51 +233,35 @@ class HomeViewModel extends ChangeNotifier {
     List<PostSentItem> sentPosts,
     List<PostReceivedItem> receivedPosts,
   ) {
-    // _isLoading được khởi tạo là true.
-    // Nó sẽ được đặt thành false sau khi tính toán lần đầu tiên.
-
     final allPosts = <dynamic>[...sentPosts, ...receivedPosts];
-    debugPrint(
-      'NewPostsNotifier: updateNewPosts received ${allPosts.length} total posts.',
-    );
-    debugPrint('NewPostsNotifier: _lastActiveTime is $_lastActiveTime');
 
     int calculatedNewPosts = 0;
 
     if (_lastActiveTime == null) {
-      // Nếu chưa bao giờ được đánh dấu là active, tất cả các bài đăng hiện tại đều được coi là mới
       calculatedNewPosts = allPosts.length;
     } else {
-      // Ngược lại, đếm các bài đăng được tạo sau thời gian active cuối cùng
       calculatedNewPosts = allPosts.where((item) {
         final createdAt = item.post.createdAt;
         final isNew = createdAt.isAfter(_lastActiveTime!);
-        debugPrint(
-          '  Post ID: ${item.post.id}, CreatedAt: $createdAt, IsAfterLastActive: $isNew',
-        );
+
         return isNew;
       }).length;
     }
 
-    debugPrint('NewPostsNotifier: Calculated new posts: $calculatedNewPosts');
-
     bool changed = false;
     if (_newCount != calculatedNewPosts) {
       _newCount = calculatedNewPosts;
-      debugPrint('NewPostsNotifier: _newCount updated to $_newCount');
+
       changed = true;
-    } else {
-      debugPrint('NewPostsNotifier: _newCount remains $_newCount');
     }
 
-    // Đặt _isLoading thành false sau khi tính toán lần đầu hoặc nếu nó đang tải
     if (_isPostLoading) {
       _isPostLoading = false;
       changed = true;
     }
 
     if (changed) {
-      notifyListeners(); // Chỉ thông báo nếu _newCount hoặc _isLoading thay đổi
+      notifyListeners();
     }
   }
 }
