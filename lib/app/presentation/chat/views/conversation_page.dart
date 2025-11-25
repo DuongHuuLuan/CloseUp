@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:keyboard_height_plugin/keyboard_height_plugin.dart';
 import 'package:locket_clone/app/domain/models/profile.dart';
 import 'package:locket_clone/app/domain/repositories/message_repo.dart';
@@ -32,12 +33,24 @@ class _ConversationPageState extends State<ConversationPage> {
   }
 
   @override
+  void dispose() {
+    _keyboardHeightPlugin.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final vm = Provider.of<ConversationViewModel>(context, listen: false);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pop();
+          },
+        ),
         title: Selector<ConversationViewModel, Profile?>(
           selector: (context, vm) => vm.partner,
           builder: (context, partner, child) {
