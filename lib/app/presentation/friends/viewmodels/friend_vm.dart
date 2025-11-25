@@ -36,7 +36,7 @@ class FriendViewModel extends ChangeNotifier {
     final Map<String, RelationItem> sentRequests = {};
 
     final List<RelationItem> processedItems = [];
-    
+
     for (var item in items) {
       final originalProfile = item.profile;
       String? cachedAvatarUrl = originalProfile.avatarUrl;
@@ -134,6 +134,12 @@ class FriendViewModel extends ChangeNotifier {
     final relationId = _sentRequests[partnerId]?.relation.id;
     if (relationId == null) return;
     await relationRepo.cancelRequest(relationId);
+  }
+
+  Future<void> blockFriend(String partnerId) async {
+    final relation = _friends[partnerId]?.relation;
+    if (relation == null) return;
+    await relationRepo.blockFriend(relation);
   }
 
   @override

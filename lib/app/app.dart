@@ -23,7 +23,9 @@ import 'package:locket_clone/app/domain/repositories/profile_repo.dart';
 import 'package:locket_clone/app/domain/repositories/relation_repo.dart';
 import 'package:locket_clone/app/domain/repositories/share_repo.dart';
 import 'package:locket_clone/app/manager.dart';
+import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/router.dart';
+import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 
 class MyApp extends StatefulWidget {
@@ -47,13 +49,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'CloseUP',
-      routerConfig: widget.router,
-      debugShowCheckedModeBanner: false,
-      theme: AppThemes.lightTheme,
-      darkTheme: AppThemes.darkTheme,
-      themeMode: ThemeMode.system,
+    return Consumer<AppManager>(
+      builder: (context, manager, child) {
+        return MaterialApp.router(
+          title: 'CloseUP',
+          routerConfig: widget.router,
+          debugShowCheckedModeBanner: false,
+          theme: AppThemes.lightTheme,
+          darkTheme: AppThemes.darkTheme,
+          themeMode: manager.themeMode,
+        );
+      },
     );
   }
 

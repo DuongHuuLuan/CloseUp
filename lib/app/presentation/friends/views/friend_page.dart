@@ -375,6 +375,8 @@ class _NormalMode extends StatelessWidget {
   }
 }
 
+enum _FriendAction { remove, block }
+
 class _RelationTrailing extends StatelessWidget {
   const _RelationTrailing({required this.partnerId});
   final String partnerId;
@@ -387,15 +389,27 @@ class _RelationTrailing extends StatelessWidget {
     final isSent = vm.sentRequests.containsKey(partnerId);
 
     if (isFriend) {
-      return CustomButton(
-        icon: Icons.close,
-        btnWidth: 36,
-        btnHeight: 36,
-        radius: 18,
-        iconSize: 18,
-        onPressed: () async => vm.removeFriend(partnerId),
+      // ĐÃ KẾT BẠN -> hiện nút 3 chấm
+      return PopupMenuButton<_FriendAction>(
+        icon: const Icon(Icons.more_horiz),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        itemBuilder: (context) => const [
+          PopupMenuItem(value: _FriendAction.remove, child: Text('Xóa bạn bè')),
+          PopupMenuItem(value: _FriendAction.block, child: Text('Chặn bạn bè')),
+        ],
+        onSelected: (action) async {
+          switch (action) {
+            case _FriendAction.remove:
+              await vm.removeFriend(partnerId);
+              break;
+            case _FriendAction.block:
+              await vm.blockFriend(partnerId);
+              break;
+          }
+        },
       );
     }
+
     if (isSent) {
       return CustomButton(
         icon: Icons.close,
@@ -406,6 +420,7 @@ class _RelationTrailing extends StatelessWidget {
         onPressed: () async => vm.cancelRequest(partnerId),
       );
     }
+
     if (isReceived) {
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -430,6 +445,7 @@ class _RelationTrailing extends StatelessWidget {
         ],
       );
     }
+
     return CustomButton(
       icon: Icons.person_add,
       btnWidth: 40,

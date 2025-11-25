@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locket_clone/app/core/styles/fonts.dart';
 import 'package:locket_clone/app/core/styles/themes.dart';
+import 'package:locket_clone/app/manager.dart';
 import 'package:locket_clone/app/presentation/settings/viewmodels/settings_vm.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/danger_zone.dart';
 import 'package:locket_clone/app/presentation/settings/views/widgets/general_setting.dart';
@@ -14,6 +15,8 @@ class SettingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.read<SettingsViewModel>();
+
     return Selector<SettingsViewModel, List<dynamic>>(
       selector: (context, vm) => [vm.isLoading, vm.profile],
 
@@ -31,7 +34,6 @@ class SettingPage extends StatelessWidget {
         if (profile == null) {
           return Scaffold(
             appBar: AppBar(
-              // Vẫn giữ lại nút back/goHome
               leading: IconButton(
                 onPressed: () {
                   if (context.canPop()) {
@@ -42,9 +44,26 @@ class SettingPage extends StatelessWidget {
                 },
                 icon: const Icon(Icons.arrow_back),
               ),
-
+              actions: [
+                Consumer<AppManager>(
+                  builder: (context, manager, _) {
+                    final isDark = manager.themeMode == ThemeMode.dark;
+                    return IconButton(
+                      onPressed: () {
+                        manager.toggleThemeMode();
+                      },
+                      icon: Icon(
+                        isDark
+                            ? Icons.wb_sunny_outlined
+                            : Icons.nightlight_round,
+                      ),
+                    );
+                  },
+                ),
+              ],
               elevation: 0,
             ),
+
             body: Center(
               child: Padding(
                 padding: EdgeInsets.all(32.0),
@@ -83,10 +102,8 @@ class SettingPage extends StatelessWidget {
             ),
           );
         }
+
         //thoát khỏi điều kiện if profile != null
-
-        final vm = context.read<SettingsViewModel>();
-
         return Scaffold(
           appBar: AppBar(
             leading: IconButton(
@@ -99,7 +116,21 @@ class SettingPage extends StatelessWidget {
               },
               icon: const Icon(Icons.arrow_back),
             ),
-
+            actions: [
+              Consumer<AppManager>(
+                builder: (context, manager, _) {
+                  final isDark = manager.themeMode == ThemeMode.dark;
+                  return IconButton(
+                    onPressed: () {
+                      manager.toggleThemeMode();
+                    },
+                    icon: Icon(
+                      isDark ? Icons.wb_sunny_outlined : Icons.nightlight_round,
+                    ),
+                  );
+                },
+              ),
+            ],
             elevation: 0,
           ),
           body: ListView(

@@ -2,25 +2,27 @@ import 'package:flutter/material.dart';
 import 'colors.dart';
 
 class AppThemes {
-  /// Light Theme
   static ThemeData get lightTheme {
+    final scheme = AppColors.colorSchemeLight.copyWith(
+      brightness: Brightness.light,
+    );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: AppColors.colorSchemeLight,
+      brightness: Brightness.light,
+      colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.light,
-
       appBarTheme: AppBarTheme(
         leadingWidth: 37.5,
-        backgroundColor: AppColors.colorSchemeLight.surface,
-        foregroundColor: AppColors.colorSchemeLight.onSurface,
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: true,
       ),
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.colorSchemeLight.surface,
-          foregroundColor: AppColors.colorSchemeLight.onSurface,
+          backgroundColor: scheme.surface,
+          foregroundColor: scheme.onSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -29,24 +31,26 @@ class AppThemes {
     );
   }
 
-  /// Dark Theme
   static ThemeData get darkTheme {
+    final scheme = AppColors.colorSchemeDark.copyWith(
+      brightness: Brightness.dark,
+    );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: AppColors.colorSchemeDark,
+      brightness: Brightness.dark,
+      colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.dark,
-
       appBarTheme: AppBarTheme(
         leadingWidth: 40,
-        backgroundColor: AppColors.colorSchemeDark.surface,
-        foregroundColor: AppColors.colorSchemeDark.onSurface,
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
         elevation: 0,
       ),
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.colorSchemeDark.primary,
-          foregroundColor: AppColors.colorSchemeDark.onPrimary,
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
